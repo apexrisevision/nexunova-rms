@@ -235,7 +235,9 @@
     // ── footer ─────────────────────────────────────────────────────────────
     hline(M, W - M, 46, LINE, 0.6);
     t('Fingerprint (sha256): ' + (f.snapshot_hash || 'issued when the form is submitted'), M, 35, 6.5, reg, MUTE);
-    t('Locked once submitted. Any change needs a new Sale Approval Form that supersedes this one.', M, 25, 7, bold, MUTE);
+    // a modification (20261130d) says what it replaced and why; every other form keeps its bytes
+    if (f.modify_reason) t(fit('Modifies ' + (f.supersedes_no || 'the earlier form') + ' on ' + pdate(f.approved_at) + ': ' + f.modify_reason, W - 2 * M - 90, 7, bold), M, 25, 7, bold, MUTE);
+    else t('Locked once submitted. Any change needs a new Sale Approval Form that supersedes this one.', M, 25, 7, bold, MUTE);
     tr((f.saf_no || '') + '  -  ' + (f.unit_code || ''), W - M, 25, 7, bold, BRAND);
     doc.setTitle((f.saf_no || 'SAF') + ' - ' + (f.unit_code || ''), { showInWindowTitleBar: false });
     return doc.save({ useObjectStreams: false });

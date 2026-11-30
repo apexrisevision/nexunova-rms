@@ -218,6 +218,7 @@
   window._safOpen = async function (id) {
     var r = await rpc('saf_get', { p_id: id });
     if (!r.success) { say(r.message || r.error, 'err'); return; }
+    if (!S2.cur || S2.cur.id !== id) S2.mreason = '';
     S2.cur = r.saf; S2.me = r.me || S2.me; S2.draft = {}; draw();
   };
 
@@ -240,9 +241,49 @@
 
   function draw() {
     var f = S2.cur; if (!f || !host()) return;
-    if (f.status === 'draft' && S2.me && S2.me.prepare) return drawEditor(f);
+    if (f.status === 'draft' && S2.me && S2.me.prepare) {
+      // a modification is compared with the form it replaces
+      if (f.modifies_sale_id && (!S2.orig || S2.orig.id !== f.supersedes_id)) {
+        S2.orig = null;
+        rpc('saf_get', { p_id: f.supersedes_id }).then(function (r) { if (r.success && S2.cur && S2.cur.supersedes_id === r.saf.id) { S2.orig = r.saf; drawEditor(S2.cur); } });
+      }
+      return drawEditor(f);
+    }
     return drawDocument(f);
   }
+
+  // ── Modify (20261130d): the people on a made sale, never its deal ──────────
+  var MODF = [['buyer_name', 'Buyer name'], ['buyer_relation', 'S/O, D/O or W/O'], ['buyer_father', 'Father / husband'],
+    ['buyer_cnic', 'CNIC'], ['buyer_phone', 'Phone'], ['buyer_address', 'Permanent address'], ['buyer_current_address', 'Current address'],
+    ['buyer_photo_url', 'Buyer photo'], ['buyer_name_reason', 'Why not the name on the hold'], ['nominee.name', 'Nominee name'],
+    ['nominee.relation', 'Nominee relation'], ['nominee.cnic', 'Nominee CNIC'], ['nominee.phone', 'Nominee phone'],
+    ['nominee.address', 'Nominee address'], ['nominee_photo_url', 'Nominee photo'], ['agent_id', 'Agent'],
+    ['sub_agent_name', 'Sub-agent'], ['commission_pct', 'Commission %'], ['commission_reason', 'Commission reason']];
+  function getPath(o, k) { var v = o; k.split('.').forEach(function (p) { v = v == null ? null : v[p]; }); return v == null ? '' : String(v).trim(); }
+  function agentName(id, f) {
+    if (!id) return '';
+    var a = ((S2.list && S2.list.agents) || []).filter(function (x) { return x.id === id; })[0];
+    return a ? a.name : (f && f.agent_id === id && f.agent_name) || id;
+  }
+  // [label, before, after] for each field that differs, as the server will list it
+  function modChanges(o, f) {
+    return MODF.map(function (m) {
+      var a = getPath(o, m[0]), b = getPath(f, m[0]), same;
+      if (m[0] === 'buyer_cnic') same = a.replace(/\D/g, '') === b.replace(/\D/g, '');
+      else if (m[0] === 'commission_pct') same = Number(a || 0) === Number(b || 0);
+      else same = a === b;
+      if (same) return null;
+      if (/photo_url$/.test(m[0])) return [m[1], a ? 'old photo' : '-', b ? 'new photo' : '-'];
+      if (m[0] === 'agent_id') return [m[1], agentName(a, o) || '-', agentName(b, f) || '-'];
+      return [m[1], a || '-', b || '-'];
+    }).filter(Boolean);
+  }
+  function changesTable(rows) {
+    return '<table class="sf-t"><thead><tr><th>Field</th><th>Before</th><th>After</th></tr></thead><tbody>' +
+      rows.map(function (x) { return '<tr><td>' + esc(x[0]) + '</td><td class="sf-m">' + esc(x[1]) + '</td><td><b>' + esc(x[2]) + '</b></td></tr>'; }).join('') +
+      '</tbody></table>';
+  }
+  window._safMReason = function (el) { S2.mreason = el.value; };
 
   function scheduleBlock(f) {
     var s = f.schedule_json || [];
@@ -291,8 +332,13 @@
     // husband name (S/O, D/O or W/O) is required" (Amar, SAF-0002, 2026-10-14).
     // Save what the box shows.
     if (!f.buyer_relation && S2.draft.buyer_relation == null) { S2.draft.buyer_relation = 'S/O'; f.buyer_relation = 'S/O'; }
+    var mod = !!f.modifies_sale_id, sale = mod && S2.orig ? S2.orig.sale_number || '' : '';
     var html = '<div class="sf-h">' + NX.button('‹ All forms', { variant: 'ghost', size: 'sm', onclick: 'rSaf()' }) +
-      '<h2>' + esc(f.saf_no) + '</h2>' + st(f) + (f.supersedes_no ? '<span class="sf-m">redoes ' + esc(f.supersedes_no) + '</span>' : '') + '</div>';
+      '<h2>' + esc(f.saf_no) + '</h2>' + st(f) + (f.supersedes_no ? '<span class="sf-m">' + (mod ? 'modifies ' : 'redoes ') + esc(f.supersedes_no) +
+      (sale ? ' · sale ' + esc(sale) : '') + '</span>' : '') + '</div>';
+    if (mod) html += NX.banner('Modification of ' + (f.supersedes_no || 'the sale\'s form') + '. Change the buyer, nominee, photos, agent or commission. ' +
+      'On save they are written to the client and the sale ' + (sale || '') + ', and ' + (f.supersedes_no || 'the old form') +
+      ' stays on record as superseded. The price, plan, schedule and money are the sale\'s own and do not change here.', 'info');
     if ((f.flags || []).length) html += '<div class="sf-flag"><b>Differences from the standard plan (printed on the form)</b><ul style="margin:4px 0 0 18px;padding:0">' +
       f.flags.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
     if ((f.problems || []).length) html += '<div class="sf-prob"><b>Before it can be submitted</b><ul style="margin:4px 0 0 18px;padding:0">' +
@@ -302,16 +348,20 @@
       kv('Unit', esc(f.unit_code)) + kv('Floor', esc(f.floor_label || '-')) + (f.block ? kv('Block', esc(f.block)) : '') +
       kv('Area', esc(f.area_sqft) + ' sqft') + kv('Rate', pkr(f.rate_per_sqft) + ' / sqft') + kv('Price', pkr(f.base_price)) + '</div></div>';
 
-    html += '<div class="sf-card"><h3>Deal</h3><div class="sf-plans">' + Object.keys(PLAN).map(function (k) {
+    if (mod) html += '<div class="sf-card sf-ro"><h3>Deal · as on the sale, not changed here</h3><div class="sf-grid">' +
+      kv('Plan', esc((PLAN[f.plan_type] || [f.plan_type])[0])) + kv('Sale date', d8(f.sale_date)) +
+      kv('Discount', pkr(f.discount_amount) + ' <span class="sf-m">(' + pct(f.discount_pct) + ')</span>') + kv('Net price', pkr(f.net_price)) +
+      '</div><div style="margin-top:12px">' + scheduleBlock(f) + '</div></div>';
+    else html += '<div class="sf-card"><h3>Deal</h3><div class="sf-plans">' + Object.keys(PLAN).map(function (k) {
         return '<div class="sf-plan' + (f.plan_type === k ? ' on' : '') + '" onclick="_safPlan(\'' + k + '\')"><b>' + PLAN[k][0] + '</b><small>' + PLAN[k][1] + '</small></div>'; }).join('') + '</div>' +
       '<div class="sf-grid" style="margin-top:12px">' + inp('sale_date', 'Sale date', String(f.sale_date || '').slice(0, 10), 'date') +
         (f.plan_type !== 'custom' && f.plan_type !== 'full_100' ? inp('first_due_date', 'First installment', String(f.first_due_date || '').slice(0, 10), 'date') : '') +
         (f.plan_type === 'half_50' ? inp('installment_count', 'Number of installments', f.installment_count, 'number', 'min="1" max="120"') : '') +
         (f.plan_type !== 'custom' && f.plan_type !== 'full_100' ? inp('balloon_amount', 'Possession amount (optional)', f.balloon_amount || '', 'number', 'min="0"') : '') +
         inp('discount_amount', 'Discount (PKR)', f.discount_amount, 'number', 'min="0"') + '</div>';
-    if (Number(f.discount_amount) > 0) html += '<div class="sf-grid" style="margin-top:10px">' + inp('discount_reason', 'Discount reason', f.discount_reason || '') + '</div>';
-    if (f.plan_type === 'custom') html += customEditor(f);
-    html += '<div class="sf-grid" style="margin-top:12px">' + kv('Plan', esc((PLAN[f.plan_type] || [f.plan_type])[0])) +
+    if (!mod && Number(f.discount_amount) > 0) html += '<div class="sf-grid" style="margin-top:10px">' + inp('discount_reason', 'Discount reason', f.discount_reason || '') + '</div>';
+    if (!mod && f.plan_type === 'custom') html += customEditor(f);
+    if (!mod) html += '<div class="sf-grid" style="margin-top:12px">' + kv('Plan', esc((PLAN[f.plan_type] || [f.plan_type])[0])) +
       kv('Discount', pkr(f.discount_amount) + ' <span class="sf-m">(' + pct(f.discount_pct) + ', plan ' + pct(f.standard_discount_pct) + ')</span>', f.discount_beyond_standard ? 'sf-red' : '') +
       kv('Net price', pkr(f.net_price)) + '</div><div style="margin-top:12px">' + scheduleBlock(f) + '</div></div>';
 
@@ -337,6 +387,21 @@
       (Number(f.commission_pct || 0) !== Number(f.commission_standard_pct || 0) ? '<div class="sf-grid" style="margin-top:10px">' + inp('commission_reason', 'Why a different commission?', f.commission_reason) + '</div>' : '') +
       '<div class="sf-grid" style="margin-top:12px">' + kv('Commission', pct(f.commission_pct) + ' = ' + pkr(f.commission_amount)) + kv('Payable', esc(f.commission_payable_when)) + '</div></div>';
 
+    if (mod) {
+      var ch = S2.orig ? modChanges(S2.orig, f) : null;
+      html += '<div class="sf-card"><h3>What will change</h3>' +
+        (!ch ? '<div class="sf-m">Reading ' + esc(f.supersedes_no || 'the old form') + '…</div>'
+             : ch.length ? changesTable(ch) : '<div class="sf-m">Nothing changed yet.</div>') +
+        '<div class="sf-f sf-wide" style="margin-top:12px"><label>Why is it being changed? (kept on the record)</label>' +
+        '<textarea class="sf-in" style="height:64px;padding:8px 10px" oninput="_safMReason(this)" placeholder="e.g. CNIC typo corrected from the buyer\'s card">' +
+        esc(S2.mreason || '') + '</textarea></div></div>';
+      html += '<div class="sf-acts">' + NX.button('Save draft', { variant: 'secondary', onclick: '_safSave()' }) +
+        NX.button('Save changes to sale ' + sale, { variant: 'primary', icon: 'check', onclick: '_safAct(\'modsubmit\')' }) +
+        NX.button('Discard', { variant: 'ghost', onclick: '_safAct(\'cancel\')' }) +
+        '<span class="sf-m">The client\'s record changes for all of their units. The nominee changes on this sale.</span></div>';
+      $('sf-body').innerHTML = html;
+      return;
+    }
     html += '<div class="sf-acts">' + NX.button('Save draft', { variant: 'secondary', onclick: '_safSave()' }) +
       NX.button('Submit and make the sale', { variant: 'primary', icon: 'send', onclick: '_safAct(\'submit\')' }) +
       NX.button('Discard draft', { variant: 'ghost', onclick: '_safAct(\'cancel\')' }) +
@@ -365,10 +430,18 @@
     }
     if (me.prepare && (f.status === 'rejected' || (f.status === 'approved' && !f.sale_id)))
       a.push(NX.button(f.status === 'rejected' ? 'Redo this form' : 'Change it (new form)', { variant: 'secondary', onclick: '_safAct(\'supersede\')' }));
+    if (me.prepare && f.status === 'approved' && f.sale_id && !f.superseded_by)
+      a.push(NX.button('Modify (buyer, nominee, agent)', { variant: 'secondary', icon: 'pencil', onclick: '_safAct(\'modify\')' }));
+    if (f.status === 'superseded' && f.superseded_by)
+      a.push('<div class="sf-m" style="margin-bottom:8px">Replaced by ' + esc(f.superseded_by_no || 'a newer form') + '.</div>' +
+        NX.button('Open ' + (f.superseded_by_no || 'the newer form'), { variant: 'secondary', onclick: '_safOpen(\'' + f.superseded_by + '\')' }));
     if (!me.filing && f.status === 'approved') a.push(NX.button('Download PDF', { variant: 'secondary', icon: 'printer', onclick: '_safPrint()' }));
     if (a.length) html += '<div class="sf-card">' + a.join('') + '</div>';
 
-    var steps = [
+    var steps = f.modify_reason ? [
+      ['Modification prepared', f.prepared_by_name, f.prepared_at],
+      ['Saved to the client and sale ' + (f.sale_number || ''), f.submitted_by_name, f.approved_at]
+    ] : [
       ['Prepared', f.prepared_by_name, f.prepared_at],
       ['Submitted · money confirmed', f.accounts_verified_by_name || f.submitted_by_name, f.accounts_verified_at || f.submitted_at],
       f.approval_route === 'plan' ? ['Approved on submit', Number(f.discount_amount) > 0 ? 'Discount ' + pkr(f.discount_amount) : 'At the list price', f.approved_at]
@@ -379,6 +452,13 @@
       return '<li class="' + (s[2] ? 'done' : '') + '"><i>' + (s[2] ? '✓' : (i + 1)) + '</i><div>' + esc(s[0]) +
         '<small>' + (s[2] ? esc(s[1] || '') + (String(s[2]).trim() ? ' · ' + dt(s[2]) : '') : '—') + '</small></div></li>'; }).join('') + '</ul>' +
       (f.snapshot_hash ? '<div class="sf-m" style="margin-top:8px;word-break:break-all">Fingerprint ' + esc(f.snapshot_hash) + '</div>' : '') + '</div>';
+    // what this modification changed, and the way back to the form before it
+    if ((f.modify_changes || []).length) html += '<div class="sf-card"><h3>Changed from ' + esc(f.supersedes_no || 'the earlier form') + '</h3>' +
+      '<div class="sf-m" style="margin-bottom:8px">' + esc(f.submitted_by_name || '') + ' · ' + dt(f.approved_at) + '</div>' +
+      '<div style="font-size:13px;margin-bottom:10px">' + esc(f.modify_reason) + '</div>' +
+      changesTable(f.modify_changes.map(function (x) {
+        return /photo/i.test(x.label) ? [x.label, x.old ? 'old photo' : '-', x.new ? 'new photo' : '-'] : [x.label, x.old || '-', x.new || '-']; })) +
+      (f.supersedes_id ? '<div style="margin-top:10px">' + NX.button('Open ' + (f.supersedes_no || 'the earlier form'), { variant: 'ghost', size: 'sm', onclick: '_safOpen(\'' + f.supersedes_id + '\')' }) + '</div>' : '') + '</div>';
     html += '</div></div>';
     $('sf-body').innerHTML = html;
     await showPdf(f);
@@ -471,6 +551,18 @@
     } else if (what === 'supersede') {
       if (!confirm('Start a new form to replace ' + f.saf_no + '? The old one stays on record and is marked SUPERSEDED once the new one is submitted.')) return;
       r = await rpc('saf_supersede', { p_id: f.id });
+    } else if (what === 'modify') {
+      r = await rpc('saf_modify_start', { p_id: f.id });
+      if (r.success) { S2.mreason = ''; S2.orig = f; if (r.existing) say('A modification of this sale is already open. Opening it.', 'warn'); }
+    } else if (what === 'modsubmit') {
+      if (Object.keys(S2.draft).length && !(await window._safSave())) return;
+      var ch = S2.orig ? modChanges(S2.orig, S2.cur) : [];
+      if (!ch.length) { say('Nothing on the form has changed.', 'warn'); return; }
+      if (String(S2.mreason || '').trim().length < 10) { say('Write why it is being changed (at least 10 letters).', 'warn'); return; }
+      if (!confirm('Save ' + ch.length + ' change(s) to the client and sale ' + (S2.orig.sale_number || '') + '?\n\n' +
+        ch.map(function (x) { return x[0] + ': ' + x[1] + ' → ' + x[2]; }).join('\n') + '\n\n' + (f.supersedes_no || 'The old form') + ' stays on record as superseded.')) return;
+      r = await rpc('saf_modify_submit', { p_id: f.id, p_reason: S2.mreason });
+      if (r.success) { S2.mreason = ''; S2.orig = null; }
     } else if (what === 'filed') {
       if (!confirm('Mark ' + f.saf_no + ' as printed and filed?')) return;
       r = await rpc('saf_mark_filed', { p_id: f.id });
@@ -481,7 +573,9 @@
     }
     if (r && r.saf) { S2.cur = r.saf; S2.draft = {}; draw(); }
     if (!r || !r.success) { say((r && (r.message || r.error)) || 'That did not work.', 'err'); return; }
-    say({ submit: r.saf && r.saf.status === 'approved' ? 'Sale ' + (r.saf.sale_number || '') + ' made from ' + r.saf.saf_no + '.' : 'Submitted. It is waiting for a director.', supersede: 'New draft started', filed: 'Marked as filed' }[what] || 'Done');
+    say({ submit: r.saf && r.saf.status === 'approved' ? 'Sale ' + (r.saf.sale_number || '') + ' made from ' + r.saf.saf_no + '.' : 'Submitted. It is waiting for a director.', supersede: 'New draft started', filed: 'Marked as filed',
+          modify: r.existing ? 'Modification open' : 'Modification ' + (r.saf && r.saf.saf_no || '') + ' started',
+          modsubmit: (r.changes || []).length + ' change(s) saved to sale ' + (r.saf && r.saf.sale_number || '') }[what] || 'Done');
     refreshBadge();
   };
 
@@ -489,7 +583,7 @@
   async function loadShared() {
     if (window.SafPdf) return;
     await new Promise(function (res, rej) {
-      var x = document.createElement('script'); x.src = 'js/saf-pdf.js?v=20261111addr';
+      var x = document.createElement('script'); x.src = 'js/saf-pdf.js?v=20261130mod';
       x.onload = res; x.onerror = function () { rej(new Error('The PDF drawing did not load.')); };
       document.head.appendChild(x);
     });
