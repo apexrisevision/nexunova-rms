@@ -759,6 +759,21 @@ function buildSB(){
       try { supabase.rpc('saf_list', { p_status:'__none__' }).then(function(r){ if (r && r.data) window._safRefreshBadge(r.data); }); } catch (e) {} }
   }
 
+  // Party Ledgers (NexuFinance, 2026-12-03): every login with an active NF membership — nf_get_context
+  // answers that, asked once; the sidebar redraws when the answer is yes. Opens in its own tab.
+  if (window._nfLedgers === undefined) { window._nfLedgers = null;
+    try { supabase.rpc('nf_get_context').then(function(r){
+      var m = r && r.data && r.data.memberships;
+      window._nfLedgers = !!(m && m.length);
+      if (window._nfLedgers) buildSB();
+    }); } catch (e) {} }
+  if (window._nfLedgers) {
+    const _nfItem = { id:'nfparties', ic:'book-open', lb:'Party Ledgers', action:"window.open('/nexufinance.html?view=parties','_blank','noopener')" };
+    const _nfHome = navGroups.find(function(g){ return g.label === 'Reports & Ledgers' || g.label === 'Reports' || g.label === 'My Modules'; });
+    if (_nfHome) _nfHome.items.push(_nfItem);
+    else navGroups.push({ label:'Ledgers', items:[_nfItem] });
+  }
+
   // Explicit Users & Roles grants that this role's curated sidebar doesn't cover.
   if (isR || isAc || isM) {
     const _extra = _grantedExtraGroup(navGroups);
@@ -780,7 +795,7 @@ function buildSB(){
     'Transfer & Cancel':'repeat', 'Reports & Ledgers':'bar-chart-3', 'Team & Approvals':'shield',
     'Documents':'printer', 'Setup & Settings':'settings',
     'Inventory':'home', 'Sales':'file-text', 'Reports':'bar-chart-3', 'Inbox':'inbox', 'My Modules':'layout-grid',
-    'Extra access':'shield', 'Sale Approval':'file-check'
+    'Extra access':'shield', 'Sale Approval':'file-check', 'Ledgers':'book-open'
   };
   let html = '';
   navGroups.forEach(function(g){

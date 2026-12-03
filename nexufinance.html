@@ -180,6 +180,15 @@ try { var t = localStorage.getItem('nf-theme'); if (t) document.documentElement.
           });
         }
 
+        // ?view=parties (the RMS sidebar's Party Ledgers link): that screen first; Back goes to the closing sheet
+        if (params.get('view') === 'parties') {
+          var sheetCtx = { api: api, companyId: m.company_id, role: m.role, cashVia: m.cash_via || 'Cash',
+            displayName: m.display_name, companyName: m.company_name, settings: m.settings || {} };
+          return window.NfPartyLedgers.mount(root, Object.assign({}, sheetCtx, {
+            onBack: function () { window.NfSheet.mount(root, sheetCtx); },
+          }));
+        }
+
         return window.NfSheet.mount(root, {
           api: api,
           companyId: m.company_id,
