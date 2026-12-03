@@ -31,9 +31,18 @@
 .pgrow span.r{text-align:right;font-variant-numeric:tabular-nums}
 
 /* Party Ledgers (js/nf/nf-party-ledgers.js): the same table look, its own columns */
-.plrow{grid-template-columns:minmax(0,30fr) minmax(0,12fr) minmax(0,14fr) minmax(0,15fr) minmax(0,16fr) minmax(0,13fr)}
+.plrow{grid-template-columns:minmax(0,34fr) minmax(0,16fr) minmax(0,17fr) minmax(0,18fr) minmax(0,15fr)}
+.plrow.nopaid{grid-template-columns:minmax(0,40fr) minmax(0,20fr) minmax(0,22fr) minmax(0,18fr)}
 .plrow.nf-drill{cursor:pointer}
 .plthey{color:var(--neg)}
 .plwe{color:var(--pos)}
 .pgfilter input[type=text]{border:1px solid var(--line2);border-radius:6px;padding:5px 8px;font-size:12.5px;background:var(--card);min-width:200px}
-@media (max-width:720px){.plrow{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);font-size:12px}.plrow>span:nth-child(2),.plrow>span:nth-child(3),.plrow>span:nth-child(6){display:none}}
+/* one tab per kind of party */
+.pltabs{display:flex;gap:6px;flex-wrap:wrap;padding-top:14px}
+.pltab{border:1px solid var(--line2);background:var(--card);color:var(--ink2);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:600;cursor:pointer}
+.pltab small{font-weight:500;opacity:.7;margin-left:3px}
+.pltab.on{background:var(--brand);border-color:var(--brand);color:var(--card)}
+/* the Party Statement names whose ledger it is */
+.pgwho{font-size:12px;color:var(--muted);margin-top:2px}
+@media print{.pltabs{display:none}}
+@media (max-width:720px){.plrow,.plrow.nopaid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);font-size:12px}.plrow .plpaid,.plrow .pllast{display:none}}

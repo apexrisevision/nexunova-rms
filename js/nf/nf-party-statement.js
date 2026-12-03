@@ -17,11 +17,17 @@
  *
  * ctx.ledgerOnly (a 'ledger' login, js/nf/nf-party-ledgers.js): no Reports
  * menu and no double-click into the original entry.
+ *
+ * The heading names whose ledger it is, and what kind of party (owner,
+ * 2026-12-03); the party list is grouped by kind, never mixed.
  */
 (function (global) {
   'use strict';
   var F = global.NfFmt;
   function esc(s) { return F.esc(s); }
+  var KINDS = [['customer', 'Client', 'Clients'], ['supplier', 'Supplier', 'Suppliers'], ['staff', 'Staff', 'Staff'],
+               ['director', 'Director', 'Directors'], ['sister_company', 'Group company', 'Group companies'], ['other', 'Other', 'Other']];
+  function kindName(k) { var x = KINDS.filter(function (r) { return r[0] === k; })[0]; return x ? x[1] : (k || ''); }
 
   function mount(root, ctx) {
     var gen = 0;
@@ -89,10 +95,14 @@
     var companyLine = esc(ctx.settings.company_line || ctx.companyName || '');
     var s = state.stmt;
 
-    var options = '<option value="">— choose a party —</option>' + state.parties.map(function (p) {
-      return '<option value="' + esc(p.id) + '"' + (p.id === state.partyId ? ' selected' : '') + '>' +
-        esc(p.name) + (p.kind ? ' (' + esc(p.kind.replace('_', ' ')) + ')' : '') + '</option>';
+    var options = '<option value="">— choose a party —</option>' + KINDS.map(function (k) {
+      var list = state.parties.filter(function (p) { return p.kind === k[0]; });
+      return list.length ? '<optgroup label="' + esc(k[2]) + '">' + list.map(function (p) {
+        return '<option value="' + esc(p.id) + '"' + (p.id === state.partyId ? ' selected' : '') + '>' + esc(p.name) + '</option>';
+      }).join('') + '</optgroup>' : '';
     }).join('');
+    var who = s && s.party;
+    var range = state.from || state.to ? (state.from ? F.ddMonYyyy(state.from) : '…') + ' – ' + (state.to ? F.ddMonYyyy(state.to) : '…') : 'All time';
 
     var body;
     if (!state.partyId) {
@@ -116,7 +126,9 @@
       '<div class="sheet pgsheet">' +
       '<header class="hdr">' +
       '  <div class="brand">' + F.brandMark(mark) +
-      '    <div><div class="co">' + companyLine + '</div><h1>Party Statement</h1></div></div>' +
+      '    <div><div class="co">' + companyLine + '</div>' +
+      (who ? '<h1>Ledger of ' + esc(who.name) + '</h1><div class="pgwho">' + esc(kindName(who.kind)) + ' ledger · ' + esc(range) + '</div>'
+           : '<h1>Party Statement</h1>') + '</div></div>' +
       '  <div class="actions">' +
       '    <button class="btn" id="nf-pty-back" type="button">' + esc(ctx.backLabel || '← Back to closing sheet') + '</button>' +
       (ctx.ledgerOnly ? '' : global.NfReportsMenu.html('party')) +
