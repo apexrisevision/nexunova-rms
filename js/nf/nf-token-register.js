@@ -15,6 +15,9 @@
  * are checked against the account balances (21100 and 21150).
  *
  * Row markup is CSS Grid divs (.tkl), not a <table> (docs/PLAN.md §16.3).
+ *
+ * ctx.ledgerOnly (a 'ledger' login, 20261203f): no Reports menu and no
+ * double-click into the original entry.
  */
 (function (global) {
   'use strict';
@@ -173,7 +176,7 @@
       '    <div><div class="co">' + companyLine + '</div><h1>Unit-wise Token Ledger</h1></div></div>' +
       '  <div class="actions">' +
       '    <button class="btn" id="nf-tkr-back" type="button">' + esc(ctx.backLabel || '← Back to closing sheet') + '</button>' +
-      global.NfReportsMenu.html('token') +
+      (ctx.ledgerOnly ? '' : global.NfReportsMenu.html('token')) +
       '    <button class="btn primary" id="nf-tkr-print" type="button">Save as PDF</button>' +
       '  </div>' +
       '</header>' +
@@ -195,7 +198,7 @@
       global.print();
       [].forEach.call(root.querySelectorAll('.tklines'), function (el) { el.hidden = el.getAttribute('data-was') === '1'; });
     });
-    global.NfReportsMenu.wire(root, ctx);
+    if (!ctx.ledgerOnly) global.NfReportsMenu.wire(root, ctx);
     [].forEach.call(root.querySelectorAll('[data-toggle]'), function (row) {
       row.addEventListener('click', function () {
         var box = row.parentNode.querySelector('.tklines');
@@ -203,7 +206,7 @@
       });
     });
     var here = { from: range.from, to: range.to };
-    global.NfDrill.on(root, '[data-vno]', 'dblclick', function (el) {
+    if (!ctx.ledgerOnly) global.NfDrill.on(root, '[data-vno]', 'dblclick', function (el) {
       global.NfDrill.entry(root, ctx, {
         voucherNo: el.getAttribute('data-vno'), date: el.getAttribute('data-date'),
         backLabel: '← Back to Token Ledger',

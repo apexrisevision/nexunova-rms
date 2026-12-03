@@ -7,8 +7,9 @@
  * Built 2026-12-03 for the site accountant (owner's ask): he is at the site
  * and does not know what has been paid to whom or what is still to come in.
  * A 'ledger' login (migration 20261203a) opens straight onto this screen and
- * can reach nothing else: ctx.ledgerOnly hides the Reports menu here and on
- * the statement, and turns off the double-click into the original entry
+ * can reach nothing else but the unit-wise Token Ledger (20261203f):
+ * ctx.ledgerOnly hides the Reports menu here, on the statement and on the
+ * Token Ledger, and turns off the double-click into the original entry
  * (every screen that would open is refused to that role on the server anyway).
  * Other roles reach it from the Reports menu like any other report.
  *
@@ -116,7 +117,8 @@
       '  <div class="brand">' + F.brandMark(mark) +
       '    <div><div class="co">' + companyLine + '</div><h1>Party Ledgers</h1></div></div>' +
       '  <div class="actions">' +
-      (ctx.ledgerOnly ? '' : '    <button class="btn" id="nf-pl-back" type="button">' + esc(ctx.backLabel || '← Back to closing sheet') + '</button>' + global.NfReportsMenu.html('parties')) +
+      (ctx.ledgerOnly ? '    <button class="btn" id="nf-pl-tokens" type="button">Token Ledger (unit-wise)</button>'
+        : '    <button class="btn" id="nf-pl-back" type="button">' + esc(ctx.backLabel || '← Back to closing sheet') + '</button>' + global.NfReportsMenu.html('parties')) +
       '    <button class="btn primary" id="nf-pl-print" type="button">Save as PDF</button>' +
       '  </div>' +
       '</header>' +
@@ -134,6 +136,15 @@
     var back = root.querySelector('#nf-pl-back');
     if (back) back.addEventListener('click', function () { ctx.onBack(); });
     if (!ctx.ledgerOnly) global.NfReportsMenu.wire(root, ctx);
+    // a ledger login's only other screen: the unit-wise Token Ledger (20261203f)
+    var tokens = root.querySelector('#nf-pl-tokens');
+    if (tokens) tokens.addEventListener('click', function () {
+      var listCtx = Object.assign({}, ctx, { q: state.q, kind: state.kind, asOf: state.asOf, showNil: state.showNil });
+      global.NfTokenRegister.mount(root, Object.assign({}, ctx, {
+        backLabel: '← Party Ledgers',
+        onBack: function () { global.NfPartyLedgers.mount(root, listCtx); },
+      }));
+    });
     root.querySelector('#nf-pl-print').addEventListener('click', function () { global.print(); });
 
     // filters redraw only the list, so the search box keeps its focus while typing
