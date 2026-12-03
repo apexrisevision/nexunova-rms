@@ -398,7 +398,7 @@
       html += '<div class="sf-acts">' + NX.button('Save draft', { variant: 'secondary', onclick: '_safSave()' }) +
         NX.button('Save changes to sale ' + sale, { variant: 'primary', icon: 'check', onclick: '_safAct(\'modsubmit\')' }) +
         NX.button('Discard', { variant: 'ghost', onclick: '_safAct(\'cancel\')' }) +
-        '<span class="sf-m">The client\'s record changes for all of their units. The nominee changes on this sale.</span></div>';
+        '<span class="sf-m">Same CNIC: the client\'s record is corrected for all of their units. New CNIC: this unit moves to a new client and their other units stay as they are. The nominee changes on this sale.</span></div>';
       $('sf-body').innerHTML = html;
       return;
     }

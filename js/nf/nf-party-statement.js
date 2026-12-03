@@ -14,6 +14,9 @@
  * sized columns overflow into their neighbour, so this report starts
  * with the known-good widths instead of re-discovering that bug.
  * Same generation-counter + `alive` guard as nf-ledger.js.
+ *
+ * ctx.ledgerOnly (a 'ledger' login, js/nf/nf-party-ledgers.js): no Reports
+ * menu and no double-click into the original entry.
  */
 (function (global) {
   'use strict';
@@ -64,10 +67,11 @@
     });
   }
 
-  function entryRows(entries) {
+  function entryRows(entries, ledgerOnly) {
     return (entries || []).map(function (e) {
       // double-click → the original entry (js/nf/nf-drill.js)
-      return '<div class="pgrow nf-drill" data-drill-vno="' + esc(e.voucher_no) + '" data-drill-date="' + esc(e.voucher_date) + '" title="Double-click to open this entry">' +
+      return (ledgerOnly ? '<div class="pgrow">' :
+        '<div class="pgrow nf-drill" data-drill-vno="' + esc(e.voucher_no) + '" data-drill-date="' + esc(e.voucher_date) + '" title="Double-click to open this entry">') +
         '<span>' + F.ddMonYyyy(e.voucher_date) + '</span>' +
         '<span>' + esc(e.voucher_no) + '</span>' +
         '<span class="wrap">' + esc(e.memo || e.narration || '') + '</span>' +
@@ -104,7 +108,7 @@
         '<section class="rsec"><div class="pgtab">' +
         '<div class="pgrow pghead"><span>Date</span><span>Voucher</span><span>Narration</span><span>Account</span>' +
         '<span>Floor</span><span class="r">Debit</span><span class="r">Credit</span><span class="r">Balance</span></div>' +
-        (entryRows(s.entries) || '<div class="pgrow muted"><span colspan="8" style="grid-column:1/-1;text-align:center;padding:16px">No entries in this range</span></div>') +
+        (entryRows(s.entries, ctx.ledgerOnly) || '<div class="pgrow muted"><span colspan="8" style="grid-column:1/-1;text-align:center;padding:16px">No entries in this range</span></div>') +
         '</div></section>';
     }
 
@@ -115,7 +119,7 @@
       '    <div><div class="co">' + companyLine + '</div><h1>Party Statement</h1></div></div>' +
       '  <div class="actions">' +
       '    <button class="btn" id="nf-pty-back" type="button">' + esc(ctx.backLabel || '← Back to closing sheet') + '</button>' +
-      global.NfReportsMenu.html('party') +
+      (ctx.ledgerOnly ? '' : global.NfReportsMenu.html('party')) +
       '    <button class="btn primary" id="nf-pty-print" type="button">Print</button>' +
       '  </div>' +
       '</header>' +
@@ -133,7 +137,7 @@
 
     root.querySelector('#nf-pty-back').addEventListener('click', function () { ctx.onBack(); });
     root.querySelector('#nf-pty-print').addEventListener('click', function () { global.print(); });
-    global.NfReportsMenu.wire(root, ctx);
+    if (!ctx.ledgerOnly) global.NfReportsMenu.wire(root, ctx);
     root.querySelector('#nf-pty-sel').addEventListener('change', function (e) {
       actions.setState({ partyId: e.target.value });
       actions.loadStatement();

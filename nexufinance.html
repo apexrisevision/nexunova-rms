@@ -42,7 +42,7 @@
 <link rel="stylesheet" href="css/nf/nf-pl-print.css?v=20260919q" media="print">
 <link rel="stylesheet" href="css/nf/nf-balance-sheet.css?v=20260919a">
 <link rel="stylesheet" href="css/nf/nf-balance-sheet-print.css?v=20260919q" media="print">
-<link rel="stylesheet" href="css/nf/nf-party-statement.css?v=20260919b">
+<link rel="stylesheet" href="css/nf/nf-party-statement.css?v=20261203a">
 <link rel="stylesheet" href="css/nf/nf-party-statement-print.css?v=20260919q" media="print">
 <link rel="stylesheet" href="css/nf/nf-token-register.css?v=20261007b">
 <link rel="stylesheet" href="css/nf/nf-token-register-print.css?v=20261007b" media="print">
@@ -95,8 +95,8 @@ try { var t = localStorage.getItem('nf-theme'); if (t) document.documentElement.
 <script src="js/nf/nf-format.js?v=20261119j"></script>
 <script src="js/nf/nf-pick.js?v=20260920a"></script>
 <script src="js/nf/nf-drill.js?v=20260921e"></script>
-<script src="js/nf/nf-api.js?v=20261123a"></script>
-<script src="js/nf/nf-reports-menu.js?v=20261123a"></script>
+<script src="js/nf/nf-api.js?v=20261203a"></script>
+<script src="js/nf/nf-reports-menu.js?v=20261203a"></script>
 <script src="js/nf/nf-messages.js?v=20261123a"></script>
 <script src="js/nf/nf-voucher-popup.js?v=20261119n"></script>
 <script src="js/nf/nf-day-excel.js?v=20261119c"></script>
@@ -108,7 +108,8 @@ try { var t = localStorage.getItem('nf-theme'); if (t) document.documentElement.
 <script src="js/nf/nf-trial-balance.js?v=20260921e"></script>
 <script src="js/nf/nf-pl.js?v=20260921e"></script>
 <script src="js/nf/nf-balance-sheet.js?v=20260921e"></script>
-<script src="js/nf/nf-party-statement.js?v=20260921e"></script>
+<script src="js/nf/nf-party-statement.js?v=20261203a"></script>
+<script src="js/nf/nf-party-ledgers.js?v=20261203a"></script>
 <script src="js/nf/nf-token-register.js?v=20261007b"></script>
 <script src="js/nf/nf-receipt-register.js?v=20261007b"></script>
 <script src="js/nf/nf-group-balances.js?v=20261007b"></script>
@@ -140,7 +141,7 @@ try { var t = localStorage.getItem('nf-theme'); if (t) document.documentElement.
   catch (e) { SB = null; }
 
   if (!SB) return fail('Could not reach the database', new Error('The Supabase client did not load. Reload the page.'));
-  if (!window.NfFmt || !window.NfApi || !window.NfMsg || !window.NfSheet || !window.NfReport || !window.NfJournal || !window.NfLedger || !window.NfTrialBalance || !window.NfPL || !window.NfBalanceSheet || !window.NfPartyStatement || !window.NfTokenRegister || !window.NfReceiptRegister || !window.NfGroupBalances || !window.NfCashBank || !window.NfFloorSummary || !window.NfProjectCost || !window.NfMonthlyTrend || !window.NfReportsMenu) {
+  if (!window.NfFmt || !window.NfApi || !window.NfMsg || !window.NfSheet || !window.NfReport || !window.NfJournal || !window.NfLedger || !window.NfTrialBalance || !window.NfPL || !window.NfBalanceSheet || !window.NfPartyStatement || !window.NfTokenRegister || !window.NfReceiptRegister || !window.NfGroupBalances || !window.NfCashBank || !window.NfFloorSummary || !window.NfProjectCost || !window.NfMonthlyTrend || !window.NfReportsMenu || !window.NfPartyLedgers) {
     return fail('Could not load the cash book', new Error('A module file did not load. Reload the page.'));
   }
 
@@ -169,6 +170,15 @@ try { var t = localStorage.getItem('nf-theme'); if (t) document.documentElement.
         var m = memberships.filter(function (x) { return x.company_id === wantedId; })[0] || memberships[0];
 
         document.title = 'NexuFinance — ' + (m.company_name || 'Daily Closing');
+
+        // a ledger login (20261203a) sees the party ledgers and nothing else
+        if (m.role === 'ledger') {
+          document.title = 'NexuFinance — Party Ledgers';
+          return window.NfPartyLedgers.mount(root, {
+            api: api, companyId: m.company_id, role: m.role, displayName: m.display_name,
+            companyName: m.company_name, settings: m.settings || {}, ledgerOnly: true,
+          });
+        }
 
         return window.NfSheet.mount(root, {
           api: api,

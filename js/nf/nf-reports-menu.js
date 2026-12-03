@@ -37,6 +37,7 @@
     { label: 'Detail Reports', items: [
       { key: 'journal', label: 'General Journal' },
       { key: 'ledger', label: 'General Ledger' },
+      { key: 'parties', label: 'Party Ledgers (all parties)' },
       { key: 'party', label: 'Party Statement' },
       { key: 'token', label: 'Token Ledger (unit-wise)' },
       { key: 'receipts', label: 'Receipt Register' },
@@ -52,7 +53,7 @@
     return {
       jv: global.NfJournalVoucher,
       pl: global.NfPL, bs: global.NfBalanceSheet, tb: global.NfTrialBalance,
-      journal: global.NfJournal, ledger: global.NfLedger, party: global.NfPartyStatement,
+      journal: global.NfJournal, ledger: global.NfLedger, party: global.NfPartyStatement, parties: global.NfPartyLedgers,
       token: global.NfTokenRegister, receipts: global.NfReceiptRegister, group: global.NfGroupBalances, cashbank: global.NfCashBank, floor: global.NfFloorSummary,
       projectcost: global.NfProjectCost, trend: global.NfMonthlyTrend,
     }[key];
