@@ -16,6 +16,9 @@
  *
  * Row markup is CSS Grid divs (.tkl), not a <table> (docs/PLAN.md §16.3).
  *
+ * Search (2026-12-03): unit number, buyer / party name, token or voucher
+ * number; it hides the rows that do not match, the totals stay for all.
+ *
  * ctx.ledgerOnly (a 'ledger' login, 20261203f): no Reports menu and no
  * double-click into the original entry.
  */
@@ -27,12 +30,16 @@
   // |net − reservation token| up to this many rupees is rounding, not a
   // mismatch: grey note, not a red flag (owner, 2026-10-07)
   var ROUNDING = 10;
+  // "GF-112", "gf 112" and "GF112" are the same unit to the search
+  function norm(v) { return String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ''); }
+  function qAttr(parts) { return ' data-q="' + esc(norm(parts.join(' '))) + '"'; }
 
   function mount(root, ctx) {
     var gen = 0;
     var alive = true;
     var trueOnBack = ctx.onBack;
     ctx = Object.assign({}, ctx, { onBack: function () { alive = false; trueOnBack(); } });
+    ctx.search = { q: ctx.q || '' };  // kept across a date change
 
     function load(range) {
       var myGen = ++gen;
@@ -70,7 +77,8 @@
       var diff = F.n(u.difference);
       var round = compare && diff !== 0 && Math.abs(diff) <= ROUNDING;
       var off = compare && Math.abs(diff) > ROUNDING;
-      return '<div class="tkunit' + (off ? ' off' : round ? ' round' : '') + '">' +
+      return '<div class="tkunit' + (off ? ' off' : round ? ' round' : '') + '"' +
+        qAttr([u.unit_code, u.buyer, u.tokens].concat((u.lines || []).map(function (l) { return [l.party, l.voucher_no, l.system_no].join(' '); }))) + '>' +
         '<div class="tkl nf-drill" data-toggle title="Show the vouchers behind this unit">' +
         '<span><b>' + esc(u.unit_code) + '</b></span>' +
         '<span>' + esc(u.floor || '') + '</span>' +
@@ -139,7 +147,7 @@
     if ((nu.lines || []).length) {
       out += '<section class="rsec"><div class="rsh"><h2>Names no unit</h2><span class="muted">Net Rs ' + money(nu.net) + '</span></div><div class="tktab">' +
         (nu.lines || []).map(function (l) {
-          return '<div class="tkline" data-vno="' + esc(l.system_no || l.voucher_no) + '" data-date="' + esc(l.date) + '"><span>' + F.ddMonYyyy(l.date) + '</span><span>' + esc(l.voucher_no) + '</span>' +
+          return '<div class="tkline" data-vno="' + esc(l.system_no || l.voucher_no) + '" data-date="' + esc(l.date) + '"' + qAttr([l.party, l.voucher_no, l.system_no]) + '><span>' + F.ddMonYyyy(l.date) + '</span><span>' + esc(l.voucher_no) + '</span>' +
             '<span class="wrap">' + esc(l.party || '') + '</span><span></span><span class="r' + (F.n(l.amount) < 0 ? ' neg' : '') + '">' + money(l.amount) + '</span></div>';
         }).join('') + '</div></section>';
     }
@@ -148,13 +156,14 @@
       '<div class="tkna tkhead"><span>Party</span><span>Date</span><span>Voucher</span><span>Narration</span><span class="r">Amount</span></div>' +
       (na.map(function (p) {
         return (p.items || []).map(function (it, i) {
-          return '<div class="tkna" data-vno="' + esc(it.system_no || it.voucher_no) + '" data-date="' + esc(it.date) + '" title="Double-click to open this voucher">' +
+          return '<div class="tkna" data-vno="' + esc(it.system_no || it.voucher_no) + '" data-date="' + esc(it.date) + '" title="Double-click to open this voucher"' +
+            qAttr([p.party, it.voucher_no, it.system_no, it.memo, it.narration]) + '>' +
             '<span class="wrap">' + (i === 0 ? '<b>' + esc(p.party) + '</b>' : '') + '</span>' +
             '<span>' + F.ddMonYyyy(it.date) + '</span><span>' + esc(it.voucher_no) + '</span>' +
             '<span class="wrap">' + esc(it.memo ? it.memo : it.narration || '') + (it.memo && it.narration ? '<br><small class="muted">' + esc(it.narration) + '</small>' : '') + '</span>' +
             '<span class="r' + (F.n(it.amount) < 0 ? ' neg' : '') + '">' + money(it.amount) + '</span></div>';
         }).join('') + ((p.items || []).length > 1
-          ? '<div class="tkna tksub"><span></span><span></span><span></span><span>' + esc(p.party) + ' total</span><span class="r"><b>' + money(p.amount) + '</b></span></div>' : '');
+          ? '<div class="tkna tksub"' + qAttr([p.party]) + '><span></span><span></span><span></span><span>' + esc(p.party) + ' total</span><span class="r"><b>' + money(p.amount) + '</b></span></div>' : '');
       }).join('') || '<div class="tkna muted"><span style="grid-column:1/-1;text-align:center;padding:12px">Nothing waiting to be allocated</span></div>') +
       '<div class="tkna tktot"><span>Total Not Allocated</span><span></span><span></span><span></span><span class="r"><b>' + money(t.not_allocated_total) + '</b></span></div>' +
       '</div></section>';
@@ -181,6 +190,8 @@
       '  </div>' +
       '</header>' +
       '<section class="rsec tkrfilter">' +
+      '  <label>Search <input type="search" id="nf-tkr-q" placeholder="Unit, client name or token #" value="' + esc(ctx.search.q) + '"></label>' +
+      '  <span class="muted" id="nf-tkr-qn"></span>' +
       '  <label>From <input type="date" id="nf-tkr-from" value="' + esc(range.from) + '"></label>' +
       '  <label>To <input type="date" id="nf-tkr-to" value="' + esc(range.to) + '"></label>' +
       '  <button class="btn" id="nf-tkr-apply" type="button">Apply</button>' +
@@ -210,9 +221,23 @@
       global.NfDrill.entry(root, ctx, {
         voucherNo: el.getAttribute('data-vno'), date: el.getAttribute('data-date'),
         backLabel: '← Back to Token Ledger',
-        onBack: function () { global.NfTokenRegister.mount(root, Object.assign({}, ctx, here)); },
+        onBack: function () { global.NfTokenRegister.mount(root, Object.assign({}, ctx, here, { q: ctx.search.q })); },
       });
     });
+    // search: hides what does not match, no redraw, so the box keeps its focus while typing
+    function applySearch() {
+      var q = norm(ctx.search.q), shown = 0, all = 0;
+      [].forEach.call(root.querySelectorAll('[data-q]'), function (el) {
+        var hit = !q || el.getAttribute('data-q').indexOf(q) > -1;
+        el.hidden = !hit;
+        if (el.classList.contains('tkunit')) { all++; if (hit) shown++; }
+      });
+      var n = root.querySelector('#nf-tkr-qn');
+      if (n) n.textContent = q ? shown + ' of ' + all + ' units match · totals are for all' : '';
+    }
+    var qBox = root.querySelector('#nf-tkr-q');
+    qBox.addEventListener('input', function () { ctx.search.q = qBox.value; applySearch(); });
+    if (r) applySearch();
     root.querySelector('#nf-tkr-apply').addEventListener('click', function () {
       load({ from: root.querySelector('#nf-tkr-from').value, to: root.querySelector('#nf-tkr-to').value });
     });
