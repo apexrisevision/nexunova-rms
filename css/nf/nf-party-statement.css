@@ -31,9 +31,9 @@
 .pgrow span.r{text-align:right;font-variant-numeric:tabular-nums}
 
 /* Party Ledgers (js/nf/nf-party-ledgers.js): the same table look, its own columns */
-.plrow{grid-template-columns:minmax(0,28fr) minmax(0,11fr) minmax(0,12fr) minmax(0,12fr) minmax(0,13fr) minmax(0,13fr) minmax(0,11fr)}
+.plrow{grid-template-columns:minmax(0,30fr) minmax(0,12fr) minmax(0,14fr) minmax(0,15fr) minmax(0,16fr) minmax(0,13fr)}
 .plrow.nf-drill{cursor:pointer}
 .plthey{color:var(--neg)}
 .plwe{color:var(--pos)}
 .pgfilter input[type=text]{border:1px solid var(--line2);border-radius:6px;padding:5px 8px;font-size:12.5px;background:var(--card);min-width:200px}
-@media (max-width:720px){.plrow{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);font-size:12px}.plrow>span:nth-child(2),.plrow>span:nth-child(3),.plrow>span:nth-child(4),.plrow>span:nth-child(7){display:none}}
+@media (max-width:720px){.plrow{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);font-size:12px}.plrow>span:nth-child(2),.plrow>span:nth-child(3),.plrow>span:nth-child(6){display:none}}

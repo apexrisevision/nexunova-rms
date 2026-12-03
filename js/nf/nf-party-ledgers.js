@@ -12,7 +12,9 @@
  * (every screen that would open is refused to that role on the server anyway).
  * Other roles reach it from the Reports menu like any other report.
  *
- * Sign: balance = debit − credit. > 0 the party owes the company; < 0 the
+ * Paid (20261203c): what was paid to the party on cost / expense / fixed-asset
+ * heads. Balance: what is still open on advances, deposits, loans, token money
+ * and group accounts, debit − credit. > 0 the party owes the company; < 0 the
  * company owes the party, or holds its advance (a client's token money).
  */
 (function (global) {
@@ -53,7 +55,7 @@
     var b = F.n(r.balance);
     if (b > 0) return '<span class="plthey">They owe us</span>';
     if (b < 0) return '<span class="plwe">' + (r.kind === 'customer' ? 'Advance received' : 'We owe them') + '</span>';
-    return '<span class="muted">Settled</span>';
+    return '<span class="muted">' + (F.n(r.paid) ? 'Nothing open' : 'Settled') + '</span>';
   }
 
   function side(v) {
@@ -76,12 +78,12 @@
     var list = visible(state);
     var owed = list.reduce(function (s, r) { return s + Math.max(0, F.n(r.balance)); }, 0);
     var owe = list.reduce(function (s, r) { return s + Math.max(0, -F.n(r.balance)); }, 0);
+    var paid = list.reduce(function (s, r) { return s + F.n(r.paid); }, 0);
     var rows = list.map(function (r) {
       return '<div class="pgrow plrow nf-drill" data-party="' + esc(r.id) + '" title="Open this party\'s ledger">' +
         '<span class="wrap"><b>' + esc(r.name) + '</b></span>' +
         '<span>' + esc(KINDS[r.kind] || r.kind || '') + '</span>' +
-        '<span class="r">' + (F.n(r.debit) ? F.fmt(r.debit) : '') + '</span>' +
-        '<span class="r">' + (F.n(r.credit) ? F.fmt(r.credit) : '') + '</span>' +
+        '<span class="r">' + (F.n(r.paid) ? F.fmt(r.paid) : '') + '</span>' +
         '<span class="r"><b>' + side(r.balance) + '</b></span>' +
         '<span>' + position(r) + '</span>' +
         '<span>' + (r.last_date ? F.ddMonYyyy(r.last_date) : '') + '</span>' +
@@ -92,10 +94,11 @@
       '  <div class="rtile"><small>Parties shown</small><b>' + list.length + '</b></div>' +
       '  <div class="rtile"><small>They owe us (Dr)</small><b>Rs ' + F.fmt(owed) + '</b></div>' +
       '  <div class="rtile"><small>We owe them / advances held (Cr)</small><b>Rs ' + F.fmt(owe) + '</b></div>' +
+      '  <div class="rtile"><small>Paid (expenses &amp; purchases)</small><b>Rs ' + F.fmt(paid) + '</b></div>' +
       '</div></section>' +
       '<section class="rsec"><div class="pgtab">' +
-      '<div class="pgrow plrow pghead"><span>Party</span><span>Type</span><span class="r">Debit</span><span class="r">Credit</span>' +
-      '<span class="r">Balance</span><span>Position</span><span>Last entry</span></div>' +
+      '<div class="pgrow plrow pghead"><span>Party</span><span>Type</span><span class="r">Paid</span>' +
+      '<span class="r">Balance (open)</span><span>Position</span><span>Last entry</span></div>' +
       (rows || '<div class="pgrow plrow muted"><span style="grid-column:1/-1;text-align:center;padding:16px">No party matches</span></div>') +
       '</div></section>';
   }
