@@ -22,7 +22,8 @@
       var d = err.detail || {};
       var via = d.via || 'This account';
       var wb = (d.would_be !== undefined) ? F.fmt(d.would_be) : null;
-      return via + ' does not have enough money for this' + (wb !== null ? ' — it would go to (Rs ' + wb.replace(/[()]/g, '') + ') negative' : '') + '. Reduce the amount, or check it was entered on the right side.';
+      // d.on: a back-dated entry that leaves a LATER date short (20261205a)
+      return via + ' does not have enough money for this' + (wb !== null ? ' — it would go to (Rs ' + wb.replace(/[()]/g, '') + ') negative' : '') + (d.on ? ' on ' + F.ddMonYyyy(d.on) : '') + '. Reduce the amount, or check it was entered on the right side.';
     },
     'NF:DUPLICATE_VOUCHER': function (err) {
       var d = err.detail || {};
@@ -92,6 +93,8 @@
     'NF:RETURN_NEEDS_DIRECTOR': function () { return 'Only a director can send a submitted day back.'; },
     'NF:REASON_REQUIRED': function () { return 'Write a reason.'; },
     'NF:LATER_DAY_EXISTS': function () { return 'Only the most recent closed day can be reopened.'; },
+    'NF:DATE_FUTURE': function () { return 'A date in the future cannot be opened yet.'; },
+    'NF:DATE_BEFORE_FIRST_DAY': function (err) { return 'NexuFinance starts on ' + (err.detail ? F.ddMonYyyy(err.detail) : 'the first day') + '; pick a later date.'; },
     'NF:PREVIOUS_DAY_NOT_CLOSED': function (err) { return 'Close ' + (err.detail ? F.ddMonYyyy(err.detail) : 'the previous day') + ' first.'; },
     'NF:FIRST_DAY_EXISTS': function () { return 'The first day has already been set up.'; },
     'NF:NO_FIRST_DAY': function () { return 'Set up the first day’s opening balances before starting a new one.'; },

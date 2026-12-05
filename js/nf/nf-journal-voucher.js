@@ -404,7 +404,7 @@
       if (c === 'NF:HEAD_NOT_POSTABLE') return 'That account cannot take an entry directly.';
       if (c === 'NF:NOT_ALLOWED') return 'You do not have permission to post vouchers.';
       if (c === 'NF:DATE_FUTURE') return 'The date cannot be in the future.';
-      if (c === 'NF:PERIOD_CLOSED') return 'That date falls in a period that is already closed. Use a date after the last closed day.';
+      if (c === 'NF:PERIOD_CLOSED') return 'That date is closed. A director can reopen it from the daily sheet, or use another date.';
       if (c === 'NF:IMPORTED_LOCKED') return 'That voucher is part of the imported history and cannot be deleted here.';
       if (c === 'NF:VERSION_CONFLICT') return 'This voucher changed since the page loaded — reload and try again.';
       return (e && e.message) || String(e);

@@ -22,7 +22,10 @@
  *     Close day (docs/PLAN.md §44).
  *   - opening is typed only on the very first day; every later day's opening
  *     is read back from the server, never typed here.
- *   - "Start new day" needs the previous day CLOSED.
+ *   - any date opens from the Date box in the header, in any order, while
+ *     other days are still open; nothing has to be closed first. "Close day"
+ *     is optional now: it locks that one date, and a director can reopen any
+ *     closed day (owner, 2026-12-05; migration 20261205a).
  *   - theme is the only thing kept in browser storage; everything else is
  *     read from the server on every load.
  */
@@ -31,6 +34,8 @@
   var F = global.NfFmt, Msg = global.NfMsg;
 
   function esc(s) { return F.esc(s); }
+  // today's date in Pakistan as YYYY-MM-DD, the same "today" the server uses
+  function todayPk() { return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Karachi' }); }
 
   function mount(root, ctx) {
     var api = ctx.api;
@@ -105,6 +110,7 @@
       return api.getDay(companyId, date || null).then(function (res) {
         S.day = res.day || null;
         S.latest = res.latest || null;
+        S.askedDate = date || null;   // a date with no day yet: the screen offers to open it
         S.position = res.day ? (res.position || (res.day && null)) : null;
         S.lines = (res.lines || []);
         S.jvs = (res.jvs || []);
@@ -159,7 +165,8 @@
         (d && global.NfWaReport ? '    <button class="btn" id="nf-waReport" type="button" title="The day as a picture or PDF for the WhatsApp group">WhatsApp report</button>' : '') +
         (isDirector && global.NfDayExcel ? '    <button class="btn" id="nf-dayXlsx" type="button" title="One date’s cash & bank book as Excel">Excel</button>' : '') +
         (isSite ? '' : global.NfReportsMenu.html('closing')) +
-        (d && d.status === 'CLOSED' && d.is_latest ? '    <button class="btn" id="nf-startNext" type="button">Start new day</button>' : '') +
+        (d || S.latest ? '    <label class="btn nf-go" title="Open any date — nothing has to be closed first">Date <input type="date" id="nf-goDate" max="' + todayPk() + '" value="' + esc(dateVal || S.askedDate || '') + '"></label>' +
+          (dateVal !== todayPk() ? '    <button class="btn" id="nf-today" type="button">Today</button>' : '') : '') +
         '    <button class="btn primary" id="nf-print" type="button">' +
         '      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>Print</button>' +
         '  </div>' +
@@ -510,7 +517,7 @@
       if (S.day.status === 'SUBMITTED' && role === 'director') {
         btns.push('<button class="btn" id="nf-return" type="button">Return to accountant</button>');
       }
-      if (S.day.status === 'CLOSED' && S.day.is_latest && role === 'director') {
+      if (S.day.status === 'CLOSED' && role === 'director') {   // any closed day, not only the latest (20261205a)
         btns.push('<button class="btn" id="nf-reopen" type="button">Reopen day</button>');
       }
       return btns.join('');
@@ -538,11 +545,11 @@
           '  <div class="actions"><button class="btn primary" id="nf-fd-go" type="button">Start the first day</button></div>' +
           '</div></div></section>';
       }
-      // there is history, but not a day to show right now (shouldn't happen once
-      // the sheet always asks for the latest day; kept for completeness)
-      return '<section class="sec"><div class="nf-gate"><h2>No day open</h2>' +
-        '<p>The last closing was ' + esc(S.latest.closing_no) + ' on ' + F.ddMonYyyy(S.latest.business_date) + ' (' + esc(S.latest.status) + ').</p>' +
-        (S.latest.status === 'CLOSED' && (role === 'accountant' || role === 'director') ? '<button class="btn primary" id="nf-startNext2" type="button">Start new day</button>' : '') +
+      // a date picked in the Date box that has no day yet: open it, nothing else has to close first (20261205a)
+      var want = S.askedDate || todayPk();
+      return '<section class="sec"><div class="nf-gate"><h2>Nothing entered for ' + F.ddMonYyyy(want) + ' yet</h2>' +
+        '<p>Open this date to record its receipts and payments. Other days can stay open.</p>' +
+        ((role === 'accountant' || role === 'director') ? '<button class="btn primary" id="nf-startNext2" type="button">Open ' + F.ddMonYyyy(want) + '</button>' : '') +
         '</div></section>';
     }
 
@@ -603,7 +610,7 @@
     }
 
     // ── save helpers ───────────────────────────────────────────────────────
-    function refresh() { return loadDay(S.day ? S.day.business_date : null).then(render); }
+    function refresh() { return loadDay(S.day ? S.day.business_date : S.askedDate).then(render); }
 
     // Every mutating RPC (nf_save_line, nf_set_transfers, nf_save_count, …)
     // already RETURNS the fresh day — the same nf_day_json shape loadDay()
@@ -794,9 +801,19 @@
         displayName: ctx.displayName, companyName: ctx.companyName, settings: S.settings,
         onBack: function () { global.NfSheet.mount(root, ctx); },
       });
-      var startNext = root.querySelector('#nf-startNext') || root.querySelector('#nf-startNext2');
+      // any date, in any order (20261205a): a date with a day shows it; one without offers "Open <date>"
+      var startNext = root.querySelector('#nf-startNext2');
       if (startNext) startNext.addEventListener('click', function () {
-        api.startNextDay(companyId, null).then(applyDay).catch(function (err) { toast(Msg.forDay(err), true); });
+        api.startNextDay(companyId, S.askedDate || todayPk()).then(applyDay).catch(function (err) { toast(Msg.forDay(err), true); });
+      });
+      var goDate = root.querySelector('#nf-goDate');
+      if (goDate) goDate.addEventListener('change', function () {
+        if (!goDate.value) return;
+        loadDay(goDate.value).then(render).catch(function (err) { toast(Msg.forDay(err), true); });
+      });
+      var todayBtn = root.querySelector('#nf-today');
+      if (todayBtn) todayBtn.addEventListener('click', function () {
+        loadDay(todayPk()).then(render).catch(function (err) { toast(Msg.forDay(err), true); });
       });
       var fdGo = root.querySelector('#nf-fd-go');
       if (fdGo) fdGo.addEventListener('click', function () {

@@ -334,6 +334,9 @@ td{padding:7px 10px;border-bottom:1px solid var(--line)}
 
 /* ── one closing, two logins (docs/PLAN.md §49) ───────────────────────────── */
 .nf-who{align-self:center;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;white-space:nowrap}
+/* the Date box on the daily sheet: open any date, in any order (20261205a) */
+.btn.nf-go{gap:6px;cursor:default}
+.btn.nf-go input{border:0;background:transparent;color:inherit;font:inherit;padding:0;height:24px;outline:none}
 .nf-who.site{border-color:#9fd8c3;color:#0e7a5a}
 .nf-by{display:inline-block;align-self:flex-start;max-width:100%;overflow:hidden;text-overflow:ellipsis;margin-top:2px;font-size:10px;font-weight:600;padding:1px 7px;border-radius:999px;white-space:nowrap}
 .nf-by.site{background:#e6f5ef;color:#0e7a5a}
