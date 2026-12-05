@@ -17,7 +17,15 @@
     return typeof d === 'string' ? d : JSON.stringify(d);
   }
 
+  // a cash / petty / bank change on a day while a later day is closed or submitted (20261205b)
+  function laterDayClosed(err) {
+    var l = Array.isArray(err.detail) ? err.detail : [];
+    var names = l.map(function (x) { return x.closing_no + ' (' + F.ddMonYyyy(x.date) + (x.status === 'SUBMITTED' ? ', submitted' : '') + ')'; }).join(', ');
+    return 'A later day is already closed' + (names ? ': ' + names : '') + '. Cash, petty cash and bank cannot change here until a director reopens ' + (l.length > 1 ? 'those days' : 'that day') + '; closing it again takes the new balance.';
+  }
+
   var LINE = {
+    'NF:LATER_DAY_CLOSED': laterDayClosed,
     'NF:NEGATIVE_POSITION': function (err) {
       var d = err.detail || {};
       var via = d.via || 'This account';
@@ -93,6 +101,7 @@
     'NF:RETURN_NEEDS_DIRECTOR': function () { return 'Only a director can send a submitted day back.'; },
     'NF:REASON_REQUIRED': function () { return 'Write a reason.'; },
     'NF:LATER_DAY_EXISTS': function () { return 'Only the most recent closed day can be reopened.'; },
+    'NF:LATER_DAY_CLOSED': laterDayClosed,
     'NF:DATE_FUTURE': function () { return 'A date in the future cannot be opened yet.'; },
     'NF:DATE_BEFORE_FIRST_DAY': function (err) { return 'NexuFinance starts on ' + (err.detail ? F.ddMonYyyy(err.detail) : 'the first day') + '; pick a later date.'; },
     'NF:PREVIOUS_DAY_NOT_CLOSED': function (err) { return 'Close ' + (err.detail ? F.ddMonYyyy(err.detail) : 'the previous day') + ' first.'; },

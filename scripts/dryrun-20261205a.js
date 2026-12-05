@@ -5,7 +5,9 @@
 const fs = require('fs'), path = require('path');
 const { REF, TOKEN } = require('./_sbq');
 // VERIFY=1: the migration is live already; run only the cases against it
-const body = process.env.VERIFY ? '' : fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261205a_nf_days_any_order.sql'), 'utf8');
+// EXTRA=<file>: run another migration first (e.g. a later one), then these cases
+const body = (process.env.EXTRA ? fs.readFileSync(process.env.EXTRA, 'utf8') + '\n' : '') +
+  (process.env.VERIFY ? '' : fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261205a_nf_days_any_order.sql'), 'utf8'));
 const co = '96d210e7-e63b-4ef0-b1d0-74e622eac7ce', rashid = '315f2852-852f-4653-9253-a5a27a7828c8';
 const days = `(SELECT jsonb_agg(closing_no || ' ' || business_date || ' ' || status ORDER BY business_date) FROM public.nf_days WHERE company_id = '${co}' AND business_date >= '2026-12-01')`;
 const tests = `
