@@ -86,6 +86,26 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
         pageScrollX: document.documentElement.scrollWidth > window.innerWidth
       })));
       await pg.screenshot({ path: path.join(OUT, tag + '-3-list.png') });
+      // Refresh reads the list again with the same password: a changed first row shows without a reload
+      await pg.evaluate(() => {
+        const old = sb.rpc;
+        window.__rclCalls = [];
+        sb.rpc = async function (fn, a) {
+          const r = await old(fn, a);
+          if (fn === 'get_recovery_list') {
+            window.__rclCalls.push(a.p_password);
+            if (r.data && r.data.success) r.data = Object.assign({}, r.data, { rows: [Object.assign({}, r.data.rows[0], { client: 'REFRESHED CLIENT' })].concat(r.data.rows.slice(1)) });
+          }
+          return r;
+        };
+      });
+      await pg.click('#rcl-ref');
+      await pg.waitForFunction(() => document.querySelector('#rcl-body').textContent.includes('REFRESHED CLIENT'), { timeout: 5000 }).catch(() => {});
+      Object.assign(r, await pg.evaluate(() => ({
+        refreshShowsNew: document.querySelector('#rcl-body').textContent.includes('REFRESHED CLIENT'),
+        refreshSentPassword: window.__rclCalls.length === 1 && window.__rclCalls[0] === 'Awami123',
+        refreshButtonBack: !!document.getElementById('rcl-ref') && !document.getElementById('rcl-ref').disabled })));
+      await pg.screenshot({ path: path.join(OUT, tag + '-3b-refreshed.png') });
       // the client's number: Call / WhatsApp
       Object.assign(r, await pg.evaluate(() => ({
         phoneButtons: document.querySelectorAll('#rcl-body .rcl-ph').length,
@@ -140,6 +160,14 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
           await v.close();
         }
       }
+      // the password changed in the office while the list was open: Refresh puts the password box back
+      await pg.evaluate(() => { sb.rpc = async () => ({ data: { success: false, error: 'no', enabled: true } }); });
+      await pg.click('#rcl-ref');
+      await pg.waitForFunction(() => !document.getElementById('rcl-gate').hidden, { timeout: 5000 }).catch(() => {});
+      Object.assign(r, await pg.evaluate(() => ({
+        pwChangedGate: !document.getElementById('rcl-gate').hidden,
+        pwChangedMsg: document.getElementById('rcl-err').textContent,
+        pwChangedListGone: !document.querySelector('#rcl-body table') })));
       await pg.close();
     }
   } finally { await br.close(); srv.close(); }

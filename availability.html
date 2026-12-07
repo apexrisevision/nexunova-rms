@@ -9936,9 +9936,9 @@ document.addEventListener('keydown', function (e) {
    sale) is highlighted, and its figures are the sale's own. A unit with only a
    token has the register price, no discount and the standard 30% down
    payment, because nothing more is agreed in the system yet; the sheet says
-   so. The password is held in this variable while the page is open and
-   nowhere else. */
-var RCL = null;
+   so. The password is held in RCL_PW while the page is open (for Refresh)
+   and nowhere else. */
+var RCL = null, RCL_PW = null;
 function rclMoney(v) { return Math.round(Number(v) || 0).toLocaleString('en-US'); }
 /* the last money on the file, 2026-12-04 -> 04-Dec-26 */
 function rclDate(d) {
@@ -9984,7 +9984,7 @@ async function rclOpen() {
       $('rcl-pw').value = '';
       return;
     }
-    RCL = d; $('rcl-pw').value = ''; err.hidden = true;
+    RCL = d; RCL_PW = pw; $('rcl-pw').value = ''; err.hidden = true;
     $('rcl-gate').hidden = true; rclDraw();
   } catch (e) {
     err.hidden = false; err.textContent = 'Could not reach the office. Try again.';
@@ -10008,7 +10008,8 @@ function rclDraw() {
       '<span>Down payment still due <b>PKR ' + rclMoney(t.dp_left) + '</b></span>' +
       '<span>As of ' + esc(new Date(RCL.as_of).toLocaleString('en-US')) + '</span></div>' +
     '<div class="rcl-act"><button class="rcl-b pri" id="rcl-pdf">Download PDF</button>' +
-      (payCanShare() ? '<button class="rcl-b" id="rcl-share">Share PDF</button>' : '') + '</div>' +
+      (payCanShare() ? '<button class="rcl-b" id="rcl-share">Share PDF</button>' : '') +
+      '<button class="rcl-b" id="rcl-ref">Refresh</button></div>' +
     '<div class="rcl-w"><table><thead><tr><th>#</th><th>Unit</th><th>Floor</th><th>Client</th><th>Contact</th><th>C/O</th>' +
       '<th class="n">Basic price</th><th class="n">Discount</th><th class="n">Final price</th>' +
       '<th class="n">Down payment</th><th class="n">Received</th><th>Last date</th><th class="n">DP remaining</th><th>File</th></tr></thead>' +
@@ -10164,6 +10165,27 @@ async function rclShare() {
   }
   payBusy(btn, false, 'Share PDF');
 }
+/* REFRESH: the list is read once when the password opens it; a sale made since (a token row becoming an
+   RMS file) shows only on a fresh read. Same call, same password, held in RCL_PW while the page is open. */
+async function rclRefresh() {
+  var btn = $('rcl-ref'); if (!btn || !RCL_PW) return;
+  btn.disabled = true; btn.textContent = 'Refreshing…';
+  try {
+    var r = await sb.rpc('get_recovery_list', { p_token: LINK, p_password: RCL_PW });
+    var d = r && r.data;
+    if (!d || !d.success) {
+      RCL = null; RCL_PW = null; $('rcl-body').innerHTML = ''; $('rcl-gate').hidden = false;
+      var err = $('rcl-err'); err.hidden = false;
+      err.textContent = (d && d.error === 'too_many') ? 'Too many tries on this link. It opens again in an hour.'
+                                                     : 'The password has changed. Enter it again.';
+      return;
+    }
+    RCL = d; rclDraw(); toast('List updated');
+  } catch (e) {
+    toast('Could not reach the office. Try again.');
+    btn.disabled = false; btn.textContent = 'Refresh';
+  }
+}
 $('rcl-open').onclick = rclShow;
 $('rcl-close').onclick = rclHide;
 $('rcl-go').onclick = rclOpen;
@@ -10174,6 +10196,7 @@ $('rcl').addEventListener('click', function (e) {
   if (e.target === $('rcl')) return rclHide();
   if (e.target.closest('#rcl-pdf')) return rclDownload();
   if (e.target.closest('#rcl-share')) return rclShare();
+  if (e.target.closest('#rcl-ref')) return rclRefresh();
   var ph = e.target.closest('.rcl-ph'); if (ph) return rclContact(Number(ph.getAttribute('data-i')));
   var cp = e.target.closest('[data-copy]');
   if (cp) {
