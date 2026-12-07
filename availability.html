@@ -10048,7 +10048,8 @@ function rclNote() {
   return 'Highlighted rows have a file in RMS: their price, discount and down payment are the sale\'s own, and ' +
     'Received is what has been paid against the down payment. Other rows have a token only: register price, no ' +
     'discount recorded yet, the standard 30% down payment, and the token as Received. Last date is the latest money on the ' +
-    'file of any kind (cash, bank, cheque or adjustment); for a token only, the day the token was taken. Not a statement of account.';
+    'file of any kind (cash, bank, cheque or adjustment); for a token only, the latest cash or bank money booked for the unit ' +
+    'in NexuFinance (a token moved from another unit does not count), or the day of the hold. Not a statement of account.';
 }
 
 /* THE SHEET AS A REAL PDF, A4 landscape, drawn with pdf-lib like the payment plan */
