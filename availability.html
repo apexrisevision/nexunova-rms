@@ -1280,7 +1280,7 @@ body.splash .fl::before{opacity:0}
 .rcl-sum b{color:var(--ink);font-weight:700}
 .rcl-act{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .rcl-w{overflow-x:auto;border:1px solid var(--hair);border-radius:10px}
-.rcl-w table{border-collapse:collapse;width:100%;min-width:880px;font-size:12px}
+.rcl-w table{border-collapse:collapse;width:100%;min-width:960px;font-size:12px}
 .rcl-w th{text-align:left;font-size:10.5px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;
           color:var(--mut);padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
 .rcl-w td{padding:7px 8px;border-top:1px solid var(--hair);white-space:nowrap}
@@ -9940,6 +9940,11 @@ document.addEventListener('keydown', function (e) {
    nowhere else. */
 var RCL = null;
 function rclMoney(v) { return Math.round(Number(v) || 0).toLocaleString('en-US'); }
+/* the last money on the file, 2026-12-04 -> 04-Dec-26 */
+function rclDate(d) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''); if (!m) return '-';
+  return m[3] + '-' + 'JanFebMarAprMayJunJulAugSepOctNovDec'.substr((+m[2] - 1) * 3, 3) + '-' + m[1].slice(2);
+}
 function rclTotals(rows) {
   var t = { basic: 0, discount: 0, final: 0, dp: 0, received: 0, dp_left: 0, rms: 0 };
   rows.forEach(function (r) {
@@ -9994,7 +9999,7 @@ function rclDraw() {
       '<td class="c">' + esc(r.co || '-') + '</td>' +
       '<td class="n">' + rclMoney(r.basic) + '</td><td class="n">' + (Number(r.discount) ? rclMoney(r.discount) : '-') + '</td>' +
       '<td class="n">' + rclMoney(r.final) + '</td><td class="n">' + rclMoney(r.dp) + '</td>' +
-      '<td class="n">' + rclMoney(r.received) + '</td><td class="n"><b>' + rclMoney(r.dp_left) + '</b></td>' +
+      '<td class="n">' + rclMoney(r.received) + '</td><td>' + rclDate(r.last_date) + '</td><td class="n"><b>' + rclMoney(r.dp_left) + '</b></td>' +
       '<td>' + (r.rms ? '<span class="rcl-f">RMS file</span>' : '') + '</td></tr>';
   }).join('');
   $('rcl-body').innerHTML =
@@ -10006,11 +10011,11 @@ function rclDraw() {
       (payCanShare() ? '<button class="rcl-b" id="rcl-share">Share PDF</button>' : '') + '</div>' +
     '<div class="rcl-w"><table><thead><tr><th>#</th><th>Unit</th><th>Floor</th><th>Client</th><th>Contact</th><th>C/O</th>' +
       '<th class="n">Basic price</th><th class="n">Discount</th><th class="n">Final price</th>' +
-      '<th class="n">Down payment</th><th class="n">Received</th><th class="n">DP remaining</th><th>File</th></tr></thead>' +
+      '<th class="n">Down payment</th><th class="n">Received</th><th>Last date</th><th class="n">DP remaining</th><th>File</th></tr></thead>' +
       '<tbody>' + tr + '<tr class="tot"><td></td><td colspan="5">Total</td>' +
       '<td class="n">' + rclMoney(t.basic) + '</td><td class="n">' + rclMoney(t.discount) + '</td>' +
       '<td class="n">' + rclMoney(t.final) + '</td><td class="n">' + rclMoney(t.dp) + '</td>' +
-      '<td class="n">' + rclMoney(t.received) + '</td><td class="n">' + rclMoney(t.dp_left) + '</td><td></td></tr>' +
+      '<td class="n">' + rclMoney(t.received) + '</td><td></td><td class="n">' + rclMoney(t.dp_left) + '</td><td></td></tr>' +
       '</tbody></table></div>' +
     '<div class="rcl-note">' + esc(rclNote()) + '</div>' +
     '<div class="rcl-pop" id="rcl-pop" hidden></div>';
@@ -10042,7 +10047,8 @@ function rclContact(i) {
 function rclNote() {
   return 'Highlighted rows have a file in RMS: their price, discount and down payment are the sale\'s own, and ' +
     'Received is what has been paid against the down payment. Other rows have a token only: register price, no ' +
-    'discount recorded yet, the standard 30% down payment, and the token as Received. Not a statement of account.';
+    'discount recorded yet, the standard 30% down payment, and the token as Received. Last date is the latest money on the ' +
+    'file of any kind (cash, bank, cheque or adjustment); for a token only, the day the token was taken. Not a statement of account.';
 }
 
 /* THE SHEET AS A REAL PDF, A4 landscape, drawn with pdf-lib like the payment plan */
@@ -10054,9 +10060,9 @@ async function rclPdfBytes() {
   var INK = L.rgb(0.07, 0.08, 0.1), MUT = L.rgb(0.4, 0.42, 0.46), HAIR = L.rgb(0.85, 0.86, 0.88);
   var GREEN = L.rgb(0.06, 0.48, 0.22), FILL = L.rgb(0.87, 0.96, 0.9), HEAD = L.rgb(0.94, 0.95, 0.96);
   var W = 842, H = 595, M = 28, RH = 15;
-  var COLS = [['#', 20, 0], ['Unit', 50, 0], ['Floor', 56, 0], ['Client', 104, 0], ['Contact', 70, 0],
-              ['C/O', 74, 0], ['Basic price', 64, 1], ['Discount', 54, 1], ['Final price', 64, 1],
-              ['Down payment', 64, 1], ['Received', 60, 1], ['DP remaining', 66, 1], ['File', 40, 0]];
+  var COLS = [['#', 20, 0], ['Unit', 50, 0], ['Floor', 48, 0], ['Client', 92, 0], ['Contact', 66, 0],
+              ['C/O', 64, 0], ['Basic price', 60, 1], ['Discount', 54, 1], ['Final price', 60, 1],
+              ['Down payment', 60, 1], ['Received', 60, 1], ['Last date', 52, 0], ['DP remaining', 60, 1], ['File', 40, 0]];
   var rows = RCL.rows || [], t = rclTotals(rows);
   var when = new Date(RCL.as_of).toLocaleString('en-US');
   function fit(txt, f, size, w) {
@@ -10099,17 +10105,17 @@ async function rclPdfBytes() {
     y -= RH;
     if (r.rms) page.drawRectangle({ x: M, y: y, width: W - 2 * M, height: RH, color: FILL });
     page.drawLine({ start: { x: M, y: y }, end: { x: W - M, y: y }, thickness: 0.4, color: HAIR });
-    var col = []; col[12] = GREEN;
+    var col = []; col[13] = GREEN;
     line(page, [i + 1, r.unit, r.floor, r.client || '(name not recorded)', r.phone || '-', r.co || '-', rclMoney(r.basic),
                 Number(r.discount) ? rclMoney(r.discount) : '-', rclMoney(r.final), rclMoney(r.dp),
-                rclMoney(r.received), rclMoney(r.dp_left), r.rms ? 'RMS file' : ''],
-         y, { boldCol: 11, color: col, size: 7.5 });
+                rclMoney(r.received), rclDate(r.last_date), rclMoney(r.dp_left), r.rms ? 'RMS file' : ''],
+         y, { boldCol: 12, color: col, size: 7.5 });
   });
   if (y - RH * 2 < M + 34) newPage(false);
   y -= RH + 2;
   page.drawLine({ start: { x: M, y: y + RH }, end: { x: W - M, y: y + RH }, thickness: 1, color: INK });
   line(page, ['', 'Total', '', '', '', '', rclMoney(t.basic), rclMoney(t.discount), rclMoney(t.final), rclMoney(t.dp),
-              rclMoney(t.received), rclMoney(t.dp_left), ''], y, { bold: true });
+              rclMoney(t.received), '', rclMoney(t.dp_left), ''], y, { bold: true });
   /* the note, wrapped under the table */
   var words = paySafe(rclNote()).split(' '), ln = '', ny = y - 16;
   words.forEach(function (w) {
