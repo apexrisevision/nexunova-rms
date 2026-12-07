@@ -2296,8 +2296,14 @@ async function saveEditSale() {
   const _efNm = document.getElementById('ef-nominee-cnic').value.trim();
   document.getElementById('e-ef-cobuyer-cnic').textContent = '';
   document.getElementById('e-ef-nominee-cnic').textContent = '';
-  if (_efCb && !isValidCNIC(_efCb)) { document.getElementById('e-ef-cobuyer-cnic').textContent = 'Format: 42101-1234567-1'; err.textContent = 'Please fix the errors above.'; return; }
-  if (_efNm && !isValidCNIC(_efNm)) { document.getElementById('e-ef-nominee-cnic').textContent = 'Format: 42101-1234567-1'; err.textContent = 'Please fix the errors above.'; return; }
+  // say WHICH field and what it holds: a name typed into a CNIC box on the SAF reached the sale (SAL-2026-0032)
+  const _efCnicBad = (id, label, v) => {
+    document.getElementById('e-' + id).textContent = 'Format: 42101-1234567-1';
+    err.textContent = label + ' is not a CNIC (it says "' + v + '"). Type the 13-digit CNIC, or clear the box.';
+    const el = document.getElementById(id); if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); }
+  };
+  if (_efCb && !isValidCNIC(_efCb)) { _efCnicBad('ef-cobuyer-cnic', 'Co-buyer CNIC', _efCb); return; }
+  if (_efNm && !isValidCNIC(_efNm)) { _efCnicBad('ef-nominee-cnic', 'Nominee CNIC', _efNm); return; }
 
   // Generated columns (total_amount, net_amount, remaining_amount) are computed by DB —
   // only include the source fields: price_per_sqft, area_sqft, discount, down_payment
