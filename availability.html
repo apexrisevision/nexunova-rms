@@ -3916,18 +3916,20 @@ function noSignal() {
 async function load(first) {
   var r = await availCall();
   var d = r && r.data;
-  for (var tries = 1; first && !d && tries < 3; tries++) {
+  for (var tries = 1; (first || FROM_SAVED) && !d && tries < 3; tries++) {
     await new Promise(function (ok) { setTimeout(ok, tries * 2000); });
     r = await availCall(); d = r && r.data;
   }
 
   if (!d || !d.success) {
-    if (first) return d ? dead() : noSignal();
+    if (d) dropSaved();                    // the server said no: the copy on the phone goes too
+    if (first || (FROM_SAVED && d)) return d ? dead() : noSignal();
     STALE = true; paintUpdated();          // keep what is on screen
     return;
   }
 
-  P = d; FETCHED = Date.now(); STALE = false;
+  writeSaved(d);                           // before anything on the page touches it
+  P = d; FETCHED = Date.now(); STALE = false; FROM_SAVED = false;
   /* it worked, so this phone may keep it — see the note above load() */
   if (LINK) {
     try { localStorage.setItem('nx.hub.avail', LINK); } catch (e) {}
@@ -3942,7 +3944,36 @@ async function load(first) {
   }
   refreshMyReqs();          // a decision reaches the dealer on the same rhythm
 
-  if (first) {
+  if (first) firstShow();
+  render();
+}
+
+/* THE LAST COPY ON THIS PHONE. A phone that has opened this link before shows
+   the building it saw last the moment the page opens, marked stale with the
+   time it was read, and the fresh one replaces it when it arrives. One copy,
+   for one link, never older than a week. If the server says the link is no
+   longer good, the copy is thrown away and the dead-link screen comes up. */
+var SAVED_KEY = 'avail.last', FROM_SAVED = false;
+function readSaved() {
+  try {
+    var c = JSON.parse(localStorage.getItem(SAVED_KEY) || 'null');
+    return c && c.k === LINK && c.p && c.p.success && Date.now() - c.t < 7 * 864e5 ? c : null;
+  } catch (e) { return null; }
+}
+function writeSaved(p) {
+  try { localStorage.setItem(SAVED_KEY, JSON.stringify({ k: LINK, t: Date.now(), p: p })); } catch (e) {}
+}
+function dropSaved() { try { localStorage.removeItem(SAVED_KEY); } catch (e) {} }
+function bootSaved() {
+  var c = readSaved();
+  if (!c) return false;
+  P = c.p; FETCHED = c.t; STALE = true; FROM_SAVED = true;
+  firstShow();
+  render();
+  return true;
+}
+
+function firstShow() {
     $('boot').hidden = true;
     $('app').hidden = false;
     document.title = (P.project || 'Availability');
@@ -3954,8 +3985,6 @@ async function load(first) {
        the same slot the picture was in, so there is nothing to see except
        that it starts to turn. */
     setTimeout(markLive, 500);
-  }
-  render();
 }
 
 /* Keyed on the DERIVED state now. 'approved' stays in the table because a
@@ -4363,9 +4392,13 @@ function paintUpdated() {
   var el = $('upd');
   if (!el) return;
   if (!FETCHED) { el.textContent = ''; return; }
-  el.textContent = 'Updated ' + hhmm(FETCHED);
+  /* a copy from another day says which day, or 13:29 reads as this afternoon */
+  var f = new Date(FETCHED), day = f.toDateString() !== new Date().toDateString();
+  el.textContent = 'Updated ' + (day ? f.getDate() + ' ' +
+    'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[f.getMonth()] + ' ' : '') + hhmm(FETCHED);
   el.classList.toggle('stale', STALE);
-  el.title = STALE ? 'Could not refresh — showing the last known position' : '';
+  el.title = !STALE ? '' : FROM_SAVED ? 'Last copy saved on this phone — getting the latest'
+                                      : 'Could not refresh — showing the last known position';
 }
 
 function schedule() {
@@ -10243,6 +10276,7 @@ REQS = readReqs();
 var PREVIEW = new URLSearchParams(location.search).get('preview') === '1';
 if (PREVIEW) { /* wait for _availPreview */ }
 else if (!LINK) { dead(); }
+else if (bootSaved()) { load(false).then(schedule); }
 else { aspOpen(); load(true).then(schedule); }
 
 /* the harness renders against a captured payload so the scale screens can be
