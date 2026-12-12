@@ -2693,6 +2693,8 @@ body.held *{animation-play-state:paused !important}
 .dead b{display:block;font-size:17px;font-weight:650;color:var(--ink);margin-bottom:8px;
         letter-spacing:-.015em}
 .dead span{font-size:13.5px;color:var(--mut);line-height:1.6}
+.dead-retry{display:block;margin:18px auto 0;padding:11px 26px;border:0;border-radius:10px;
+  background:#1d4ed8;color:#fff;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
 
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(14px);
        background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;
@@ -3890,14 +3892,37 @@ function paintNameAsk() {
    screen and marks the timestamp instead — a dealer reading a stale figure that
    admits it is stale is fine; a blank screen in a WhatsApp group is not. */
 var TIMER = null;
+/* A WEAK SIGNAL IS NOT A DEAD LINK. A phone on one bar used to be told the
+   link had been withdrawn the first time the call failed, and it stayed told.
+   Only an answer from the server that says no is a dead link; no answer at
+   all (dropped, or nothing back in 20 seconds) is tried again, twice, and
+   then the phone is offered a button rather than a verdict. */
+function availCall() {
+  var call = sb.rpc('get_public_availability', { p_token: LINK })
+    .then(function (r) { return r; }, function () { return null; });
+  var wait = new Promise(function (ok) { setTimeout(function () { ok(null); }, 20000); });
+  return Promise.race([call, wait]);
+}
+
+function noSignal() {
+  $('boot').hidden = true;
+  document.body.innerHTML =
+    '<div class="dead"><b>Could not reach the server</b>' +
+    '<span>The connection on this phone is weak or has dropped. ' +
+    'Check the internet and try again.</span>' +
+    '<button type="button" class="dead-retry" onclick="location.reload()">Try again</button></div>';
+}
+
 async function load(first) {
-  var r;
-  try { r = await sb.rpc('get_public_availability', { p_token: LINK }); }
-  catch (e) { r = null; }
+  var r = await availCall();
   var d = r && r.data;
+  for (var tries = 1; first && !d && tries < 3; tries++) {
+    await new Promise(function (ok) { setTimeout(ok, tries * 2000); });
+    r = await availCall(); d = r && r.data;
+  }
 
   if (!d || !d.success) {
-    if (first) return dead();
+    if (first) return d ? dead() : noSignal();
     STALE = true; paintUpdated();          // keep what is on screen
     return;
   }
