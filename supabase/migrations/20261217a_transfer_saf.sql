@@ -1,3 +1,4 @@
+-- APPLIED 2026-12-17 as version 20261217090020 (Rashid: "yes").
 -- 20261217a: the TRANSFER SAF - a re-sale of a sold unit goes through a Sale Approval Form (Rashid, 15-17 Dec 2026).
 -- Naseer starts it from a running sale, writes the new buyer (CNIC, S/O, photos, nominee), the new rate and plan,
 -- the transfer fee and any commission; Submit sends it to Rashid's Team & Approvals -> Approvals (no change to the
