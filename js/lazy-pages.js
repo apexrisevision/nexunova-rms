@@ -37,12 +37,12 @@
   var REPORTS      = ['js/pages/reports.js?v=20260902manual'];
   var AUDIT        = ['js/pages/audit.js?v=20260706p2b'];
   var ADMIN        = ['js/pages/admin.js?v=20260706p1b'];
-  var APPROVALS    = ['js/pages/approvals.js?v=20260714uc'];
+  var APPROVALS    = ['js/pages/approvals.js?v=20261217t'];
   var PAYLINKS     = ['js/pages/payment-links.js?v=20260517a'];
   var OWNCHAIN     = ['js/pages/ownership-chain.js?v=20260714uc'];
   var ESCAL        = ['js/pages/escalations.js?v=20260614rec'];
   var CANCELLATION = ['js/pages/cancellation.js?v=20260617a'];
-  var TRANSFERS    = ['js/pages/transfers.js?v=20260713uc'];
+  var TRANSFERS    = ['js/pages/transfers.js?v=20261217t'];
   var FIELDVISITS  = ['js/pages/fieldvisits.js?v=20260706ff'];
   var PROMISES     = ['js/pages/promises.js?v=20260614w4'];
   // clients cluster — clientdetail tabs call rHealthCenter/rBlacklist (guarded)
@@ -73,7 +73,7 @@
 
     queue: ['js/pages/recovery-queue.js?v=20260615en'],
 
-    saf: ['js/pages/saf.js?v=20261203b'],
+    saf: ['js/pages/saf.js?v=20261217t'],
 
     newsale: SALES, editsale: SALES, sales: SALES, salesdetail: SALES,
     projects: PROJECTS, projectdetail: PROJECTS,

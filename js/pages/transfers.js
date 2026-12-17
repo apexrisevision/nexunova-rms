@@ -188,6 +188,21 @@ async function rUnitTransfer(preUnitId) {
     </div></div>`;
     return;
   }
+  // Where Sale Approval is on, a transfer is made only from a transfer form, which carries the new buyer's
+  // CNIC, photos and nominee and goes to the approver (Rashid, 17-Dec-2026: one path).
+  try {
+    const { data: sf } = await supabase.rpc('saf_list', { p_status: '__none__' });
+    if (sf && sf.success && sf.enabled) {
+      el.innerHTML = `<div class="rops"><div class="rops-empty">
+        <div class="rops-empty-t">Transfers are made with a transfer form</div>
+        <div style="max-width:460px;margin:8px auto 14px;font-size:13px;color:var(--fk-text-muted);line-height:1.6">Open Sale Approval and press
+          <b>New transfer form</b>: pick the sold unit, write the new buyer, the new rate and plan and any transfer fee, then submit it.
+          It goes to Team &amp; Approvals, and the transfer is made when it is approved, with the money on the old file carried to the new one.</div>
+        ${NX.button('Open a new transfer form', { variant:'primary', icon:'repeat', onclick:"window._safWantTransfer=true;nav('saf')" })}
+      </div></div>`;
+      return;
+    }
+  } catch (e) { /* the form route is not there: the screen below still works */ }
   _txReset();
   if (preUnitId) _txData.unitId = preUnitId;
   await _txLoadRefs();

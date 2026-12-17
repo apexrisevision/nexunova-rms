@@ -91,13 +91,14 @@
     var planName = (PLAN[f.plan_type] || [f.plan_type || '-'])[0];
     var disc = Number(f.discount_amount || 0), dpPct = Math.round(Number(f.dp_pct || 0) * 100) / 100,
         recv = Number(f.total_received || 0), dpBal = Number(f.dp_balance || 0), net = Number(f.net_price || 0),
-        hold = f.hold || {};
+        hold = f.transfers_sale_id ? {} : (f.hold || {});   // a transfer form has no hold of its own
 
     // ── banner: navy, gold rule, the form number on the right ─────────────
     box(0, H - 82, W, 82, BRAND); box(0, H - 85, W, 3, GOLD);
     t('AWAMI MARKET', M, H - 36, 18, bold, WHITE);
     t('By 14 Group of Companies', M, H - 51, 8.5, reg, HEADT);
-    t('SALE APPROVAL FORM', M, H - 69, 8, bold, GOLD);
+    var tf = f.transfers_sale_id ? (f.transfer || {}) : null;   // a transfer form (20261217a)
+    t(tf ? fit('TRANSFER FORM - from ' + (tf.old_client_name || 'the owner') + ', sale ' + (tf.old_sale_no || '-'), CW * 0.55, 8, bold) : 'SALE APPROVAL FORM', M, H - 69, 8, bold, GOLD);
     tr(f.saf_no || '-', W - M, H - 38, 20, bold, WHITE);
     tr('Prepared ' + pdate(f.prepared_at) + (f.prepared_by_name ? ' by ' + f.prepared_by_name : ''), W - M, H - 53, 8, reg, HEADT);
     tr((f.project_name || 'Awami Market') + (f.sale_number ? '  -  Sale ' + f.sale_number : ''), W - M, H - 66, 8, reg, HEADT);
@@ -106,6 +107,7 @@
     // ── where the form stands ──────────────────────────────────────────────
     var state, sc, st;
     if (f.status === 'superseded') { state = 'SUPERSEDED by ' + (f.superseded_by_no || 'a newer form') + ' - not valid'; sc = RED; st = REDT; }
+    else if (f.status === 'approved' && tf) { state = 'APPROVED in Team & Approvals by ' + f.approved_by_name + ', ' + pdate(f.approved_at, true) + (tf.voucher_no ? ' - ' + tf.voucher_no : ''); sc = GREEN; st = TEALT; }
     else if (f.status === 'approved' && f.approval_route === 'director') { state = 'APPROVED - digitally signed by ' + f.approved_by_name + ', ' + pdate(f.approved_at, true); sc = GREEN; st = TEALT; }
     else if (f.status === 'approved') { state = 'APPROVED - ' + (disc > 0 ? 'discount of ' + pnum(disc) + ' given' : 'full list price') + ', sale made on submit - ' + pdate(f.approved_at, true); sc = GREEN; st = TEALT; }
     else if (f.status === 'rejected') { state = 'DECLINED by ' + f.rejected_by_name + ': ' + String(f.reject_reason || '').slice(0, 70); sc = RED; st = REDT; }
@@ -181,16 +183,18 @@
     y = Math.min(y, ptop - PH - 16);
 
     // ── who asked, who held it, who sold it ───────────────────────────────
-    head('Booking and sale');
+    head(f.transfers_sale_id ? 'Transfer' : 'Booking and sale');
     var cchg = Number(f.commission_pct || 0) !== Number(f.commission_standard_pct || 0);
-    cells([['Requested by', hold.requested_by || f.reservation_buyer_name, INK], ['Held on', hold.held_at ? pdate(hold.held_at) : ''],
-           ['Held at the desk by', hold.reserved_by], ['Hold tag', hold.tag],
+    var trf = f.transfer || {};
+    cells((f.transfers_sale_id ? [['Old owner', trf.old_client_name, INK], ['Old sale', trf.old_sale_no], ['Old price', pnum(trf.old_price)],
+           ['Transfer fee', pnum(Number(trf.fee || 0) + Number(trf.doc_charges || 0)) + (String(trf.fee_received) === 'true' ? ' received' : ' due')]] : [['Requested by', hold.requested_by || f.reservation_buyer_name, INK], ['Held on', hold.held_at ? pdate(hold.held_at) : ''],
+           ['Held at the desk by', hold.reserved_by], ['Hold tag', hold.tag]]).concat([
            ['Sold by (agent)', f.agent_name, INK], ['Sub-agent', f.sub_agent_name], ['Sale date', pdate(f.sale_date)],
-           ['Commission', (f.commission_pct || 0) + '% = ' + pnum(f.commission_amount) + (cchg ? ' (std ' + (f.commission_standard_pct || 0) + '%)' : ''), cchg ? RED : null]], 4);
+           ['Commission', (f.commission_pct || 0) + '% = ' + pnum(f.commission_amount) + (cchg ? ' (std ' + (f.commission_standard_pct || 0) + '%)' : ''), cchg ? RED : null]]), 4);
     if (cchg && f.commission_reason) { t(fit('Commission changed because: ' + f.commission_reason, CW, 7.5), M + 2, y + 1, 7.5, reg, RED); y -= 10; }
 
     // ── every receipt, with its reference ─────────────────────────────────
-    head('Amount received', f.token_numbers ? 'Token ' + f.token_numbers : 'From NexuFinance');
+    head(f.transfers_sale_id ? 'Carried from the old file' : 'Amount received', f.transfers_sale_id ? 'Receipts of sale ' + ((f.transfer || {}).old_sale_no || '') : f.token_numbers ? 'Token ' + f.token_numbers : 'From NexuFinance');
     var cx = [M + 6, M + 72, M + 150, M + 228, M + 270], rh = 14;
     box(M, y - 4, CW, rh, BRAND);
     [['Date', 0], ['Voucher no.', 1], ['Reference', 2], ['Mode', 3], ['Received from', 4]].forEach(function (h) { t(h[0], cx[h[1]], y, 7, bold, WHITE); });

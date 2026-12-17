@@ -51,6 +51,12 @@
       '.st-rejected{background:rgba(220,38,38,.12);color:#B91C1C}' +
       '.st-superseded{background:rgba(100,116,139,.16);color:#475569;text-decoration:line-through}' +
       '.st-cancelled{background:var(--fk-bg-subtle);color:var(--fk-text-muted)}' +
+      '.st-transfer{background:rgba(124,58,237,.12);color:#6D28D9}' +
+      '.sf-arrow{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:8px;align-items:stretch;margin-bottom:12px}' +
+      '.sf-arrow .sf-card{margin:0}.sf-arrow>span{display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--fk-primary)}' +
+      '.sf-new{border-color:var(--fk-primary)}' +
+      '.sf-carry{color:#15803D !important}.sf-due{color:#B45309 !important}' +
+      '@media(max-width:720px){.sf-arrow{grid-template-columns:1fr}.sf-arrow>span{transform:rotate(90deg);height:22px}}' +
       '.sf-card{border:1px solid var(--fk-border);border-radius:12px;background:var(--fk-bg-card);padding:15px 17px;margin-bottom:12px}' +
       '.sf-card h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--fk-text-muted);margin:0 0 11px;font-weight:600}' +
       '.sf-ro{background:var(--fk-bg-subtle)}' +
@@ -112,9 +118,12 @@
   function say(m, k) { if (typeof toast === 'function') toast(m, k || 'ok'); }
   function host() { return $('pg-saf'); }
   function stLabel(f) { return f.status === 'approved' && f.sale_number ? 'filed' : f.status; }
-  function st(f) { var s = typeof f === 'string' ? f : stLabel(f);
-    var t = { submitted: 'With director', verified: 'With director', approved: 'Approved', filed: 'Sale made' }[s] || s;
-    return '<span class="sf-st st-' + esc(s) + '">' + esc(t) + '</span>'; }
+  // a transfer form waits on the approver in Team & Approvals, and its "sale made" is the transfer
+  function st(f, tr) { var s = typeof f === 'string' ? f : stLabel(f);
+    if (tr == null) tr = typeof f === 'object' && !!f.transfers_sale_id;
+    var t = { submitted: tr ? 'With approver' : 'With director', verified: tr ? 'With approver' : 'With director',
+              approved: 'Approved', filed: tr ? 'Transferred' : 'Sale made' }[s] || s;
+    return (tr ? '<span class="sf-st st-transfer">Transfer</span> ' : '') + '<span class="sf-st st-' + esc(s) + '">' + esc(t) + '</span>'; }
   var PLAN = {
     standard: ['Standard', '30% DP + 36 monthly'],
     full_100: ['100% payment', 'Full price now, 10% off'],
@@ -172,12 +181,13 @@
     var list = rows.filter(sel[2]);
     var html = '<div class="sf-h"><span class="sf-m">' + esc(S2.me.name) + ' · ' +
       { accounts: 'Prepares and files', director: 'Director (read only)', filing: 'Filing' }[who] + '</span><span style="flex:1"></span>' +
-      (who === 'accounts' ? NX.button('New Sale Approval Form', { variant: 'primary', icon: 'plus', onclick: '_safPick()' }) : '') + '</div>' +
+      (who === 'accounts' ? NX.button('New transfer form', { variant: 'secondary', icon: 'repeat', onclick: '_safTransferPick()' }) +
+        NX.button('New Sale Approval Form', { variant: 'primary', icon: 'plus', onclick: '_safPick()' }) : '') + '</div>' +
       '<p class="sf-sub">' + esc(intro) + '</p><div class="sf-tabs">' + tabHtml + '</div>';
     if (!list.length) html += NX.card(NX.empty({ icon: 'file-check', message: 'Nothing here.' }));
     list.forEach(function (x) {
       html += '<div class="sf-row" onclick="_safOpen(\'' + x.id + '\')">' +
-        '<div><div class="sf-no">' + esc(x.saf_no) + '</div>' + st(x.status === 'approved' && x.sale_number ? 'filed' : x.status) + '</div>' +
+        '<div><div class="sf-no">' + esc(x.saf_no) + '</div>' + st(x.status === 'approved' && x.sale_number ? 'filed' : x.status, !!x.transfer) + '</div>' +
         '<div><b>' + esc(x.unit_code) + '</b> <span class="sf-m">' + esc(x.floor_label || '') + '</span>' +
           '<div class="sf-m">' + esc(x.buyer_name || 'buyer not named') + '</div></div>' +
         '<div class="sf-hide"><div>' + esc(x.agent_name || '-') + '</div><div class="sf-m">by ' + esc(x.prepared_by_name || '-') +
@@ -187,6 +197,8 @@
     });
     $('sf-body').innerHTML = html;
     window._safRefreshBadge && window._safRefreshBadge(r);
+    // sent here from the retired Transfer Unit screen: straight to the transfer picker
+    if (window._safWantTransfer) { window._safWantTransfer = false; if (who === 'accounts') window._safTransferPick(); }
   };
   window._safTab = function (t) { S2.tab = t; window.rSaf(); };
 
@@ -213,6 +225,36 @@
     var r = await rpc('saf_new', { p_unit_id: unitId });
     if (!r.success) { say(r.message || r.error, 'err'); return; }
     if (r.existing) say('This unit already has a form in progress. Opening it.', 'warn');
+    S2.cur = r.saf; S2.draft = {}; draw();
+  };
+  // ── Accounts: a transfer form, from a running sale (20261217a) ─────────────
+  window._safTransferPick = async function () {
+    $('sf-body').innerHTML = '<div class="sf-h">' + NX.button('‹ Back', { variant: 'ghost', size: 'sm', onclick: 'rSaf()' }) +
+      '<h2>New transfer form</h2></div><p class="sf-sub">Pick the sold unit to transfer to a new buyer. The money received on its file ' +
+      'goes with it, and nothing changes on the unit until the form is approved in Team &amp; Approvals.</p>' +
+      '<input class="sf-in" id="sf-q" placeholder="Unit, sale number or client" style="margin-bottom:8px" oninput="_safTransferFilter(this.value)">' +
+      '<div class="sf-pick" id="sf-pick"><div class="sf-m">Loading the sold units…</div></div>';
+    var r = await rpc('saf_transfer_units', {});
+    if (!r.success) { $('sf-pick').innerHTML = '<div class="sf-m">' + esc(r.message || 'Could not load the sold units.') + '</div>'; return; }
+    S2.tunits = r.rows || [];
+    window._safTransferFilter($('sf-q') ? $('sf-q').value : '');
+    setTimeout(function () { var q = $('sf-q'); if (q) q.focus(); }, 30);
+  };
+  window._safTransferFilter = function (q) {
+    q = String(q || '').trim().toLowerCase();
+    var rows = (S2.tunits || []).filter(function (u) {
+      return !q || [u.unit_code, u.sale_number, u.client].some(function (v) { return String(v || '').toLowerCase().indexOf(q) >= 0; }); });
+    $('sf-pick').innerHTML = rows.slice(0, 250).map(function (u) {
+      return '<div onclick="_safTransferStart(\'' + u.sale_id + '\')"><b style="min-width:80px">' + esc(u.unit_code) + '</b>' +
+        '<span style="flex:1">' + esc(u.client || '-') + ' <span class="sf-m">' + esc(u.sale_number) + (u.agent ? ' · ' + esc(u.agent) : '') + '</span></span>' +
+        (u.open_form ? '<span class="sf-m">' + esc(u.open_form) + ' open</span>' : '') +
+        '<span class="sf-num">' + pkr(u.received) + ' <span class="sf-m">received</span></span></div>'; }).join('') ||
+      '<div class="sf-m">No sold unit matches.</div>';
+  };
+  window._safTransferStart = async function (saleId) {
+    var r = await rpc('saf_transfer_start', { p_sale_id: saleId });
+    if (!r.success) { say(r.message || r.error, 'err'); return; }
+    if (r.existing) say('This unit already has a transfer form in progress. Opening it.', 'warn');
     S2.cur = r.saf; S2.draft = {}; draw();
   };
   window._safOpen = async function (id) {
@@ -326,6 +368,7 @@
 
   // Accounts' editor
   function drawEditor(f) {
+    if (f.transfers_sale_id) return drawTransferEditor(f);
     var rel = [['S/O', 'S/O'], ['D/O', 'D/O'], ['W/O', 'W/O']];
     // The box shows S/O when nothing is stored, and only changed boxes are
     // saved, so an untouched S/O was never saved and Submit said "Father /
@@ -412,6 +455,91 @@
     $('sf-body').innerHTML = html;
   }
 
+  // ── a transfer form (20261217a): the old file, the new deal, the new buyer ──
+  function drawTransferEditor(f) {
+    var rel = [['S/O', 'S/O'], ['D/O', 'D/O'], ['W/O', 'W/O']], tr = f.transfer || {};
+    if (!f.buyer_relation && S2.draft.buyer_relation == null) { S2.draft.buyer_relation = 'S/O'; f.buyer_relation = 'S/O'; }
+    var recv = Number(f.total_received || 0), dp = Number(f.dp_amount || 0), due = Math.max(dp - recv, 0);
+    var html = '<div class="sf-h">' + NX.button('‹ All forms', { variant: 'ghost', size: 'sm', onclick: 'rSaf()' }) +
+      '<h2>' + esc(f.saf_no) + '</h2>' + st(f) + '<span class="sf-m">transfers sale ' + esc(tr.old_sale_no || '') + '</span></div>';
+    html += NX.banner('Transfer of ' + (f.unit_code || '') + ' from ' + (tr.old_client_name || 'the owner') + ' (sale ' + (tr.old_sale_no || '') +
+      ') to a new buyer. Nothing changes on the unit until it is approved in Team & Approvals. On approval the old sale closes, the new sale is made from this form, and the ' +
+      pkr(recv) + ' received on the old file is carried to the new file.', 'info');
+    if ((f.flags || []).length) html += '<div class="sf-flag"><b>For the approver to see</b><ul style="margin:4px 0 0 18px;padding:0">' +
+      f.flags.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+    if ((f.problems || []).length) html += '<div class="sf-prob"><b>Before it can be submitted</b><ul style="margin:4px 0 0 18px;padding:0">' +
+      f.problems.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+
+    html += '<div class="sf-card sf-ro"><h3>Unit</h3><div class="sf-grid">' + kv('Unit', esc(f.unit_code)) + kv('Floor', esc(f.floor_label || '-')) +
+      (f.block ? kv('Block', esc(f.block)) : '') + kv('Area', esc(f.area_sqft) + ' sqft') + '</div></div>';
+    html += '<div class="sf-arrow"><div class="sf-card sf-ro"><h3>Old file · closes on approval</h3><div class="sf-grid">' +
+      kv('Sale', esc(tr.old_sale_no || '-')) + kv('Client', esc(tr.old_client_name || '-')) + kv('Price', pkr(tr.old_price)) +
+      kv('Received', pkr(recv)) + kv('Agent', esc(tr.old_agent_name || '-')) +
+      kv('Unpaid instalments', esc(tr.old_unpaid == null ? '-' : tr.old_unpaid) + ' · cancelled on approval') + '</div></div><span>→</span>' +
+      '<div class="sf-card sf-new"><h3>New file · made on approval</h3><div class="sf-grid">' +
+      kv('Client', esc(f.buyer_name || '-')) + kv('New price', pkr(f.net_price)) + kv('Brought forward', pkr(recv), 'sf-carry') +
+      kv('DP still due', pkr(due), due > 0 ? 'sf-due' : '') + '</div></div></div>';
+
+    html += '<div class="sf-card sf-ro"><h3>Money carried to the new file · the old file\'s receipts</h3>' +
+      '<table class="sf-t"><thead><tr><th>Date</th><th>Voucher</th><th>Mode</th><th class="r">Amount</th></tr></thead><tbody>' +
+      ((f.receipts || []).map(function (x) {
+        return '<tr><td>' + d8(x.date) + '</td><td>' + esc(x.voucher_no || '') + '</td><td>' + esc(x.mode) + '</td><td class="r">' + pkr(x.amount) + '</td></tr>'; }).join('') ||
+        '<tr><td colspan="4" class="sf-m">Nothing received on the old file.</td></tr>') +
+      '</tbody><tfoot><tr><td colspan="3"><b>Carried to the new file</b></td><td class="r"><b class="sf-carry">' + pkr(recv) + '</b></td></tr></tfoot></table>' +
+      '<div class="sf-m" style="margin-top:6px">The receipts stay in the old file\'s history. The new file shows one line, "Brought forward on transfer", and its down payment is paid with it.</div></div>';
+
+    html += '<div class="sf-card"><h3>New deal</h3><div class="sf-grid">' +
+      inp('rate_per_sqft', 'Rate per sqft', f.rate_per_sqft, 'number', 'min="0"') + inp('sale_date', 'Transfer date', String(f.sale_date || '').slice(0, 10), 'date') +
+      inp('discount_amount', 'Discount (PKR)', f.discount_amount, 'number', 'min="0"') + '</div>' +
+      '<div class="sf-plans" style="margin-top:12px">' + Object.keys(PLAN).map(function (k) {
+        return '<div class="sf-plan' + (f.plan_type === k ? ' on' : '') + '" onclick="_safPlan(\'' + k + '\')"><b>' + PLAN[k][0] + '</b><small>' +
+          (k === 'full_100' ? 'Full price now' : k === 'half_50' ? '50% DP, rest monthly' : PLAN[k][1]) + '</small></div>'; }).join('') + '</div>' +
+      '<div class="sf-grid" style="margin-top:12px">' +
+        (f.plan_type !== 'custom' && f.plan_type !== 'full_100' ? inp('first_due_date', 'First instalment', String(f.first_due_date || '').slice(0, 10), 'date') : '') +
+        (f.plan_type === 'half_50' ? inp('installment_count', 'Number of instalments', f.installment_count, 'number', 'min="1" max="120"') : '') +
+        (f.plan_type !== 'custom' && f.plan_type !== 'full_100' ? inp('balloon_amount', 'Possession amount (optional)', f.balloon_amount || '', 'number', 'min="0"') : '') + '</div>';
+    if (Number(f.discount_amount) > 0) html += '<div class="sf-grid" style="margin-top:10px">' + inp('discount_reason', 'Discount reason', f.discount_reason || '') + '</div>';
+    if (f.plan_type === 'custom') html += customEditor(f);
+    html += '<div class="sf-grid" style="margin-top:12px">' + kv('New price', pkr(f.net_price)) +
+      kv('Less brought forward', '− ' + pkr(recv), 'sf-carry') + kv('DP still to pay', pkr(due), due > 0 ? 'sf-due' : '') + '</div>' +
+      '<div style="margin-top:12px">' + scheduleBlock(f) + '</div></div>';
+
+    var nm = f.nominee || {};
+    html += '<div class="sf-card"><h3>New buyer</h3><div class="sf-bph">' + photo('buyer_photo_url', 'buyer photo', f.buyer_photo_url) + '<div class="sf-grid" style="flex:1">' + inp('buyer_name', 'Full name', f.buyer_name) +
+      sel('buyer_relation', 'S/O, D/O or W/O', f.buyer_relation || 'S/O', rel) + inp('buyer_father', 'Father / husband', f.buyer_father) +
+      inp('buyer_cnic', 'CNIC (13 digits)', f.buyer_cnic, 'text', 'inputmode="numeric" placeholder="17301-1234567-1"') +
+      inp('buyer_phone', 'Phone', f.buyer_phone, 'tel') + wide(inp('buyer_address', 'Permanent address', f.buyer_address)) +
+      wide(inp('buyer_current_address', 'Current address (if different)', f.buyer_current_address)) + '</div></div>' +
+      '<div class="sf-m" style="margin-top:8px">A CNIC that is already a client in this project picks that client; a new CNIC makes a new client. It cannot be the owner now.</div></div>';
+    html += '<div class="sf-card"><h3>Nominee <span style="text-transform:none;letter-spacing:0;font-weight:400">(optional; with a name, the photo and address are needed)</span></h3>' +
+      '<div class="sf-bph">' + photo('nominee_photo_url', 'nominee photo', f.nominee_photo_url) + '<div class="sf-grid" style="flex:1">' +
+      inp('nominee.name', 'Nominee name', nm.name) + inp('nominee.relation', 'Relation', nm.relation) + inp('nominee.cnic', 'Nominee CNIC', nm.cnic) +
+      inp('nominee.phone', 'Nominee phone', nm.phone) + wide(inp('nominee.address', 'Nominee address', nm.address)) + '</div></div></div>';
+
+    var paid = String(tr.fee_received) === 'true';
+    html += '<div class="sf-card"><h3>Transfer charges</h3><div class="sf-grid">' +
+      inp('transfer.fee', 'Transfer fee', tr.fee, 'number', 'min="0"') + inp('transfer.doc_charges', 'Documentation', tr.doc_charges, 'number', 'min="0"') +
+      sel('transfer.fee_paid_by', 'Paid by', tr.fee_paid_by || 'new', [['new', 'New buyer'], ['old', 'Old owner']]) +
+      sel('transfer.fee_received', 'Received?', paid ? 'true' : 'false', [['false', 'Not yet: due on the file'], ['true', 'Yes: received']]) +
+      (paid ? inp('transfer.fee_voucher', 'NexuFinance voucher', tr.fee_voucher) : '') + '</div>' +
+      '<div class="sf-m" style="margin-top:8px">' + (paid ? 'Recorded as received with its voucher.' : 'On approval it shows as due on the ' + (tr.fee_paid_by === 'old' ? 'old owner\'s' : 'new buyer\'s') + ' file until it is received.') + '</div></div>';
+
+    html += '<div class="sf-card"><h3>Sold by</h3><div class="sf-grid">' +
+      sel('agent_id', 'Agent', f.agent_id || '', [['', '— no agent —']].concat(((S2.list && S2.list.agents) || []).map(function (a) { return [a.id, a.name]; }))) +
+      inp('commission_pct', 'Commission on this transfer %', f.commission_pct, 'number', 'step="0.01" min="0"') +
+      kv('Commission', pct(f.commission_pct) + ' = ' + pkr(f.commission_amount)) + '</div>' +
+      (Number(f.commission_pct || 0) > 0 ? '<div class="sf-grid" style="margin-top:10px">' + inp('commission_reason', 'Why a commission on this transfer?', f.commission_reason) + '</div>' : '') +
+      '<div class="sf-m" style="margin-top:8px">No commission unless it is written here; a commission shows to the approver as its own line.</div></div>';
+
+    html += '<div class="sf-card"><h3>Note</h3><textarea class="sf-in" data-k="transfer.note" style="height:64px;padding:8px 10px" oninput="_safEdit(this)" ' +
+      'placeholder="e.g. how the old owner was paid">' + esc(tr.note || '') + '</textarea></div>';
+    html += '<div class="sf-acts">' + NX.button('Save draft', { variant: 'secondary', onclick: '_safSave()' }) +
+      NX.button('Submit for approval', { variant: 'primary', icon: 'send', onclick: '_safAct(\'submit\')' }) +
+      NX.button('Discard draft', { variant: 'ghost', onclick: '_safAct(\'cancel\')' }) +
+      '<span class="sf-m">Goes to Team &amp; Approvals → Approvals. Nothing changes on the unit until it is approved.</span></div>';
+    $('sf-body').innerHTML = html;
+  }
+
   // the director's and Filing's view: the document itself
   async function drawDocument(f) {
     var me = S2.me || {};
@@ -421,14 +549,18 @@
     html += '<div class="sf-doc"><div><iframe class="sf-pdf" id="sf-pdf" title="Sale Approval Form"></iframe></div><div class="sf-side">';
 
     var a = [];
+    var tf = !!f.transfers_sale_id, tr = f.transfer || {};
     if (f.status === 'submitted' || f.status === 'verified')
-      a.push('<div class="sf-m">Waiting for a director. They approve or send it back in the Directors\' Room on the reservation link.</div>');
+      a.push('<div class="sf-m">' + (tf ? 'Waiting for approval in Team & Approvals → Approvals. Nothing has changed on ' + esc(f.unit_code) + ' yet.'
+        : 'Waiting for a director. They approve or send it back in the Directors\' Room on the reservation link.') + '</div>');
+    if (tf && me.prepare && f.status === 'rejected')
+      a.push(NX.button('Start a new transfer form', { variant: 'secondary', icon: 'repeat', onclick: '_safTransferStart(\'' + f.transfers_sale_id + '\')' }));
     if (me.filing && f.status === 'approved') {
       a.push(NX.button('Print / download PDF', { variant: f.sale_id ? 'primary' : 'secondary', icon: 'printer', onclick: '_safPrint()' }));
       if (!f.sale_id) a.push(NX.button('Make the sale entry', { variant: 'primary', icon: 'file-text', onclick: '_safAct(\'sale\')' }));
       if (f.sale_id) a.push(NX.button('Open sale ' + (f.sale_number || ''), { variant: 'secondary', onclick: 'openSaleDetail(\'' + f.sale_id + '\')' }));
     }
-    if (me.prepare && (f.status === 'rejected' || (f.status === 'approved' && !f.sale_id)))
+    if (!tf && me.prepare && (f.status === 'rejected' || (f.status === 'approved' && !f.sale_id)))
       a.push(NX.button(f.status === 'rejected' ? 'Redo this form' : 'Change it (new form)', { variant: 'secondary', onclick: '_safAct(\'supersede\')' }));
     if (me.prepare && f.status === 'approved' && f.sale_id && !f.superseded_by)
       a.push(NX.button('Modify (buyer, nominee, agent)', { variant: 'secondary', icon: 'pencil', onclick: '_safAct(\'modify\')' }));
@@ -438,7 +570,15 @@
     if (!me.filing && f.status === 'approved') a.push(NX.button('Download PDF', { variant: 'secondary', icon: 'printer', onclick: '_safPrint()' }));
     if (a.length) html += '<div class="sf-card">' + a.join('') + '</div>';
 
-    var steps = f.modify_reason ? [
+    var steps = tf ? [
+      ['Transfer form prepared', f.prepared_by_name, f.prepared_at],
+      ['Submitted for approval', f.submitted_by_name, f.submitted_at],
+      f.status === 'rejected' ? ['Sent back: ' + (f.reject_reason || ''), f.rejected_by_name, f.rejected_at]
+                              : ['Approved in Team & Approvals', f.approved_by_name, f.approved_at],
+      f.sale_id ? ['Transferred: sale ' + (f.sale_number || tr.new_sale_no || '') + (tr.voucher_no ? ', ' + tr.voucher_no : '') +
+                    (tr.carried != null ? ', ' + pkr(tr.carried) + ' carried' : ''), (tr.old_sale_no || '') + ' closed', f.filed_at || ' ']
+                : ['Transfer made on approval', '', null]
+    ] : f.modify_reason ? [
       ['Modification prepared', f.prepared_by_name, f.prepared_at],
       ['Saved to the client and sale ' + (f.sale_number || ''), f.submitted_by_name, f.approved_at]
     ] : [
@@ -475,7 +615,7 @@
     setPath(S2.draft, k, v); setPath(S2.cur, k, v);
     S2.edits = (S2.edits || 0) + 1;
     clearTimeout(S2.timer);
-    S2.timer = setTimeout(preview, /^(plan_type|discount_amount|installment_count|first_due_date|sale_date|balloon_amount|agent_id|commission_pct|discount_approved_by|buyer_name)$/.test(k) ? 350 : 900);
+    S2.timer = setTimeout(preview, /^(plan_type|discount_amount|installment_count|first_due_date|sale_date|balloon_amount|agent_id|commission_pct|discount_approved_by|buyer_name|rate_per_sqft|transfer\.fee_received|transfer\.fee_paid_by)$/.test(k) ? 350 : 900);
   };
   // a photo: shrunk to 512px, into the company's folder (as the client form does), then on the form
   function shrink(file, max) {
@@ -543,6 +683,10 @@
     var f = S2.cur, r;
     if (what === 'submit') {
       if (Object.keys(S2.draft).length && !(await window._safSave())) return;
+      if (f.transfers_sale_id) {
+        if (!confirm('Submit transfer form ' + f.saf_no + ' for approval? ' + f.unit_code + ' goes from ' + ((f.transfer || {}).old_client_name || 'the owner') +
+          ' to ' + (S2.cur.buyer_name || 'the new buyer') + ' at ' + pkr(S2.cur.net_price) + ' once it is approved in Team & Approvals. Nothing changes on the unit before that.')) return;
+      } else
       if (!confirm('Submit ' + f.saf_no + '? The sale for ' + f.unit_code + ' is made now' + (Number(f.discount_amount) > 0 ? ', with the discount of ' + pkr(f.discount_amount) + '.' : ', at the full list price.') + ' You confirm the money on it matches NexuFinance.')) return;
       r = await rpc('saf_submit', { p_id: f.id });
     } else if (what === 'cancel') {
@@ -573,7 +717,8 @@
     }
     if (r && r.saf) { S2.cur = r.saf; S2.draft = {}; draw(); }
     if (!r || !r.success) { say((r && (r.message || r.error)) || 'That did not work.', 'err'); return; }
-    say({ submit: r.saf && r.saf.status === 'approved' ? 'Sale ' + (r.saf.sale_number || '') + ' made from ' + r.saf.saf_no + '.' : 'Submitted. It is waiting for a director.', supersede: 'New draft started', filed: 'Marked as filed',
+    say({ submit: r.saf && r.saf.status === 'approved' ? 'Sale ' + (r.saf.sale_number || '') + ' made from ' + r.saf.saf_no + '.'
+            : r.saf && r.saf.transfers_sale_id ? 'Sent for approval. It is in Team & Approvals → Approvals.' : 'Submitted. It is waiting for a director.', supersede: 'New draft started', filed: 'Marked as filed',
           modify: r.existing ? 'Modification open' : 'Modification ' + (r.saf && r.saf.saf_no || '') + ' started',
           modsubmit: (r.changes || []).length + ' change(s) saved to sale ' + (r.saf && r.saf.sale_number || '') }[what] || 'Done');
     refreshBadge();
@@ -583,7 +728,7 @@
   async function loadShared() {
     if (window.SafPdf) return;
     await new Promise(function (res, rej) {
-      var x = document.createElement('script'); x.src = 'js/saf-pdf.js?v=20261130mod';
+      var x = document.createElement('script'); x.src = 'js/saf-pdf.js?v=20261217t';
       x.onload = res; x.onerror = function () { rej(new Error('The PDF drawing did not load.')); };
       document.head.appendChild(x);
     });

@@ -281,6 +281,22 @@ function _apRiskCallouts(req) {
       if (p.client_flag && p.client_flag !== 'none') lines.push(`Client will be flagged: ${esc(p.client_flag)}`);
       break;
     case 'transfer':
+      // a transfer form (20261217a): everything the approver decides on, one line each
+      if (p.saf_id) {
+        const fee = Number(p.transfer_fee || 0) + Number(p.documentation_charges || 0);
+        lines.push(`${esc(p.unit_code || '')}: ${esc(p.old_client_name || '')} (${esc(p.old_sale_no || '')}) → ${esc(p.new_client_name || '')} · form ${esc(p.saf_no || '')}`);
+        lines.push(`Price: PKR ${fM(Number(p.old_sale_price || 0))} → PKR ${fM(Number(p.new_price || 0))} (${fM(Number(p.area || 0))} sqft @ ${fM(Number(p.rate || 0))}${Number(p.discount) > 0 ? `, discount ${fM(Number(p.discount))}` : ''})`);
+        lines.push(`Brought forward from the old file: PKR ${fM(Number(p.carried || 0))}`);
+        lines.push(`Down payment PKR ${fM(Number(p.dp || 0))}, still due PKR ${fM(Number(p.dp_due || 0))}`);
+        if (Number(p.installment_count) > 0) lines.push(`Plan: ${fM(Number(p.installment_count))} × PKR ${fM(Number(p.installment_amount || 0))} from ${esc(p.first_due_date || '')}`);
+        lines.push(fee > 0 ? `Transfer fee PKR ${fM(fee)}, paid by the ${p.charges_paid_by === 'old' ? 'old owner' : 'new buyer'} · ${p.fee_received ? 'received, ' + esc(p.fee_voucher || '') : 'not yet received (shows as due)'}` : 'No transfer fee');
+        lines.push(Number(p.commission_pct) > 0
+          ? `Commission ${esc(p.agent_name || '')}: ${fM(Number(p.commission_pct))}% = PKR ${fM(Number(p.commission_amount || 0))}${p.commission_reason ? ' (' + esc(p.commission_reason) + ')' : ''}`
+          : 'No commission on this transfer');
+        lines.push(`New buyer: ${esc(p.new_client_name || '')} · CNIC ${p.new_client_cnic_ok ? '✓' : '✗'} · photo ${p.new_client_photo ? '✓' : '✗'} · nominee ${p.nominee_name ? esc(p.nominee_name) : '-'}`);
+        lines.push('On approve, in one step: the old sale closes, the new sale is made from the form, the money is carried, the fee is put on the file.');
+        break;
+      }
       lines.push(`Unit transferred to new client · Transfer fee: PKR ${fM(Number(p.transfer_fee || 0))}`);
       if (p.documentation_charges) lines.push(`Documentation charges: PKR ${fM(Number(p.documentation_charges))}`);
       break;
