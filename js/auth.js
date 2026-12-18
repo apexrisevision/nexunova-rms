@@ -352,6 +352,11 @@ async function _completeLogin(user, company) {
   // where its answer is needed. tryRestoreSession() calls exactly the same
   // pair; see startShellContext() in js/pages/company-branding.js for why that
   // matters and what it cost when only this path had them.
+  // A sign-in is a new session: whatever an earlier one on this page loaded
+  // (or failed to) is not its answer, so the flags are always asked for again.
+  window.__shellCtx = null;
+  window._featureFlags = null;
+  window._featureFlagsReady = false;
   if (typeof startShellContext === 'function') startShellContext();
 
   // Each loader returns false on failure (and console.errors). Record failures in

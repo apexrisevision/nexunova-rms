@@ -92,7 +92,14 @@ async function loadFeatureFlags() {
    the shell hostage. If the bound is lost, _reapplyFeatureGatedUI() repairs
    what was drawn without it. */
 function startShellContext() {
-  if (window.__shellCtx) return window.__shellCtx;          // once per page load
+  /* Once per sign-in, and only for the company it was started for. A promise
+     left over from an earlier session on this page (a login that came without
+     a logout first) answered for the wrong session: no flags were fetched and
+     Sale Approval vanished for Naseer on 17-Dec-2026 until a refresh. One
+     started before S.cid was known never fetched anything, so it is not kept. */
+  var cid = (typeof S !== 'undefined' && S && S.cid) || null;
+  if (window.__shellCtx && cid && window.__shellCtxCid === cid) return window.__shellCtx;
+  window.__shellCtxCid = cid;
   var jobs = [];
   if (typeof loadFeatureFlags === 'function') {
     jobs.push(loadFeatureFlags().catch(function (e) {

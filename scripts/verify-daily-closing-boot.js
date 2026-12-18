@@ -405,6 +405,32 @@ const OTHER = [{ feature_key: 'pdc', enabled: true }];   // KBH/FMH shape: no da
       await page.close();
     }
 
+    // ═══ 1b · A SIGN-IN ON A PAGE THAT ALREADY HAD A SHELL CONTEXT ═════
+    // Naseer, 17-Dec-2026: a login_success with no logout before it, and no
+    // get_my_feature_flags call in it; Sale Approval was gone until a refresh.
+    // The page still held a shell-context promise from before, and the login
+    // took it as its own answer. Two shapes of that leftover: one started
+    // before S.cid was known (it never fetched), and one from a session that
+    // had already loaded its flags.
+    head('a sign-in on a page that already held a shell context — the flags are fetched again');
+    {
+      const page = await open('login after a leftover context');
+      await page.evaluate(() => { window.S = null; startShellContext(); });
+      await page.evaluate(r => window.__boot(r, 80), AWAMI);
+      let m = await page.evaluate(() => ({ mark: window.__mark,
+        fetched: window.__rpcLog.filter(x => x.name === 'get_my_feature_flags').length }));
+      is(m.fetched, 1, 'a context started before the company was known: the login fetches the flags');
+      is(m.mark.flagsAtBuildSB, '{"daily_closing":true}', 'and buildSB() sees them');
+      is((await items(page)).includes('dailyclosing'), true, 'so the flag-gated item is in the sidebar');
+
+      await page.evaluate(r => window.__boot(r, 80), AWAMI);   // a second sign-in, no logout between
+      m = await page.evaluate(() => ({ mark: window.__mark,
+        fetched: window.__rpcLog.filter(x => x.name === 'get_my_feature_flags').length }));
+      is(m.fetched, 1, 'a second sign-in with no logout before it fetches the flags again');
+      is(m.mark.flagsAtBuildSB, '{"daily_closing":true}', 'and buildSB() sees them');
+      await page.close();
+    }
+
     // ═══ 2 · THE FLAGS ARRIVE LATE ═════════════════════════════════════
     // 1800 ms is past the 1200 ms bound on purpose: buildSB() MUST go ahead
     // without them, and the shell must then repair itself.
