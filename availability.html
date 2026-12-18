@@ -6000,6 +6000,16 @@ function chosen() {
 /* A permanent ask has no duration — that is the whole difference between
    "hold it for me" and "this one is gone". */
 function askNeedsDays() { var t = chosen(); return !t || t.nature !== 'permanent'; }
+/* A FIXED DURATION, set by the tenant (link_days): V.Hold asks for 24 hours and
+   nothing else (Rashid, 18-Dec-2026). The server stores that number whatever
+   is posted; this only stops the page offering choices it would not honour. */
+function linkFixed() {
+  var t = chosen();
+  return (t && t.nature !== 'permanent' && Number(t.link_days) > 0) ? Number(t.link_days) : null;
+}
+function durTxt(d) {
+  return Number(d) === 1 && linkFixed() ? '24 hours' : d + ' day' + (Number(d) === 1 ? '' : 's');
+}
 
 function CUSTOM(d) { return [1, 3, 7].indexOf(Number(d)) < 0; }
 
@@ -6034,6 +6044,7 @@ function openSheet(unitNo, floorIdx) {
             more: [], bad: [],
             choice: c0 ? c0.id : null };
   if (c0 && c0.nature === 'permanent') SHEET.days = null;
+  else if (c0 && c0.link_days) SHEET.days = Number(c0.link_days);
   else if (c0 && c0.days) SHEET.days = Number(c0.days);
   paintSheet();
   $('scrim').classList.add('on');
@@ -6179,7 +6190,7 @@ function message() {
   var t = chosen();
   if (t) L.push('Asking for: ' + t.label);
   if (askNeedsDays()) {
-    L.push('Duration: ' + SHEET.days + ' day' + (SHEET.days === 1 ? '' : 's'));
+    L.push('Duration: ' + durTxt(SHEET.days));
   }
   if (NAME) L.push('Requested by: ' + NAME);
   L.push('');
@@ -6258,7 +6269,11 @@ function paintSheet() {
               }).join('') +
             '</div>'
           : '') +
-        (askNeedsDays()
+        (askNeedsDays() && linkFixed()
+          ? '<div class="sh-l">Hold for</div>' +
+            '<div class="dur"><button class="on" disabled>' + esc(durTxt(linkFixed())) + '</button></div>' +
+            '<div class="ask-n">' + esc(durTxt(linkFixed())) + ' only, from when the desk confirms it.</div>'
+          : askNeedsDays()
           ? '<div class="sh-l">Hold for</div>' +
         '<div class="dur" id="dur">' +
           [1, 3, 7].map(function (d) {
@@ -6323,7 +6338,7 @@ function paintSheet() {
       /* Each choice brings its own default: a permanent one has none, and a
          timed one arrives on the number the tenant set for it. */
       SHEET.days = (t && t.nature === 'permanent') ? null
-                 : Number((t && t.days) || 7);
+                 : Number((t && (t.link_days || t.days)) || 7);
       paintSheet();
     };
     /* One number per separator, and a pasted list arrives as a single input
