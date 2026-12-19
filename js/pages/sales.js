@@ -2726,6 +2726,11 @@ const AL_AWAMI = Object.freeze({
   side:   1.10,   // in — sheet left/right edge → box sides
   height: 1.78    // in — box height, border included
 });
+// FMH (2026-12-19): the Awami box, same top and sides, but taller — on FMH's
+// sheet the printed body starts lower (about 5.90in, the AL_TOP + AL_BAND
+// calibration taken off the FMH sheet), and the 1.78in box left a wide gap
+// above it. Rows are spaced out to fill the height. Change only after a test print.
+const AL_FMH_HEIGHT = 2.25;   // in — box height, border included (bottom at 5.70in)
 
 function _alCSS() {
   return '@page{size:' + AL_PAGE_W + 'in ' + AL_PAGE_H + 'in;margin:0}' +
@@ -2755,6 +2760,10 @@ function _alCSS() {
     '.al-band-aw .al-aw{height:' + AL_AWAMI.height + 'in;overflow:hidden;padding:4px 14px 5px}' +
     '.al-band-aw .al-aw .al-l,.al-band-aw .al-aw .al-br{line-height:1.24}' +
     '.al-aw .al-2l{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;font-size:15px}' +
+    // FMH: the same box, taller, rows spaced to fill it (AL_FMH_HEIGHT)
+    '.al-band.al-band-aw.al-band-fmh{height:' + AL_FMH_HEIGHT + 'in}' +
+    '.al-band-fmh .al-aw{height:' + AL_FMH_HEIGHT + 'in;padding:9px 14px 8px}' +
+    '.al-band-fmh .al-aw .al-l,.al-band-fmh .al-aw .al-br{line-height:1.55}' +
     // on screen only, never printed: the print settings the sheet needs
     '.al-howto{display:none}@media screen{.al-howto{display:block;position:fixed;top:0;left:0;right:0;z-index:9;' +
       'background:#fff7d6;border-bottom:1px solid #d9b84a;font:13px/1.45 Arial,sans-serif;padding:8px 14px;color:#5a4500}}';
@@ -2762,7 +2771,7 @@ function _alCSS() {
 
 // The data band — identical on every mode, so the overlay and the full letter
 // can never disagree about what was allotted.
-function _alBand(d, c, noteNo) {
+function _alBand(d, c, noteNo, fmh) {
   const v     = x => (x === null || x === undefined || String(x).trim() === '') ? '—' : esc(String(x));
   const money = x => (x === null || x === undefined || x === '' || isNaN(Number(x)))
     ? '—' : 'PKR ' + Number(x).toLocaleString('en-US', { maximumFractionDigits: 0 });
@@ -2776,7 +2785,7 @@ function _alBand(d, c, noteNo) {
   const br   = (l, x) => '<div class="al-br"><span>' + l + '</span><b>' + v(x) + '</b></div>';
 
   const aw = noteNo !== undefined;   // Awami: currency note in the right column, address on 2 lines
-  return '<div class="al-band' + (aw ? ' al-band-aw' : '') + '"><div class="al-wrap' + (aw ? ' al-aw' : '') + '">' +
+  return '<div class="al-band' + (aw ? ' al-band-aw' : '') + (aw && fmh ? ' al-band-fmh' : '') + '"><div class="al-wrap' + (aw ? ' al-aw' : '') + '">' +
     '<div class="al-box">' +
       br('MID',   mid) +
       br('Unit',  d.unit_no) +
@@ -2874,6 +2883,9 @@ async function printAllotmentLetter() {
   // By the project too, not only by the cid (umbrella logins).
   const isAwami = S.cid === '96d210e7-e63b-4ef0-b1d0-74e622eac7ce' || /awami/i.test(String(d.project_name || '')) ||
                   S.cid === '71d33e07-e55c-49af-8f5b-fdd7fd6e8612' || /manzil/i.test(String(d.project_name || ''));
+  // FMH's sheet: the same box, taller (AL_FMH_HEIGHT); the plain-paper full letter is unchanged
+  const isFmh = !/awami/i.test(String(d.project_name || '')) &&
+                (S.cid === '71d33e07-e55c-49af-8f5b-fdd7fd6e8612' || /manzil/i.test(String(d.project_name || '')));
   let noteNo;
   if (isAwami) {
     let saved = '';
@@ -2906,10 +2918,10 @@ async function printAllotmentLetter() {
   if (mode === 'full') {
     body = _alFullPage(d, c, 'MEMBER COPY', noteNo) + _alFullPage(d, c, 'OFFICE COPY', noteNo);
   } else if (mode === 'both') {
-    body = '<div class="al-page">' + _alBand(d, c, noteNo) + '</div>' +
-           '<div class="al-page">' + _alBand(d, c, noteNo) + '</div>';
+    body = '<div class="al-page">' + _alBand(d, c, noteNo, isFmh) + '</div>' +
+           '<div class="al-page">' + _alBand(d, c, noteNo, isFmh) + '</div>';
   } else {
-    body = '<div class="al-page">' + _alBand(d, c, noteNo) + '</div>';
+    body = '<div class="al-page">' + _alBand(d, c, noteNo, isFmh) + '</div>';
   }
   // The frozen box only lands right with these dialog settings (Awami overlay).
   if (isAwami && mode !== 'full') {
