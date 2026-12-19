@@ -2866,12 +2866,14 @@ async function printAllotmentLetter() {
   const sel  = document.getElementById('sd-allot-mode');
   const mode = (sel && sel.value) || 'member';
 
-  // Awami only (Rashid, 2026-10-22): the currency note number is asked every
-  // time and is required; it prints beside the Address line. It is saved on the
-  // sale and one note can belong to one sale only (20261022a), so a reprint
-  // offers the saved number. Other companies print the letter as before.
-  // Awami by its project too, not only by the cid (umbrella logins).
-  const isAwami = S.cid === '96d210e7-e63b-4ef0-b1d0-74e622eac7ce' || /awami/i.test(String(d.project_name || ''));
+  // Awami (Rashid, 2026-10-22) and FMH (2026-12-19, the same pre-printed
+  // sheet): the currency note number is asked every time and is required; it
+  // prints in the right column, and the box is the frozen AL_AWAMI one. It is
+  // saved on the sale and one note can belong to one sale only (20261022a), so
+  // a reprint offers the saved number. Other companies print the letter as before.
+  // By the project too, not only by the cid (umbrella logins).
+  const isAwami = S.cid === '96d210e7-e63b-4ef0-b1d0-74e622eac7ce' || /awami/i.test(String(d.project_name || '')) ||
+                  S.cid === '71d33e07-e55c-49af-8f5b-fdd7fd6e8612' || /manzil/i.test(String(d.project_name || ''));
   let noteNo;
   if (isAwami) {
     let saved = '';
