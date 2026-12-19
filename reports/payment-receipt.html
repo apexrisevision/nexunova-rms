@@ -44,20 +44,22 @@ body.lang-ur .page{direction:rtl;text-align:right}
 .body{padding:24px 26px 22px}
 
 /* ── Voucher title ── */
-.vtitle{text-align:center;font-size:17px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#111827;border:2px solid #111827;border-radius:6px;padding:7px 0;margin:0 auto 20px;max-width:280px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.vtitle{text-align:center;font-size:16px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#111827;border:2px solid #111827;border-radius:6px;padding:7px 0;margin:0 auto 20px;max-width:280px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .vtitle{margin-bottom:12px}
 .vcancel{text-align:center;color:#dc2626;font-weight:800;letter-spacing:3px;text-transform:uppercase;font-size:13px;border:2px dashed #dc2626;border-radius:6px;padding:6px;margin-bottom:16px}
 
 /* ── Voucher field grid (FMH receipt-voucher style: labelled boxes) ── */
 .vgrid2{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-bottom:-1.6px}
 .vgrid1{display:grid;grid-template-columns:1fr;margin-bottom:-1.6px}
+/* Manual Receipt # and Remarks share one line, so the signatures clear the printed footer (Rashid, 2026-12-19) */
+.vgridmr{display:grid;grid-template-columns:1fr 2fr;gap:0;margin-bottom:-1.6px}
 .vgrid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;margin-bottom:-1.6px}
 .vgrid3 .vamtcell{border:1.6px solid #334155;padding:6px 12px}
-.vgrid3 .vamt{font-size:19px}
-.vgrid3 .vwords{font-size:11.5px;padding-top:2px}
+.vgrid3 .vamt{font-size:18px}
+.vgrid3 .vwords{font-size:10.5px;padding-top:2px}
 .vcell{border:1.6px solid #334155;padding:6px 12px;min-height:42px;margin-right:-1.6px}
-.vlabel{font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#64748b;margin-bottom:3px}
-.vval{font-size:13px;font-weight:600;color:#111827;word-break:break-word;line-height:1.35}
+.vlabel{font-size:7.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#64748b;margin-bottom:3px}
+.vval{font-size:12px;font-weight:600;color:#111827;word-break:break-word;line-height:1.35}
 .vmono{font-family:monospace;letter-spacing:.5px}
 
 /* ── Amount band ── */
@@ -73,8 +75,8 @@ body.lang-ur .page{direction:rtl;text-align:right}
 /* ── Signatures ── */
 .sig-section{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:34px}
 .sig-box{padding-top:6px;border-top:1.5px solid #374151}
-.sig-lbl{font-size:10px;font-weight:700;color:#111827}
-.sig-role{font-size:9px;color:#9ca3af;margin-top:2px}
+.sig-lbl{font-size:9px;font-weight:700;color:#111827}
+.sig-role{font-size:8px;color:#9ca3af;margin-top:2px}
 
 /* ── Footer ── */
 .doc-footer{margin-top:20px;padding-top:10px;border-top:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center;font-size:9px;color:#9ca3af}
@@ -243,10 +245,9 @@ async function loadReport(){
         <div class="vcell vamtcell"><div class="vlabel">Rs.</div><div class="vamt">${fmt(amt)}/-</div></div>
         <div class="vcell vamtcell"><div class="vlabel">Rs. In Words</div><div class="vwords">${amtWords(amt)}</div></div>
       </div>
-      ${p.manual_number ? `<div class="vgrid1">
-        <div class="vcell"><div class="vlabel">Manual Receipt # (receipt book)</div><div class="vval vmono">${esc(p.manual_number)}</div></div>
-      </div>` : ''}
-      <div class="vgrid1">
+      <!-- one line: Manual Receipt # beside Remarks (2026-12-19); Remarks alone when there is no manual number -->
+      <div class="${p.manual_number ? 'vgridmr' : 'vgrid1'}">
+        ${p.manual_number ? `<div class="vcell"><div class="vlabel">Manual Receipt # (receipt book)</div><div class="vval vmono">${esc(p.manual_number)}</div></div>` : ''}
         <div class="vcell"><div class="vlabel">Remarks</div><div class="vval">${esc(p.notes||'—')}</div></div>
       </div>
 
