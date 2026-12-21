@@ -616,7 +616,7 @@ function buildSB(){
         { id:'reports',        ic:'bar-chart-3',    lb:'Reports' },
         { id:'ledgers',        ic:'book-open',      lb:'Ledgers' },
         { id:'statements',     ic:'file-text',      lb:'Account Statements' },
-        { id:'receipts',       ic:'receipt',        lb:'Receipt Vouchers' },
+        { id:'receipts',       ic:'receipt',        lb:'Receipt Vouchers', bdg:(window._payReqWaiting||null), bdgType:(window._payReqWaiting?'warn':null) },
         { id:'transferunits',  ic:'repeat',         lb:'Transferred Units' },
         { id:'cancelledunits', ic:'tag',            lb:'Cancelled Units' },
       ]},
@@ -769,6 +769,21 @@ function buildSB(){
     const _vpHome = navGroups.find(function(g){ return g.label === 'My Modules'; });
     if (_vpHome) _vpHome.items.push(_vpItem);
     else navGroups.push({ label:'Print', items:[_vpItem] });
+  }
+
+  // Payment entries waiting for approval (20261221c): the owner/admin's count on Receipt Vouchers, asked once;
+  // a login whose Record Payment waits for approval gets Receipt Vouchers to follow its entries.
+  if ((S.role === 'admin' || S.role === 'owner') && !window._payReqAsked) { window._payReqAsked = true;
+    try { supabase.rpc('payment_requests_list', { p_company_id: S.cid }).then(function(r){
+      var rows = r && r.data && r.data.rows; if (!rows) return;
+      var n = rows.filter(function(x){ return x.status === 'pending'; }).length || null;
+      if ((window._payReqWaiting || null) !== n) { window._payReqWaiting = n; buildSB(); }
+    }); } catch (e) {} }
+  if (S.permissions && S.permissions.payment_approval === true &&
+      !navGroups.some(function(g){ return g.items.some(function(x){ return x.id === 'receipts'; }); })) {
+    const _rvHome = navGroups.find(function(g){ return g.label === 'Recovery'; });
+    const _rvItem = { id:'receipts', ic:'receipt', lb:'Receipt Vouchers' };
+    if (_rvHome) _rvHome.items.unshift(_rvItem); else navGroups.push({ label:'Receipts', items:[_rvItem] });
   }
 
   // Party Ledgers (NexuFinance, 2026-12-03): every login with an active NF membership — nf_get_context

@@ -51,6 +51,7 @@ function rReceipts(receiveUnitId) {
       ' ' + NX.button('Browse all', { variant:'ghost', size:'sm', icon:'list', onclick:'_rvShowListView()' }) +
       ((S?.role==='admin' || S?.role==='owner') ? ' ' + NX.button('Shift amount', { variant:'secondary', size:'sm', icon:'shuffle', onclick:'_rvOpenShift()' }) : '')) +
     '<div id="rv-shift-host"></div>' +
+    '<div id="rv-approvals"></div>' +
     '<div id="rv-detail-view" style="margin-top:var(--fk-sp-3)"></div>' +
     '<div id="rv-entry-view" style="display:none;margin-top:var(--fk-sp-3)"></div>' +
     '<div id="rv-list-view" style="display:none;margin-top:var(--fk-sp-3)">' +
@@ -79,6 +80,7 @@ function rReceipts(receiveUnitId) {
     '</div>';
 
   _rvLoadAndRender();
+  _rvLoadApprovals();
 }
 
 async function _rvLoadAndRender() {
@@ -516,6 +518,12 @@ async function _rvEntrySave() {
     });
     if (error) throw error;
     if (!data?.success) throw new Error(data?.error || data?.message || 'Payment failed');
+    // 20261221c: this login's entry waits for the owner/admin; no voucher until approved
+    if (data.pending) {
+      toast('Sent to Naseer for approval. The receipt is made when it is approved.', 'ok');
+      _rvBackToList(); _rvLoadApprovals();
+      return;
+    }
     toast('Receipt voucher saved', 'ok');
     const newId = data.payment_id || null;
     await _rvLoadAndRender();
@@ -524,6 +532,99 @@ async function _rvEntrySave() {
     if (btn) { btn.disabled = false; const sp = btn.querySelector('span'); if (sp) sp.textContent = 'Save voucher'; }
     toast('Could not save — ' + (e.message || 'error'), 'err');
   }
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// WAITING FOR APPROVAL (20261221c) — Record Payment by a login ticked
+// payment_approval (Sharose, Awami) is held until the owner/admin approves, so
+// a receipt cut at the site and at head office is not entered twice. The
+// owner/admin sees each waiting entry with the payments already on that unit
+// in the last 15 days; the requester sees her own entries and their outcome.
+// ════════════════════════════════════════════════════════════════════════════
+async function _rvLoadApprovals() {
+  const host = document.getElementById('rv-approvals');
+  if (!host) return;
+  let res;
+  try { res = await supabase.rpc('payment_requests_list', { p_company_id: S.cid }); } catch (e) { res = { error: e }; }
+  const d = res && res.data;
+  if (res.error || !d || !d.success) { host.innerHTML = ''; return; }
+  const rows = d.rows || [];
+  const pending = rows.filter(r => r.status === 'pending');
+  if (d.approver) {
+    window._payReqWaiting = pending.length || null;
+    if (typeof buildSB === 'function') { try { buildSB(); } catch (e) {} }
+  }
+  const mine = !d.approver;
+  const shown = d.approver ? pending : rows.slice(0, 10);
+  if (!shown.length) { host.innerHTML = ''; return; }
+  const day = v => v ? new Date(v + (String(v).length === 10 ? 'T12:00:00' : '')).toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' }) : '—';
+  const pkr = v => 'PKR ' + Math.round(Number(v) || 0).toLocaleString('en-US');
+  const mode = r => (_RV_MODE_LBL[r.payment_method] || r.payment_method || '') + (r.reference_no ? ' — ' + r.reference_no : '') + (r.bank_name ? ' (' + r.bank_name + ')' : '');
+  const pill = st => {
+    const c = { pending:['rgba(217,119,6,.14)','#B45309','Waiting for Naseer'], approved:['rgba(22,163,74,.14)','#15803D','Approved'], rejected:['rgba(220,38,38,.12)','#B91C1C','Rejected'] }[st] || ['#eee','#555',st];
+    return '<span style="display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:600;background:' + c[0] + ';color:' + c[1] + '">' + esc(c[2]) + '</span>';
+  };
+  const card = r => {
+    const recent = r.recent || [];
+    const same = recent.filter(x => Math.round(Number(x.amount)) === Math.round(Number(r.amount)));
+    const warn = (same.length || r.other_waiting)
+      ? '<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(220,38,38,.08);color:#B91C1C;font-size:12.5px">Check for a duplicate: ' +
+          [same.length ? (same.length + ' payment' + (same.length > 1 ? 's' : '') + ' of the same amount on this unit in the last 15 days') : '',
+           r.other_waiting ? (r.other_waiting + ' other entr' + (r.other_waiting > 1 ? 'ies' : 'y') + ' waiting on this unit') : ''].filter(Boolean).join(' · ') + '</div>'
+      : '';
+    const recentHtml = (d.approver && recent.length)
+      ? '<div style="margin-top:8px;font-size:12px;color:var(--fk-text-muted)">Already on this unit (last 15 days):' +
+          recent.map(x => '<div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:3px"><span style="font-family:ui-monospace,monospace">' + esc(x.voucher_code || '—') + '</span><span>' + day(x.payment_date) + '</span><span>' + pkr(x.amount) + '</span><span>' + esc(_RV_MODE_LBL[x.payment_method] || x.payment_method || '') + (x.manual_number ? ' · R# ' + esc(x.manual_number) : '') + '</span><span>by ' + esc(x.by || '—') + '</span></div>').join('') + '</div>'
+      : (d.approver ? '<div style="margin-top:8px;font-size:12px;color:var(--fk-text-muted)">No other payment on this unit in the last 15 days.</div>' : '');
+    const acts = d.approver
+      ? '<div style="display:flex;gap:8px;margin-top:10px">' +
+          NX.button('Approve', { variant:'primary', size:'sm', icon:'check', onclick:"_rvApproveEntry('" + r.id + "')" }) +
+          NX.button('Reject', { variant:'ghost', size:'sm', icon:'x', onclick:"_rvRejectEntry('" + r.id + "')" }) + '</div>'
+      : (r.status === 'approved' && r.payment_id
+          ? '<div style="margin-top:10px">' + NX.button('Print ' + (r.voucher_code || 'voucher'), { variant:'secondary', size:'sm', icon:'printer', onclick:"window.open('reports/payment-receipt.html?id=" + r.payment_id + "&cid=" + S.cid + "','_blank')" }) + '</div>'
+          : (r.status === 'rejected' ? '<div style="margin-top:8px;font-size:12.5px;color:#B91C1C">Reason: ' + esc(r.decision_note || '—') + (r.decided_by_name ? ' (' + esc(r.decided_by_name) + ')' : '') + '</div>' : ''));
+    return '<div style="border:1px solid var(--fk-border);border-radius:12px;background:var(--fk-bg-card);padding:12px 15px;margin-bottom:8px">' +
+      '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between">' +
+        '<div style="font-weight:600;color:var(--fk-text)">' + esc(r.unit_no || '—') + ' · ' + esc(r.client_name || '—') + ' <span style="font-weight:400;color:var(--fk-text-muted);font-size:12px">' + esc(r.sale_number || '') + '</span></div>' +
+        '<div style="display:flex;gap:10px;align-items:center"><span style="font-weight:600;font-variant-numeric:tabular-nums">' + pkr(r.amount) + '</span>' + pill(r.status) + '</div></div>' +
+      '<div style="font-size:12.5px;color:var(--fk-text-muted);margin-top:4px">' + day(r.payment_date) + ' · ' + esc(mode(r)) +
+        (r.manual_number ? ' · R# ' + esc(r.manual_number) : '') + (r.notes ? ' · ' + esc(r.notes) : '') +
+        ' · entered by ' + esc(r.requested_by_name || '—') + '</div>' +
+      (d.approver ? warn + recentHtml : '') + acts + '</div>';
+  };
+  const title = d.approver
+    ? 'Waiting for your approval (' + pending.length + ')'
+    : 'My payment entries';
+  const sub = d.approver
+    ? 'Payments entered by the site. Approve makes the receipt; reject if it is already cut at head office.'
+    : 'Entries wait for Naseer. Once approved, print the receipt here.';
+  host.innerHTML = '<div style="margin-top:var(--fk-sp-3)">' + NX.card(
+    '<div style="font-weight:600;font-size:15px;color:var(--fk-text)">' + esc(title) + '</div>' +
+    '<div style="font-size:12.5px;color:var(--fk-text-muted);margin:2px 0 10px">' + esc(sub) + '</div>' +
+    shown.map(card).join('')) + '</div>';
+}
+
+async function _rvApproveEntry(id) {
+  try {
+    const { data, error } = await supabase.rpc('payment_request_decide', { p_id: id, p_approve: true, p_note: null });
+    if (error) throw error;
+    if (!data?.success) throw new Error(data?.message || data?.error || 'Approve failed');
+    toast('Approved — receipt ' + (data.voucher_code || '') + ' made', 'ok');
+    await _rvLoadAndRender(); _rvLoadApprovals();
+    if (data.payment_id) _rvShowDetail(data.payment_id);
+  } catch (e) { notify.error('Approve failed', { detail: e.message }); }
+}
+
+async function _rvRejectEntry(id) {
+  const reason = await requireReason({ title: 'Reject payment entry', detail: 'No receipt will be made. The site sees your reason.', okLabel: 'Reject', minLen: 5 });
+  if (reason === null) return;
+  try {
+    const { data, error } = await supabase.rpc('payment_request_decide', { p_id: id, p_approve: false, p_note: reason });
+    if (error) throw error;
+    if (!data?.success) throw new Error(data?.message || data?.error || 'Reject failed');
+    toast('Entry rejected', 'ok');
+    _rvLoadApprovals();
+  } catch (e) { notify.error('Reject failed', { detail: e.message }); }
 }
 
 // Flip through receipts one-by-one (within the current filtered list)
