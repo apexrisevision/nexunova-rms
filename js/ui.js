@@ -494,6 +494,11 @@ function _safEligible(){
   return r === 'owner' || r === 'admin' || r === 'accounts' || r === 'finance' ||
          !!(S.permissions && S.permissions.saf_filing);
 }
+// Print Voucher (20261221a): a login ticked voucher_print in its module_permissions
+// (Sharose, Awami). Owner/admin already have Receipt Vouchers. DEFAULT-CLOSED.
+function _vpEligible(){
+  return typeof S !== 'undefined' && !!S && !!(S.permissions && S.permissions.voucher_print === true);
+}
 // What is waiting for this login, on the sidebar item; redraws only on change.
 window._safRefreshBadge = function(r){
   if (!r || !r.success || !r.me) return;
@@ -759,6 +764,13 @@ function buildSB(){
       try { supabase.rpc('saf_list', { p_status:'__none__' }).then(function(r){ if (r && r.data) window._safRefreshBadge(r.data); }); } catch (e) {} }
   }
 
+  if (_vpEligible()) {
+    const _vpItem = { id:'voucherprint', ic:'printer', lb:'Print Voucher' };
+    const _vpHome = navGroups.find(function(g){ return g.label === 'My Modules'; });
+    if (_vpHome) _vpHome.items.push(_vpItem);
+    else navGroups.push({ label:'Print', items:[_vpItem] });
+  }
+
   // Party Ledgers (NexuFinance, 2026-12-03): every login with an active NF membership — nf_get_context
   // answers that, asked once; the sidebar redraws when the answer is yes. Opens in its own tab.
   if (window._nfLedgers === undefined) { window._nfLedgers = null;
@@ -971,8 +983,10 @@ function nav(pg,x){
   // Sale Approval has its own three-way rule (see _safEligible) and the
   // server re-checks every call; the role allow-lists below do not apply to it.
   if(pg==='saf'&&!_safEligible())pg='dashboard';
+  // Print Voucher: only a login ticked voucher_print (the server re-checks the search)
+  if(pg==='voucherprint'&&!_vpEligible())pg='dashboard';
   // ── Permission guard ──
-  if(S&&S.role!=='admin'&&S.role!=='owner'&&pg!=='saf'){
+  if(S&&S.role!=='admin'&&S.role!=='owner'&&pg!=='saf'&&pg!=='voucherprint'){
     const r=effectiveRole();
     // Always-allowed pages for any authenticated non-admin user
     const _alwaysAllow=['dashboard','changepassword'];
@@ -1023,7 +1037,7 @@ function nav(pg,x){
     if(moreTail&&moreTail.dataset.gid&&typeof toggleNavMore==='function') toggleNavMore(moreTail.dataset.gid);
   }
   document.querySelector('.sb')?.setAttribute('data-pg', pg);
-  const ts={dashboard:'Dashboard',onlineportal:'Online Portal',queue:'Morning List',addunit:'Add Inventory',newsale:'New Sale',editsale:'Edit Sale',projects:'Projects',projectdetail:'Project Detail',units:'Inventory',unitdetail:'Unit Detail',clients:'All Clients',clientdetail:'Client Detail',agents:'Sales Agents',agentdetail:'Agent Detail',sales:'Sales',salesdetail:'Sale Detail',recovery:'Payments',callreport:'Daily Call Report',callsheet:'Recovery Call Sheet',addpayment:'Add Payment',receipts:'Receipt Vouchers',pdc:'PDC Register',cancelledunits:'Cancelled Units Ledger',transferunits:'Transferred Units Ledger',officerledger:'Officer Ledger',receivingledger:'Receiving Ledger',ledgers:'Ledgers','ledger-client':'Client Ledger','ledger-unit':'Unit Ledger','ledger-agent':'Agent Ledger','ledger-project':'Project Ledger',commissions:'Pay Commission',reminders:'Reminders',contacts:'Call Logs',search:'Find Unit',reports:'Reports & Export',recoveryiq:'Recovery Intelligence',myrecovery:'My Recovery',agentrecovery:'Agent Recovery Book',documents:'Documents & Print',statements:'Account Statements',backup:'Data Backup',admin:'Admin Panel',approvals:'Approvals',team:'Team Performance',categories:'Categories',users:'User Management',healthcenter:'Client Health Center',paylinks:'Payment Links','paylink-detail':'Payment Link Detail','payment-methods':'Payment Methods',unitchain:'Ownership Chain',unittransfer:'Transfer Unit',unitchange:'Change Unit',unitcancel:'Cancel Unit',banks:'Banks Master',blacklist:'Blacklist Register',payables:'Payables',receivables:'Additional Receivables',escalations:'Escalation Register',legalcases:'Legal Cases',agenttransactions:'Agent Transactions',campaigns:'Recovery Campaigns',forecasting:'Recovery Forecasting',commscenter:'Communications Center',executive:'Executive Dashboard',noc:'NOC Management',fieldvisits:'Field Visits',reservations:'Reservations',salesaccess:'Portal Access',salesubmissions:'Booking Submissions',dealeragreement:'Dealer Agreement',dailyclosing:'Daily Closing',saf:'Sale Approval'};
+  const ts={dashboard:'Dashboard',onlineportal:'Online Portal',queue:'Morning List',addunit:'Add Inventory',newsale:'New Sale',editsale:'Edit Sale',projects:'Projects',projectdetail:'Project Detail',units:'Inventory',unitdetail:'Unit Detail',clients:'All Clients',clientdetail:'Client Detail',agents:'Sales Agents',agentdetail:'Agent Detail',sales:'Sales',salesdetail:'Sale Detail',recovery:'Payments',callreport:'Daily Call Report',callsheet:'Recovery Call Sheet',addpayment:'Add Payment',receipts:'Receipt Vouchers',pdc:'PDC Register',cancelledunits:'Cancelled Units Ledger',transferunits:'Transferred Units Ledger',officerledger:'Officer Ledger',receivingledger:'Receiving Ledger',ledgers:'Ledgers','ledger-client':'Client Ledger','ledger-unit':'Unit Ledger','ledger-agent':'Agent Ledger','ledger-project':'Project Ledger',commissions:'Pay Commission',reminders:'Reminders',contacts:'Call Logs',search:'Find Unit',reports:'Reports & Export',recoveryiq:'Recovery Intelligence',myrecovery:'My Recovery',agentrecovery:'Agent Recovery Book',documents:'Documents & Print',statements:'Account Statements',backup:'Data Backup',admin:'Admin Panel',approvals:'Approvals',team:'Team Performance',categories:'Categories',users:'User Management',healthcenter:'Client Health Center',paylinks:'Payment Links','paylink-detail':'Payment Link Detail','payment-methods':'Payment Methods',unitchain:'Ownership Chain',unittransfer:'Transfer Unit',unitchange:'Change Unit',unitcancel:'Cancel Unit',banks:'Banks Master',blacklist:'Blacklist Register',payables:'Payables',receivables:'Additional Receivables',escalations:'Escalation Register',legalcases:'Legal Cases',agenttransactions:'Agent Transactions',campaigns:'Recovery Campaigns',forecasting:'Recovery Forecasting',commscenter:'Communications Center',executive:'Executive Dashboard',noc:'NOC Management',fieldvisits:'Field Visits',reservations:'Reservations',salesaccess:'Portal Access',salesubmissions:'Booking Submissions',dealeragreement:'Dealer Agreement',dailyclosing:'Daily Closing',saf:'Sale Approval',voucherprint:'Print Voucher'};
   const tbTitle=document.getElementById('tb-t');
   if(tbTitle)tbTitle.textContent=ts[pg]||pg;
   if(typeof atbSyncCurrent==='function')atbSyncCurrent(pg);
@@ -1046,7 +1060,7 @@ function nav(pg,x){
   // page's module is loaded before we dispatch. Arrow entries resolve at call
   // time — also safe once their module is in.
   const W=window;
-  const fns={dashboard:W.rDash,onlineportal:W.rOnlinePortal,queue:W.rQueue,newsale:W.rNewSale,editsale:W.rEditSale,projects:W.rProjects,projectdetail:W.rProjectDetail,units:W.rUnits,unitmap:W.rUnitMap,unitdetail:()=>rUD(_uid),clients:W.rClients,clientdetail:W.rClientDetail,agents:W.rAgents,agentdetail:W.rAgentDetail,sales:W.rSales,salesdetail:W.rSaleDetail,recovery:W.rRec,callreport:W.rCallReport,callsheet:W.rCallSheet,addpayment:W.rAddPayment,receipts:W.rReceipts,pdc:W.rPDC,cancelledunits:W.rCancelLedger,transferunits:W.rTransferLedger,officerledger:W.rOfficerLedger,receivingledger:W.rReceivingLedger,ledgers:W.rLedgers,'ledger-client':W.rLedgerClient,'ledger-unit':W.rLedgerUnit,'ledger-agent':W.rLedgerAgent,'ledger-project':W.rLedgerProject,commissions:W.rCommissions,unittransfer:W.rUnitTransfer,unitcancel:W.rUnitCancel,unitchange:W.rUnitChange,unitchain:W.rUnitChain,reminders:W.rReminders,contacts:W.rCons,search:W.rSearch,reports:W.rReports,recoveryiq:W.rRecoveryIQ,myrecovery:W.rMyRecovery,agentrecovery:W.rAgentRecovery,documents:W.rDocs,statements:W.rStatements,backup:W.rBackup,admin:W.rAdmin,categories:W.rCategories,users:W.rUsers,healthcenter:()=>openClientsTab('health'),promises:W.rPromises,audit:W.rAudit,approvals:W.rApprovals,team:W.rTeam,paylinks:W.rPayLinks,'paylink-detail':W.rPayLinkDetail,'payment-methods':W.rPaymentMethods,changepassword:W.rChangepassword,banks:W.rBanks,blacklist:()=>openClientsTab('blacklist'),payables:W.rPayables,receivables:W.rReceivables,escalations:W.rEscalations,legalcases:W.rLegalCases,agenttransactions:W.rAgentTransactions,campaigns:W.rCampaigns,forecasting:W.rForecasting,commscenter:W.rCommsCenter,noc:W.rNOC,fieldvisits:W.rFieldVisits,reservations:W.rReservations,salesaccess:W.rSalesAccess,salesubmissions:W.rSaleSubmissions,dealeragreement:W.rDealerAgreement,dailyclosing:W.rDailyClosing,saf:W.rSaf};
+  const fns={dashboard:W.rDash,onlineportal:W.rOnlinePortal,queue:W.rQueue,newsale:W.rNewSale,editsale:W.rEditSale,projects:W.rProjects,projectdetail:W.rProjectDetail,units:W.rUnits,unitmap:W.rUnitMap,unitdetail:()=>rUD(_uid),clients:W.rClients,clientdetail:W.rClientDetail,agents:W.rAgents,agentdetail:W.rAgentDetail,sales:W.rSales,salesdetail:W.rSaleDetail,recovery:W.rRec,callreport:W.rCallReport,callsheet:W.rCallSheet,addpayment:W.rAddPayment,receipts:W.rReceipts,pdc:W.rPDC,cancelledunits:W.rCancelLedger,transferunits:W.rTransferLedger,officerledger:W.rOfficerLedger,receivingledger:W.rReceivingLedger,ledgers:W.rLedgers,'ledger-client':W.rLedgerClient,'ledger-unit':W.rLedgerUnit,'ledger-agent':W.rLedgerAgent,'ledger-project':W.rLedgerProject,commissions:W.rCommissions,unittransfer:W.rUnitTransfer,unitcancel:W.rUnitCancel,unitchange:W.rUnitChange,unitchain:W.rUnitChain,reminders:W.rReminders,contacts:W.rCons,search:W.rSearch,reports:W.rReports,recoveryiq:W.rRecoveryIQ,myrecovery:W.rMyRecovery,agentrecovery:W.rAgentRecovery,documents:W.rDocs,statements:W.rStatements,backup:W.rBackup,admin:W.rAdmin,categories:W.rCategories,users:W.rUsers,healthcenter:()=>openClientsTab('health'),promises:W.rPromises,audit:W.rAudit,approvals:W.rApprovals,team:W.rTeam,paylinks:W.rPayLinks,'paylink-detail':W.rPayLinkDetail,'payment-methods':W.rPaymentMethods,changepassword:W.rChangepassword,banks:W.rBanks,blacklist:()=>openClientsTab('blacklist'),payables:W.rPayables,receivables:W.rReceivables,escalations:W.rEscalations,legalcases:W.rLegalCases,agenttransactions:W.rAgentTransactions,campaigns:W.rCampaigns,forecasting:W.rForecasting,commscenter:W.rCommsCenter,noc:W.rNOC,fieldvisits:W.rFieldVisits,reservations:W.rReservations,salesaccess:W.rSalesAccess,salesubmissions:W.rSaleSubmissions,dealeragreement:W.rDealerAgreement,dailyclosing:W.rDailyClosing,saf:W.rSaf,voucherprint:W.rVoucherPrint};
   const _PAGE_FLAG = {
     noc:'noc', campaigns:'campaigns', forecasting:'forecasting',
     commscenter:'comms_center', executive:'executive_dashboard',
