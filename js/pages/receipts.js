@@ -313,6 +313,14 @@ const _RVE_MODES = [
   { value:'cheque',        label:'Cheque / PDC' },
   { value:'adjustment',    label:'Adjustment (ARV)' }
 ];
+// "Amount of" on the voucher (20261222a); Installment is what every receipt said before
+const _RVE_CATS = [
+  { value:'regular',      label:'Installment' },
+  { value:'down_payment', label:'Down Payment' },
+  { value:'token',        label:'Token' },
+  { value:'possession',   label:'Possession' },
+  { value:'other',        label:'Other' }
+];
 function _rvToday(){ return (typeof td === 'function') ? td() : new Date().toISOString().slice(0,10); }
 
 // ── default window: the LAST (most recent) voucher + First/Back/Next/Last ──
@@ -366,6 +374,7 @@ function _rvEntryFormHtml() {
     '</div>' +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--fk-sp-3)">' +
       NX.field({ label:'Voucher type', name:'rve-mode', el:'select', value:'cash', options:_RVE_MODES, attrs:'onchange="_rvEntryModeChange()"' }) +
+      NX.field({ label:'Amount of', name:'rve-cat', el:'select', value:'regular', options:_RVE_CATS }) +
       NX.field({ label:'Amount (PKR)', name:'rve-amount', type:'number', required:true, attrs:'min="1" step="0.01" class="nx-input num"' }) +
       NX.field({ label:'Date', name:'rve-date', type:'date', value:today, required:true }) +
       // The number on the slip torn from the physical receipt book the officer
@@ -484,6 +493,7 @@ async function _rvEntrySave() {
   const chqDt  = document.getElementById('rve-chqdate')?.value;
   const adjAgainst = (document.getElementById('rve-adjagainst')?.value || '').trim();
   const notes  = (document.getElementById('rve-notes')?.value || '').trim();
+  const cat    = document.getElementById('rve-cat')?.value || 'regular';
   const today  = _rvToday();
   if (!(amount > 0)) { toast('Enter a positive amount', 'warn'); return; }
   if (!date)         { toast('Enter the date', 'warn'); return; }
@@ -514,7 +524,8 @@ async function _rvEntrySave() {
       p_notes: (_isAdj && adjAgainst ? ('Adjustment against: ' + adjAgainst + (notes ? (' — ' + notes) : '')) : (notes || null)),
       p_created_by: S.userId || null,
       p_cheque_date: mode === 'cheque' ? chqDt : null, p_bank_id: null,
-      p_manual_number: manual || null
+      p_manual_number: manual || null,
+      p_category: _isAdj ? null : cat
     });
     if (error) throw error;
     if (!data?.success) throw new Error(data?.error || data?.message || 'Payment failed');

@@ -214,7 +214,7 @@ async function loadReport(){
     if (p.bank_name)    byLine += ' (' + p.bank_name + ')';
     if (p.cheque_date)  byLine += ' · ' + fmtD(p.cheque_date);
     // "Amount of" — what this payment is for
-    const catMap   = {regular:'Installment', booking:'Booking', down_payment:'Down Payment', token:'Token', advance:'Advance', adjustment:'Adjustment'};
+    const catMap   = {regular:'Installment', booking:'Booking', down_payment:'Down Payment', token:'Token', advance:'Advance', adjustment:'Adjustment', possession:'Possession', other:'Other'};
     const amountOf = catMap[p.payment_category] || (p.payment_category ? p.payment_category : 'Installment');
     const unitAddr = [s.unit_no, s.project_name].filter(Boolean).join(' · ') || '—';
 
