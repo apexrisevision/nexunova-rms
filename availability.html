@@ -1261,7 +1261,9 @@ body.splash .fl::before{opacity:0}
       border-radius:999px;font-family:inherit;white-space:nowrap}
 @media (hover:hover){ .hd-d:hover{background:#b3123c;color:#fff;border-color:#b3123c} }
 .hd-d:active{transform:scale(.96)}
-/* Sign-in on the link (20261224a): the header buttons, the gate, Rashid's access list */
+/* THE DOOR (20261224a/c): header buttons, the login page, Rashid's access list.
+   The login page is one look in both themes on purpose: Awami's maroon ground,
+   the white shield, gold; the sheet the fields sit on is always white. */
 .hd-acc{border-color:rgba(22,163,74,.4);background:#F0FDF4;color:#15803D}
 @media (hover:hover){ .hd-acc:hover{background:#15803D;color:#fff;border-color:#15803D} }
 .hd-me{border-color:var(--line);background:var(--card);color:var(--mut)}
@@ -1271,32 +1273,73 @@ body.splash .fl::before{opacity:0}
 .lk-note button{margin:8px 8px 0 0;height:36px;padding:0 14px;border-radius:10px;border:0;
                 background:#78350F;color:#fff;font:inherit;font-weight:650;font-size:13px}
 .lk-note button.lk-2{background:none;border:1px solid #D97706;color:#78350F}
-#lk-gate,#lk-acc{position:fixed;inset:0;z-index:90;background:var(--bg);overflow-y:auto;
-                 -webkit-overflow-scrolling:touch}
-.lk-box{max-width:400px;margin:0 auto;padding:40px 16px 48px}
-.lk-co{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+
+#lk-gate{position:fixed;inset:0;z-index:95;overflow-y:auto;-webkit-overflow-scrolling:touch;color-scheme:light;
+  background:radial-gradient(120% 70% at 50% 8%, #6E1220 0%, #3B0A12 46%, #150508 100%) #150508;
+  display:flex;flex-direction:column;align-items:center}
+.dr-in{width:100%;max-width:440px;min-height:100%;display:flex;flex-direction:column}
+.dr-br{display:flex;flex-direction:column;align-items:center;text-align:center;
+       padding:calc(40px + env(safe-area-inset-top, 0px)) 20px 24px}
+.dr-br.sm{padding-top:calc(24px + env(safe-area-inset-top, 0px));padding-bottom:16px}
+.dr-lg{width:76px;height:88px;background:url(/assets/awami-mark-white.png) center/contain no-repeat;
+       filter:drop-shadow(0 6px 16px rgba(0,0,0,.35))}
+.dr-br.sm .dr-lg{width:54px;height:62px}
+.dr-nm{font-family:'Marcellus','Times New Roman',Georgia,serif;color:#F7EBD3;font-size:28px;
+       letter-spacing:.02em;margin-top:12px;line-height:1.15;text-wrap:balance}
+.dr-br.sm .dr-nm{font-size:22px;margin-top:8px}
+.dr-co{color:rgba(247,235,211,.62);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;margin-top:5px}
+.dr-ru{width:38px;height:2px;border-radius:2px;background:#E3B54B;margin-top:14px;opacity:.9}
+.dr-sh{flex:1;background:#fff;color:#1C1012;border-radius:26px 26px 0 0;display:flex;flex-direction:column;gap:12px;
+       padding:20px max(20px, env(safe-area-inset-right, 0px)) calc(22px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px))}
+@media (min-width:480px){ .dr-in{padding:0 0 32px} .dr-sh{border-radius:26px;flex:none} }
+.dr-seg{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:14px;background:#F3ECEB}
+.dr-seg button{height:40px;border:0;border-radius:11px;background:none;font:inherit;font-weight:700;font-size:14.5px;color:#6F6266}
+.dr-seg button.on{background:#fff;color:#6E1220;box-shadow:0 1px 3px rgba(60,10,18,.16)}
+.dr-h{font-size:19px;font-weight:800;letter-spacing:-.01em;margin-top:4px}
+.dr-s{font-size:13px;color:#6F6266;line-height:1.5;margin-top:-6px}
+.dr-lb{font-size:12px;font-weight:700;color:#6F6266;margin-bottom:-6px}
+.dr-f{height:50px;width:100%;border-radius:14px;border:1.5px solid #E9DFE0;background:#FBF7F6;color:#1C1012;
+      padding:0 14px;font:inherit;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.dr-f::placeholder{color:#B5A9AB;font-weight:500}
+.dr-f:focus{outline:0;border-color:#6E1220;box-shadow:0 0 0 4px rgba(110,18,32,.12);background:#fff}
+/* six boxes drawn behind one real input, so paste, autofill and the number pad all work */
+.dr-pin{position:relative;display:grid;grid-template-columns:repeat(6, minmax(0, 1fr));gap:7px}
+.dr-pin i{height:50px;border-radius:12px;border:1.5px solid #E9DFE0;background:#FBF7F6;display:grid;place-items:center}
+.dr-pin i.f::after{content:"";width:11px;height:11px;border-radius:50%;background:#1C1012}
+.dr-pin.fo i.cur{border-color:#6E1220;box-shadow:0 0 0 4px rgba(110,18,32,.12);background:#fff}
+.dr-pin input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;font-size:16px;caret-color:transparent}
+.dr-go{height:52px;border:0;border-radius:14px;font:inherit;font-weight:800;font-size:15.5px;letter-spacing:.01em;
+       color:#150508;background:linear-gradient(180deg, #F1CF73 0%, #E3B54B 55%, #B8892A 100%);
+       box-shadow:0 8px 18px -8px rgba(184,137,42,.8), inset 0 1px 0 rgba(255,255,255,.5);margin-top:2px}
+.dr-go:active{transform:scale(.985)}
+.dr-go:disabled{opacity:.65}
+.dr-go:focus-visible,.dr-seg button:focus-visible,.dr-a button:focus-visible{outline:3px solid #6E1220;outline-offset:2px}
+.dr-err{font-size:13px;color:#B91C1C;line-height:1.45;font-weight:600}
+.dr-a{font-size:13px;color:#6F6266;text-align:center;margin-top:auto;padding-top:8px}
+.dr-a button{border:0;background:none;font:inherit;font-weight:700;color:#6E1220;padding:4px}
+.dr-keep{font-size:12.5px;color:#6F6266;text-align:center}
+.dr-w{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding-top:6px}
+.dr-hg{width:64px;height:64px;border-radius:50%;background:#FFF6E3;border:1.5px solid #F4DDA6;display:grid;place-items:center}
+.dr-pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800;
+         background:#FEF3C7;color:#92400E}
+.dr-pill::before{content:"";width:7px;height:7px;border-radius:50%;background:#D97706}
+.dr-who{width:100%;border:1px solid #E9DFE0;border-radius:14px;padding:12px 14px;text-align:left;display:grid;gap:6px;
+        font-size:13px;font-variant-numeric:tabular-nums}
+.dr-who div{display:flex;justify-content:space-between;gap:10px}
+.dr-who span{color:#6F6266}
+.dr-who b{font-weight:700;text-align:right;min-width:0;overflow-wrap:anywhere}
+.dr-auto{width:100%;background:#ECFDF3;color:#15803D;border-radius:14px;padding:11px 13px;font-size:12.5px;
+         line-height:1.5;text-align:left;font-weight:600}
+.dr-x{position:absolute;top:calc(12px + env(safe-area-inset-top, 0px));right:max(14px, env(safe-area-inset-right, 0px));
+      border:0;background:rgba(255,255,255,.12);color:#F7EBD3;font:inherit;font-size:13px;font-weight:700;
+      padding:7px 12px;border-radius:999px}
+
+#lk-acc{position:fixed;inset:0;z-index:90;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.lk-box{max-width:720px;margin:0 auto;padding:40px 16px 48px}
 .lk-t{font-size:22px;font-weight:750;letter-spacing:-.02em;margin:6px 0 4px}
 .lk-s{font-size:13px;color:var(--mut);line-height:1.5;margin-bottom:16px}
-.lk-seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--sunk);margin-bottom:14px}
-.lk-seg button{flex:1;height:38px;border:0;border-radius:9px;background:none;font:inherit;
-               font-size:14px;font-weight:600;color:var(--mut)}
-.lk-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.lk-f{display:flex;flex-direction:column;gap:9px}
-.lk-f label{font-size:12px;font-weight:600;color:var(--mut);margin-bottom:-4px}
-.lk-f input{width:100%;height:48px;padding:0 14px;border:1px solid var(--line);border-radius:12px;
-            background:var(--card);color:var(--ink);font:inherit;font-size:16px}
-.lk-f input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px var(--ring)}
-.lk-go{height:50px;margin-top:6px;border:0;border-radius:12px;background:var(--accent);color:#fff;
-       font:inherit;font-size:15px;font-weight:700}
-.lk-go:disabled{opacity:.6}
-.lk-err{font-size:13px;color:#dc2626;line-height:1.45}
-.lk-ok{font-size:13.5px;color:#15803D;background:#F0FDF4;border-radius:12px;padding:12px 14px;line-height:1.5}
-.lk-alt{margin-top:16px;font-size:13px;color:var(--mut);text-align:center}
-.lk-alt button{border:0;background:none;color:var(--accent);font:inherit;font-weight:600;
-               text-decoration:underline;padding:4px}
 .lk-x{float:right;border:0;background:none;color:var(--mut);font:inherit;font-size:14px;
       font-weight:600;padding:6px 0}
-.lk-acc{max-width:720px}
 .lk-sec{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);
         margin:20px 0 8px}
 .lk-row{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
@@ -10367,18 +10410,21 @@ $('rcl').addEventListener('click', function (e) {
 });
 if (LINK) rclProbe();
 
-/* ══ SIGN-IN ON THE LINK (20261224a) ══════════════════════════════════════
+/* ══ THE DOOR (20261224a, 20261224c) ══════════════════════════════════════
    Rashid, 24-Dec-2026: the link had spread to people who should not have it.
-   The link stays the same (it is inside the desktop app); what changed is that
-   the server can now require a sign-in on it (availability_links.login_mode):
+   "Keep everything as it is ... just we need a door to login." So the page
+   behind the door is unchanged; the server can require a login in front of
+   it (availability_links.login_mode):
      off       as before, nothing asked
-     signup    open as before, with a note offering sign-up / sign-in
-     required  nothing at all until an approved sign-in; the server answers
+     signup    open as before, with a note offering sign-up / login
+     required  nothing at all without an approved login; the server answers
                every call on this link as if it were withdrawn
-   Sign-up waits for Rashid's approval. A CRM member signs in with their CRM
-   mobile + PIN instead and needs none. A signed-in request goes in the
-   account's own name and mobile. Rashid's sign-in gets the Access list. */
+   Mobile + 6-digit PIN, the link's own, never the CRM's. Sign-up signs that
+   phone in at once and shows a waiting screen; when Rashid approves, the
+   building opens on that phone by itself. The login lasts 30 days from the
+   last visit. Rashid's login carries the Access list. */
 var AUTH = null;
+var WAIT_T = null;
 async function linkState() {
   try {
     var r = await sb.rpc('link_auth_state', { p_token: LINK });
@@ -10387,13 +10433,10 @@ async function linkState() {
 }
 async function linkBoot() {
   AUTH = await linkState();
-  if (AUTH && AUTH.success && !AUTH.signed_in && linkSess()) linkSessSet('');   // ended elsewhere
-  if (AUTH && AUTH.success && AUTH.mode === 'required' && !AUTH.signed_in) {
-    dropSaved();
-    if (await linkCrmQuiet()) return;
-    return showGate(false);
-  }
-  if (AUTH && AUTH.signed_in) { NAME = AUTH.name || NAME; PHONE = normPhone(AUTH.phone) || PHONE; }
+  var on = AUTH && AUTH.success && AUTH.mode !== 'off';
+  if (on && !AUTH.status && linkSess()) linkSessSet('');          // ended elsewhere
+  if (on && AUTH.mode === 'required' && AUTH.status === 'pending') { dropSaved(); return showWaiting(); }
+  if (on && AUTH.mode === 'required' && !AUTH.signed_in) { dropSaved(); return showGate(false); }
   paintAuthBar();
   if (bootSaved()) { load(false).then(schedule); }
   else { aspOpen(); load(true).then(schedule); }
@@ -10402,8 +10445,10 @@ async function linkLost() {
   clearTimeout(TIMER);
   var st = await linkState();
   if (st && st.success && st.mode === 'required' && !st.signed_in) {
-    AUTH = st; linkSessSet('');
-    toast('Your sign-in has ended. Sign in again.', 'err');
+    AUTH = st;
+    if (st.status === 'pending') return showWaiting();
+    linkSessSet('');
+    toast('Your login has ended. Log in again.', 'err');
     return showGate(false);
   }
   return dead();
@@ -10413,29 +10458,14 @@ function linkDevice() {
   var m = u.match(/\(([^)]+)\)/);
   return (m ? m[1] : u).slice(0, 120);
 }
-/* A CRM member already signed in on this browser (the portal, or the desk on
-   this page) goes straight in: their CRM session is the proof. */
-async function linkCrmQuiet() {
-  var tok = '';
-  try {
-    if (localStorage.getItem('avail.noauto') === '1') return false;   // signed out here on purpose
-    tok = localStorage.getItem(DESK_TOK_KEY) || '';
-  } catch (e) {}
-  if (!tok) return false;
-  try {
-    var r = await sb.rpc('link_login_crm', { p_token: LINK, p_sales_session: tok, p_device: linkDevice() });
-    if (r && r.data && r.data.success) { linkSessSet(r.data.session); location.reload(); return true; }
-  } catch (e) {}
-  return false;
-}
 
 function paintAuthBar() {
   var me = $('lk-me'), acc = $('lk-acc-open'), note = $('lk-note');
   if (!AUTH || !AUTH.success || AUTH.mode === 'off') return;
   if (AUTH.signed_in) {
     me.hidden = false;
-    me.textContent = 'Sign out';
-    me.title = 'Signed in as ' + (AUTH.name || '');
+    me.textContent = 'Log out';
+    me.title = 'Logged in as ' + (AUTH.name || '');
     me.onclick = linkSignOut;
     if (AUTH.approver) {
       acc.hidden = false;
@@ -10445,14 +10475,21 @@ function paintAuthBar() {
     note.hidden = true;
     return;
   }
+  if (AUTH.status === 'pending') {          // 'signup' mode, signed up, not yet approved
+    me.hidden = false; me.textContent = 'Log out'; me.onclick = linkSignOut;
+    note.hidden = false; note.className = 'lk-note';
+    note.innerHTML = '<b>Your sign-up is waiting for approval.</b> Once it is approved, ' +
+      'this phone stays logged in when login becomes required.';
+    return;
+  }
   /* 'signup': open as before, and the way in offered ahead of the switch */
-  me.hidden = false; me.textContent = 'Sign in'; me.onclick = function () { showGate(true, 'in'); };
+  me.hidden = false; me.textContent = 'Login'; me.onclick = function () { showGate(true, 'in'); };
   note.hidden = false;
   note.className = 'lk-note';
-  note.innerHTML = '<b>Sign-in is coming to this link.</b> Sign up now with your mobile and CNIC; ' +
-    'once approved, you will keep seeing availability and prices after the switch.' +
+  note.innerHTML = '<b>Login is coming to this link.</b> Sign up now with your mobile and CNIC, ' +
+    'so you keep seeing availability and prices once login is required.' +
     '<div><button type="button" id="lk-n-up">Sign up</button>' +
-    '<button type="button" class="lk-2" id="lk-n-in">Sign in</button></div>';
+    '<button type="button" class="lk-2" id="lk-n-in">Login</button></div>';
   $('lk-n-up').onclick = function () { showGate(true, 'up'); };
   $('lk-n-in').onclick = function () { showGate(true, 'in'); };
 }
@@ -10460,107 +10497,117 @@ function paintAuthBar() {
 async function linkSignOut() {
   try { await sb.rpc('link_logout', {}); } catch (e) {}
   linkSessSet('');
-  try { localStorage.setItem('avail.noauto', '1'); } catch (e) {}
   location.reload();
 }
 
-/* ── the gate ──────────────────────────────────────────────────────────── */
-function showGate(closable, tab) {
+/* ── the login page ───────────────────────────────────────────────────── */
+function doorFont() {
+  if (document.getElementById('dr-font')) return;
+  var l = document.createElement('link');
+  l.id = 'dr-font'; l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=Marcellus&display=swap';
+  document.head.appendChild(l);
+}
+function doorHost(closable) {
   $('boot').hidden = true;
+  doorFont();
   var g = $('lk-gate');
   if (!g) { g = document.createElement('div'); g.id = 'lk-gate'; document.body.appendChild(g); }
   g.hidden = false;
   if (!closable) { var a = $('app'); if (a) a.hidden = true; }
-  gatePaint(g, closable, tab || 'in');
+  return g;
 }
-function gatePaint(g, closable, tab, crm) {
-  var co = (AUTH && AUTH.company) || '';
-  var f;
-  if (tab === 'up') {
-    f = '<label for="lk-nm">Full name</label><input id="lk-nm" autocomplete="name" placeholder="As on your CNIC">' +
-        '<label for="lk-ph">Mobile</label><input id="lk-ph" type="tel" inputmode="numeric" autocomplete="tel" placeholder="03001234567">' +
-        '<label for="lk-cn">CNIC</label><input id="lk-cn" inputmode="numeric" maxlength="15" placeholder="13 digits">' +
-        '<label for="lk-pw">Password</label><input id="lk-pw" type="password" autocomplete="new-password" placeholder="At least 8 characters">' +
-        '<label for="lk-pw2">Confirm password</label><input id="lk-pw2" type="password" autocomplete="new-password">' +
-        '<div class="lk-err" id="lk-err" hidden></div>' +
-        '<button type="button" class="lk-go" id="lk-go">Send sign-up for approval</button>';
-  } else if (crm) {
-    f = '<label for="lk-ph">CRM mobile</label><input id="lk-ph" type="tel" inputmode="numeric" autocomplete="tel" placeholder="03001234567">' +
-        '<label for="lk-pw">CRM PIN</label><input id="lk-pw" type="password" inputmode="numeric" autocomplete="current-password">' +
-        '<div class="lk-err" id="lk-err" hidden></div>' +
-        '<button type="button" class="lk-go" id="lk-go">Sign in with CRM</button>';
-  } else {
-    f = '<label for="lk-ph">Mobile</label><input id="lk-ph" type="tel" inputmode="numeric" autocomplete="username" placeholder="03001234567">' +
-        '<label for="lk-pw">Password</label><input id="lk-pw" type="password" autocomplete="current-password">' +
-        '<div class="lk-err" id="lk-err" hidden></div>' +
-        '<button type="button" class="lk-go" id="lk-go">Sign in</button>';
+function doorBrand(small) {
+  var nm = (AUTH && AUTH.company) || 'Availability';
+  var aw = /awami/i.test(nm);
+  return '<div class="dr-br' + (small ? ' sm' : '') + '">' +
+    (aw ? '<div class="dr-lg" role="img" aria-label="' + esc(nm) + '"></div>' : '') +
+    '<div class="dr-nm">' + esc(nm) + '</div>' +
+    (small ? '' : (aw ? '<div class="dr-co">Karkhano · Peshawar</div>' : '') + '<div class="dr-ru"></div>') +
+    '</div>';
+}
+function pinBox(id, label) {
+  return '<div class="dr-lb" id="' + id + '-l">' + label + '</div>' +
+    '<div class="dr-pin" id="' + id + '-w"><i></i><i></i><i></i><i></i><i></i><i></i>' +
+    '<input id="' + id + '" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" ' +
+    'autocomplete="' + (id === 'dr-pin' ? 'current-password' : 'new-password') + '" aria-labelledby="' + id + '-l"></div>';
+}
+function wirePin(id) {
+  var inp = $(id), w = $(id + '-w'); if (!inp) return;
+  function paint() {
+    inp.value = inp.value.replace(/\D/g, '').slice(0, 6);
+    var n = inp.value.length;
+    w.querySelectorAll('i').forEach(function (b, k) {
+      b.classList.toggle('f', k < n);
+      b.classList.toggle('cur', k === Math.min(n, 5));
+    });
   }
-  g.innerHTML = '<div class="lk-box">' +
-    (closable ? '<button type="button" class="lk-x" id="lk-x">Close</button>' : '') +
-    '<div class="lk-co">' + esc(co) + '</div>' +
-    '<div class="lk-t">' + (tab === 'up' ? 'Sign up' : crm ? 'CRM sign-in' : 'Sign in') + '</div>' +
-    '<div class="lk-s">' + (tab === 'up'
-      ? 'Your sign-up goes to the office for approval. You can sign in once it is approved.'
-      : crm ? 'For staff and members who already have a CRM login. No approval needed.'
-            : 'Sign in to see availability and prices.') + '</div>' +
-    (crm ? '' : '<div class="lk-seg"><button type="button" data-t="in"' + (tab === 'in' ? ' class="on"' : '') + '>Sign in</button>' +
-                '<button type="button" data-t="up"' + (tab === 'up' ? ' class="on"' : '') + '>Sign up</button></div>') +
-    '<div class="lk-f" id="lk-f">' + f + '</div>' +
-    '<div class="lk-alt">' + (crm
-      ? '<button type="button" id="lk-alt">Back to sign in</button>'
-      : tab === 'in' ? 'Have a CRM login? <button type="button" id="lk-alt">Sign in with CRM PIN</button>' : '') +
-    '</div></div>';
-  g.querySelectorAll('.lk-seg button').forEach(function (b) {
-    b.onclick = function () { gatePaint(g, closable, b.getAttribute('data-t')); };
+  inp.addEventListener('input', paint);
+  inp.addEventListener('focus', function () { w.classList.add('fo'); paint(); });
+  inp.addEventListener('blur', function () { w.classList.remove('fo'); });
+  paint();
+}
+function showGate(closable, tab) {
+  var g = doorHost(closable);
+  tab = tab || 'in';
+  var up = tab === 'up';
+  var f = up
+    ? '<div class="dr-lb">Full name</div><input class="dr-f" id="dr-nm" autocomplete="name" placeholder="As on your CNIC">' +
+      '<div class="dr-lb">Mobile number</div><input class="dr-f" id="dr-ph" type="tel" inputmode="numeric" autocomplete="tel" placeholder="03001234567">' +
+      '<div class="dr-lb">CNIC</div><input class="dr-f" id="dr-cn" inputmode="numeric" maxlength="15" placeholder="13 digits">' +
+      pinBox('dr-pin1', 'Choose a 6-digit PIN') + pinBox('dr-pin2', 'Enter the PIN again')
+    : '<div class="dr-h">Welcome</div><div class="dr-s">Log in to see available units and prices.</div>' +
+      '<div class="dr-lb">Mobile number</div><input class="dr-f" id="dr-ph" type="tel" inputmode="numeric" autocomplete="username" placeholder="03001234567">' +
+      pinBox('dr-pin', '6-digit PIN');
+  g.innerHTML = (closable ? '<button type="button" class="dr-x" id="dr-x">Close</button>' : '') +
+    '<div class="dr-in">' + doorBrand(up) +
+    '<form class="dr-sh" id="dr-form" novalidate>' +
+      '<div class="dr-seg" role="tablist"><button type="button" data-t="in"' + (up ? '' : ' class="on"') + '>Login</button>' +
+        '<button type="button" data-t="up"' + (up ? ' class="on"' : '') + '>Sign up</button></div>' +
+      f +
+      '<div class="dr-err" id="dr-err" hidden></div>' +
+      '<button type="submit" class="dr-go" id="dr-go">' + (up ? 'Sign up' : 'Login') + '</button>' +
+      (up ? '' : '<div class="dr-keep">You stay logged in on this phone for 30 days.</div>') +
+      '<div class="dr-a">' + (up
+        ? 'Already signed up? <button type="button" data-t="in">Login</button>'
+        : 'New here? <button type="button" data-t="up">Sign up</button> · Forgot PIN? Call the office') + '</div>' +
+    '</form></div>';
+  g.querySelectorAll('[data-t]').forEach(function (b) {
+    b.onclick = function () { showGate(closable, b.getAttribute('data-t')); };
   });
-  var x = $('lk-x'); if (x) x.onclick = function () { g.hidden = true; };
-  var alt = $('lk-alt'); if (alt) alt.onclick = function () { gatePaint(g, closable, 'in', !crm); };
-  $('lk-go').onclick = function () { gateGo(g, tab, crm); };
-  g.querySelectorAll('input').forEach(function (i) {
-    i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); gateGo(g, tab, crm); } });
+  var x = $('dr-x'); if (x) x.onclick = function () { g.hidden = true; };
+  ['dr-pin', 'dr-pin1', 'dr-pin2'].forEach(wirePin);
+  var cn = $('dr-cn');
+  if (cn) cn.addEventListener('input', function () {
+    var d = cn.value.replace(/\D/g, '').slice(0, 13);
+    cn.value = d.length > 12 ? d.slice(0, 5) + '-' + d.slice(5, 12) + '-' + d.slice(12)
+             : d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d;
   });
+  $('dr-form').addEventListener('submit', function (e) { e.preventDefault(); gateGo(up); });
   setTimeout(function () { var i = g.querySelector('input'); if (i) try { i.focus(); } catch (e) {} }, 60);
 }
-function gateErr(m) { var e = $('lk-err'); e.textContent = m; e.hidden = false; }
-async function gateGo(g, tab, crm) {
-  var go = $('lk-go'), ph = normPhone($('lk-ph').value), pw = $('lk-pw').value || '';
-  $('lk-err').hidden = true;
-  if (!ph) return gateErr('Enter your 11-digit mobile, e.g. 03001234567.');
-  if (tab === 'up') {
-    var nm = String($('lk-nm').value || '').trim().replace(/\s+/g, ' ');
-    var cn = String($('lk-cn').value || '').replace(/\D/g, '');
+function gateErr(m) { var e = $('dr-err'); e.textContent = m; e.hidden = false; }
+async function gateGo(up) {
+  var go = $('dr-go'), ph = normPhone($('dr-ph').value);
+  $('dr-err').hidden = true;
+  if (!ph) return gateErr('Enter your 11-digit mobile number, e.g. 03001234567.');
+  var pin = (up ? $('dr-pin1') : $('dr-pin')).value || '';
+  if (up) {
+    var nm = String($('dr-nm').value || '').trim().replace(/\s+/g, ' ');
+    var cn = String($('dr-cn').value || '').replace(/\D/g, '');
     if (nm.length < 3) return gateErr('Enter your full name.');
     if (cn.length !== 13) return gateErr('Enter your 13-digit CNIC.');
-    if (pw.length < 8) return gateErr('Password must be at least 8 characters.');
-    if (pw !== $('lk-pw2').value) return gateErr('The two passwords do not match.');
-  } else if (!pw) return gateErr(crm ? 'Enter your PIN.' : 'Enter your password.');
+    if (!/^\d{6}$/.test(pin)) return gateErr('Choose a 6-digit PIN.');
+    if (pin !== $('dr-pin2').value) return gateErr('The two PINs do not match.');
+  } else if (!/^\d{6}$/.test(pin)) return gateErr('Enter your 6-digit PIN.');
   go.disabled = true;
   try {
-    var r, d;
-    if (tab === 'up') {
-      r = await sb.rpc('link_signup', { p_token: LINK, p_name: nm, p_phone: ph, p_cnic: cn, p_password: pw });
-      d = r && r.data;
-      if (!d || !d.success) return gateErr((d && d.message) || 'Sign-up did not go through. Try again.');
-      $('lk-f').innerHTML = '<div class="lk-ok">Sign-up sent. You can sign in here once the office approves it.</div>';
-      return;
-    }
-    if (crm) {
-      var s = await sb.rpc('sales_login', { p_company_code: (AUTH && AUTH.company_code) || '',
-                                            p_phone: '+92' + ph.slice(1), p_pin: pw });
-      var sd = s && s.data;
-      if (!sd || !sd.success) return gateErr((sd && (sd.message || sd.error)) || 'That CRM sign-in did not work.');
-      try {
-        localStorage.setItem(DESK_TOK_KEY, sd.session_token);
-        localStorage.setItem(DESK_CO_KEY, (AUTH && AUTH.company_code) || '');
-      } catch (e) {}
-      r = await sb.rpc('link_login_crm', { p_token: LINK, p_sales_session: sd.session_token, p_device: linkDevice() });
-    } else {
-      r = await sb.rpc('link_login', { p_token: LINK, p_phone: ph, p_password: pw, p_device: linkDevice() });
-    }
-    d = r && r.data;
-    if (!d || !d.success) return gateErr((d && d.message) || 'That sign-in did not work.');
+    var r = up
+      ? await sb.rpc('link_signup', { p_token: LINK, p_name: nm, p_phone: ph, p_cnic: cn, p_pin: pin, p_device: linkDevice() })
+      : await sb.rpc('link_login', { p_token: LINK, p_phone: ph, p_pin: pin, p_device: linkDevice() });
+    var d = r && r.data;
+    if (!d || !d.success) return gateErr((d && d.message) || 'That did not go through. Try again.');
     linkSessSet(d.session);
-    try { localStorage.removeItem('avail.noauto'); } catch (e) {}
     location.reload();
   } catch (e) {
     gateErr('Could not reach the office. Check the connection and try again.');
@@ -10569,17 +10616,50 @@ async function gateGo(g, tab, crm) {
   }
 }
 
+/* ── signed up, waiting for Rashid ─────────────────────────────────────── */
+function showWaiting() {
+  var g = doorHost(false);
+  var when = AUTH && AUTH.since ? new Date(AUTH.since) : null;
+  g.innerHTML = '<div class="dr-in">' + doorBrand(false) +
+    '<div class="dr-sh"><div class="dr-w">' +
+      '<div class="dr-hg"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#B8892A" stroke-width="1.9" ' +
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12M6 22h12M7 2c0 5 10 6 10 10S7 17 7 22M17 2c0 5-10 6-10 10s10 5 10 10"/></svg></div>' +
+      '<span class="dr-pill">Waiting for approval</span>' +
+      '<div class="dr-h">Sign-up received</div>' +
+      '<div class="dr-s" style="margin:0;max-width:32ch">The office approves every new sign-up. Keep this page open or come back later.</div>' +
+      '<div class="dr-who"><div><span>Name</span><b>' + esc((AUTH && AUTH.name) || '') + '</b></div>' +
+        '<div><span>Mobile</span><b>' + esc((AUTH && AUTH.phone) || '') + '</b></div>' +
+        (when ? '<div><span>Sent</span><b>' + when.getDate() + ' ' +
+          'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[when.getMonth()] + ', ' + hhmm(when.getTime()) + '</b></div>' : '') +
+      '</div>' +
+      '<div class="dr-auto">This phone is already logged in. The moment you are approved, the building opens here by itself. No second login.</div>' +
+    '</div><div class="dr-a"><button type="button" id="dr-out">Log out</button></div></div></div>';
+  $('dr-out').onclick = linkSignOut;
+  clearTimeout(WAIT_T);
+  WAIT_T = setTimeout(waitCheck, 30000);
+}
+async function waitCheck() {
+  if (document.hidden) { WAIT_T = setTimeout(waitCheck, 30000); return; }
+  var st = await linkState();
+  if (st && st.success && st.signed_in) return location.reload();          // approved
+  if (st && st.success && st.status !== 'pending') { linkSessSet(''); return location.reload(); }  // rejected / blocked
+  WAIT_T = setTimeout(waitCheck, 30000);
+}
+document.addEventListener('visibilitychange', function () {
+  if (!document.hidden && WAIT_T) { clearTimeout(WAIT_T); waitCheck(); }
+});
+
 /* ── Rashid's access list ──────────────────────────────────────────────── */
 var ACC_ROWS = [];
 async function openAccess() {
   var a = $('lk-acc');
   if (!a) { a = document.createElement('div'); a.id = 'lk-acc'; document.body.appendChild(a); }
   a.hidden = false;
-  a.innerHTML = '<div class="lk-box lk-acc"><div class="lk-empty">Loading…</div></div>';
+  a.innerHTML = '<div class="lk-box"><div class="lk-empty">Loading…</div></div>';
   var d = null;
   try { d = (await sb.rpc('link_access_list', { p_token: LINK })).data; } catch (e) {}
   if (!d || !d.success) {
-    a.innerHTML = '<div class="lk-box lk-acc"><button type="button" class="lk-x" id="lk-ax">Close</button>' +
+    a.innerHTML = '<div class="lk-box"><button type="button" class="lk-x" id="lk-ax">Close</button>' +
       '<div class="lk-empty">Could not load the list.</div></div>';
     $('lk-ax').onclick = closeAccess;
     return;
@@ -10604,33 +10684,34 @@ function paintAccess(a) {
     ['Blocked or rejected', ACC_ROWS.filter(function (r) { return r.status === 'blocked' || r.status === 'rejected'; })]
   ];
   var LBL = { pending: 'Waiting', approved: 'Approved', blocked: 'Blocked', rejected: 'Rejected' };
-  a.innerHTML = '<div class="lk-box lk-acc">' +
+  a.innerHTML = '<div class="lk-box">' +
     '<button type="button" class="lk-x" id="lk-ax">Close</button>' +
     '<div class="lk-t">Link access</div>' +
-    '<div class="lk-s">Who can open this link. Sign-ups wait for your approval; CRM members sign in with their CRM PIN.</div>' +
+    '<div class="lk-s">Who can open this link. Every sign-up waits for your approval.</div>' +
     groups.map(function (g) {
       return '<div class="lk-sec">' + g[0] + ' (' + g[1].length + ')</div>' +
         (g[1].length ? g[1].map(function (r) {
           var btn = [];
-          if (r.status === 'pending') {
-            if (r.has_password) btn.push('<button type="button" class="ok" data-a="approve" data-id="' + r.id + '">Approve</button>');
+          if (r.me) btn = [];
+          else if (r.status === 'pending') {
+            if (r.has_pin) btn.push('<button type="button" class="ok" data-a="approve" data-id="' + r.id + '">Approve</button>');
             btn.push('<button type="button" class="no" data-a="reject" data-id="' + r.id + '">Reject</button>');
           } else if (r.status === 'approved') {
             btn.push('<button type="button" class="no" data-a="block" data-id="' + r.id + '">Block</button>');
-            if (r.kind === 'signup') btn.push('<button type="button" data-a="reset" data-id="' + r.id + '">Reset password</button>');
-          } else {
+            btn.push('<button type="button" data-a="reset" data-id="' + r.id + '">Reset PIN</button>');
+          } else if (r.has_pin) {
             btn.push('<button type="button" data-a="unblock" data-id="' + r.id + '">Allow again</button>');
           }
           return '<div class="lk-row"><div class="lk-rn">' + esc(r.name) +
             '<span class="lk-tag ' + r.status + '">' + LBL[r.status] + '</span>' +
-            (r.kind === 'crm' ? '<span class="lk-tag">CRM</span>' : '') + '</div>' +
+            (r.me ? '<span class="lk-tag">You</span>' : '') + '</div>' +
             '<div class="lk-rm"><a href="tel:' + esc(r.phone) + '">' + esc(r.phone) + '</a>' +
               (r.cnic ? ' · CNIC ' + esc(r.cnic) : '') + '<br>' +
               'Signed up ' + accDate(r.created_at) +
-              (r.last_login_at ? ' · last sign-in ' + accDate(r.last_login_at) : '') +
-              (r.devices ? ' · ' + r.devices + (r.devices === 1 ? ' device' : ' devices') : '') +
+              (r.last_login_at ? ' · last login ' + accDate(r.last_login_at) : '') +
+              (r.devices ? ' · ' + r.devices + (r.devices === 1 ? ' phone' : ' phones') : '') +
               (r.decided_by ? '<br>' + LBL[r.status] + ' by ' + esc(r.decided_by) + ' ' + accDate(r.decided_at) : '') +
-              (r.status === 'pending' && !r.has_password ? '<br>Password was reset; waiting for them to sign up again.' : '') +
+              (r.status === 'pending' && !r.has_pin ? '<br>PIN was reset; waiting for them to sign up again.' : '') +
             '</div>' +
             (btn.length ? '<div class="lk-ra">' + btn.join('') + '</div>' : '') + '</div>';
         }).join('') : '<div class="lk-empty">None.</div>');
@@ -10640,11 +10721,12 @@ function paintAccess(a) {
     b.onclick = function () { accAct(a, b); };
   });
 }
-/* Block, Reject and Reset take a second tap: no dialog boxes on this page */
+/* Block, Reject and Reset PIN take a second tap: no dialog boxes on this page */
 async function accAct(a, b) {
   var act = b.getAttribute('data-a'), id = b.getAttribute('data-id');
   if (act !== 'approve' && act !== 'unblock' && !b.classList.contains('sure')) {
-    b.classList.add('sure'); b.textContent = 'Tap again to ' + act;
+    b.classList.add('sure');
+    b.textContent = 'Tap again to ' + (act === 'reset' ? 'reset PIN' : act);
     return;
   }
   b.disabled = true;
@@ -10656,9 +10738,13 @@ async function accAct(a, b) {
     return;
   }
   toast({ approve: 'Approved', reject: 'Rejected', block: 'Blocked', unblock: 'Allowed again',
-          reset: 'Password reset; they must sign up again' }[act], 'ok');
+          reset: 'PIN reset. They sign up again with a new PIN.' }[act], 'ok');
   ACC_ROWS.forEach(function (r) {
-    if (r.id === id) { r.status = d.status; if (act === 'reset') r.has_password = false; if (d.status !== 'approved') r.devices = 0; }
+    if (r.id === id) {
+      r.status = d.status;
+      if (act === 'reset') r.has_pin = false;
+      if (act !== 'approve' && act !== 'unblock') r.devices = 0;
+    }
   });
   paintAccess(a);
 }

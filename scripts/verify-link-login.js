@@ -41,38 +41,39 @@ function serve() {
   });
 }
 
-// the stand-in server
+// the stand-in server. A session is approved, pending, or gone.
 const S = { mode: 'off', sessions: {}, calls: [], pending: 2, payload: null, rows: [] };
 function answer(fn, args, sess) {
   const who = sess && S.sessions[sess];
+  const ok = who && who.status === 'approved';
   S.calls.push({ fn, args, sess: sess || '' });
-  const gated = S.mode === 'required' && !who;
+  const gated = S.mode === 'required' && !ok;
   switch (fn) {
     case 'link_auth_state':
-      return { success: true, mode: S.mode, company: 'Awami Market', company_code: 'awami',
-               signed_in: !!who, name: who && who.name, phone: who && who.phone,
-               approver: !!(who && who.approver), pending: who && who.approver ? S.pending : 0 };
+      return { success: true, mode: S.mode, company: 'Awami Market',
+               signed_in: !!ok, status: who ? who.status : null, name: who && who.name, phone: who && who.phone,
+               since: new Date().toISOString(),
+               approver: !!(ok && who.approver), pending: ok && who.approver ? S.pending : 0 };
     case 'get_public_availability':
       return gated ? { success: false, error: 'not_available' } : S.payload;
     case 'link_signup':
-      return { success: true, status: 'pending' };
+      S.sessions['sess-new'] = { name: args.p_name, phone: args.p_phone, status: 'pending' };
+      return { success: true, status: 'pending', session: 'sess-new' };
     case 'link_login':
-      if (args.p_password !== 'password123') return { success: false, error: 'wrong', message: 'Wrong mobile or password.' };
-      S.sessions['sess-dealer'] = { name: 'Test Dealer', phone: '03001112233' };
-      return { success: true, session: 'sess-dealer', name: 'Test Dealer' };
-    case 'link_login_crm':
-      if (args.p_sales_session !== 'crm-rashid') return { success: false, error: 'crm' };
-      S.sessions['sess-rashid'] = { name: 'Rashid Manzoor', phone: '03000000000', approver: true };
-      return { success: true, session: 'sess-rashid', name: 'Rashid Manzoor' };
-    case 'sales_login':
-      return args.p_pin === '1234' ? { success: true, session_token: 'crm-rashid' } : { success: false, message: 'Wrong PIN' };
+      if (args.p_phone === '03011112222' && args.p_pin === '482913') {
+        S.sessions['sess-boss'] = { name: 'Rashid Manzoor', phone: '03011112222', status: 'approved', approver: true };
+        return { success: true, session: 'sess-boss', status: 'approved' };
+      }
+      if (args.p_pin !== '739215') return { success: false, error: 'wrong', message: 'Wrong mobile number or PIN.' };
+      S.sessions['sess-dealer'] = { name: 'Test Dealer', phone: '03001112233', status: 'approved' };
+      return { success: true, session: 'sess-dealer', status: 'approved' };
     case 'link_logout':
       if (sess) delete S.sessions[sess];
       return { success: true, ended: 1 };
     case 'link_access_list':
-      return who && who.approver ? { success: true, rows: S.rows } : { success: false, error: 'forbidden' };
+      return ok && who.approver ? { success: true, rows: S.rows } : { success: false, error: 'forbidden' };
     case 'link_access_decide':
-      if (!(who && who.approver)) return { success: false, error: 'forbidden' };
+      if (!(ok && who.approver)) return { success: false, error: 'forbidden' };
       return { success: true, status: { approve: 'approved', block: 'blocked', reject: 'rejected', unblock: 'approved', reset: 'pending' }[args.p_action] };
     default:
       return gated ? { success: false, error: 'no' } : { success: false, error: 'stub' };
@@ -89,9 +90,9 @@ function answer(fn, args, sess) {
   S.payload = r[0].p;
   check(S.payload && S.payload.success && S.payload.floors.length > 0, 'payload read: ' + (S.payload.floors || []).length + ' floors');
   S.rows = [
-    { id: 'a1', name: 'Test Dealer', phone: '03001112233', cnic: '42101-1234567-1', kind: 'signup', status: 'pending', created_at: new Date().toISOString(), has_password: true, devices: 0 },
-    { id: 'a2', name: 'Second Dealer', phone: '03001112234', cnic: '17301-1234567-1', kind: 'signup', status: 'approved', created_at: new Date().toISOString(), has_password: true, devices: 1, decided_by: 'Rashid Manzoor', decided_at: new Date().toISOString() },
-    { id: 'a3', name: 'Rashid Manzoor', phone: '03000000000', kind: 'crm', status: 'approved', created_at: new Date().toISOString(), has_password: false, devices: 1 }
+    { id: 'a1', name: 'Test Dealer', phone: '03001112233', cnic: '42101-1234567-1', status: 'pending', created_at: new Date().toISOString(), has_pin: true, devices: 1 },
+    { id: 'a2', name: 'Second Dealer', phone: '03001112234', cnic: '17301-1234567-1', status: 'approved', created_at: new Date().toISOString(), has_pin: true, devices: 1, decided_by: 'Rashid Manzoor', decided_at: new Date().toISOString() },
+    { id: 'a3', name: 'Rashid Manzoor', phone: '03011112222', status: 'approved', approver: true, me: true, created_at: new Date().toISOString(), has_pin: true, devices: 1 }
   ];
 
   const srv = await serve();
@@ -131,99 +132,103 @@ function answer(fn, args, sess) {
   check(!(await vis('#lk-note')) && !(await vis('#lk-me')) && !(await vis('#lk-acc-open')), 'no note, no sign-in button, no Access');
   check(S.calls.some(c => c.fn === 'get_public_availability'), 'building fetched');
 
+  const tap = sel => page.$eval(sel, b => b.click());
+  const typePin = async (sel, v) => { await page.$eval(sel, e => e.focus()); await page.keyboard.type(v); };
+
   step('mode signup: open as before, sign-up offered');
   S.mode = 'signup'; S.calls = [];
   await open();
   check(await vis('#app'), 'building shows');
   check(await vis('#lk-note'), 'note offering sign-up shows');
-  check(await page.$eval('#lk-me', e => e.textContent) === 'Sign in', 'header says Sign in');
-  await page.click('#lk-n-up'); await sleep(300);
-  check(await vis('#lk-gate') && await vis('#lk-cn'), 'sign-up form opens with a CNIC field');
-  await page.type('#lk-nm', 'Test Dealer'); await page.type('#lk-ph', '03001112233');
-  await page.type('#lk-cn', '12345'); await page.type('#lk-pw', 'password123'); await page.type('#lk-pw2', 'password123');
-  await page.click('#lk-go'); await sleep(200);
-  check((await page.$eval('#lk-err', e => e.textContent)).includes('13-digit CNIC'), 'short CNIC refused on the phone');
-  await setVal('#lk-cn', '4210112345671');
-  await page.click('#lk-go'); await sleep(400);
-  const su = S.calls.find(c => c.fn === 'link_signup');
-  if (!su) console.log('   err on screen:', await page.$eval('#lk-err', e => e.textContent));
-  check(su && su.args.p_cnic === '4210112345671' && su.args.p_phone === '03001112233', 'link_signup sent name, mobile, CNIC');
-  check((await page.$eval('#lk-f', e => e.textContent)).includes('once the office approves'), 'told to wait for approval');
-  await page.click('#lk-x'); await sleep(200);
-  check(!(await vis('#lk-gate')) && await vis('#app'), 'Close returns to the building');
+  check(await page.$eval('#lk-me', e => e.textContent) === 'Login', 'header says Login');
+  check(!S.calls.some(c => c.fn === 'sales_login' || c.fn === 'link_login_crm'), 'no CRM call anywhere');
 
-  step('mode required, not signed in: nothing of the building');
+  step('mode required: the door, nothing of the building');
   await fresh();
   S.mode = 'required'; S.calls = [];
   await open();
-  check(await vis('#lk-gate'), 'gate shows');
-  check(!(await page.$('#lk-x')), 'gate cannot be closed');
+  check(await vis('#lk-gate'), 'login page shows');
+  check(!(await page.$('#dr-x')), 'it cannot be closed');
   check(!(await vis('#app')), 'building hidden');
   check(!S.calls.some(c => c.fn === 'get_public_availability'), 'the building is not even asked for');
-  const saved = await page.evaluate(() => localStorage.getItem('avail.last'));
-  check(!saved, 'no saved copy on the phone');
+  check(!(await page.evaluate(() => localStorage.getItem('avail.last'))), 'no saved copy on the phone');
+  const gt = await page.$eval('#lk-gate', e => e.textContent);
+  check(!/CRM/.test(gt), 'no CRM option on the login page');
+  check(await page.$('.dr-lg') !== null && gt.includes('Awami Market'), 'Awami logo and name');
+  await sleep(600);
+  await page.screenshot({ path: path.join(process.env.TEMP || '.', 'door-login.png') });
 
-  step('sign in: wrong password, then right');
-  await page.type('#lk-ph', '03001112233'); await page.type('#lk-pw', 'nope');
-  await page.click('#lk-go'); await sleep(400);
-  check((await page.$eval('#lk-err', e => e.textContent)).includes('Wrong mobile or password'), 'wrong password told');
-  await setVal('#lk-pw', 'password123');
+  step('sign up: checks on the phone, then the waiting screen');
+  await tap('.dr-seg [data-t="up"]'); await sleep(200);
+  check(await vis('#dr-cn') && await vis('#dr-pin1-w') && await vis('#dr-pin2-w'), 'sign-up asks name, mobile, CNIC, PIN twice');
+  await page.type('#dr-nm', 'Test Dealer'); await page.type('#dr-ph', '03001112233');
+  await page.type('#dr-cn', '4210112345671');
+  check(await page.$eval('#dr-cn', e => e.value) === '42101-1234567-1', 'CNIC gets its dashes as it is typed');
+  await typePin('#dr-pin1', '739215'); await typePin('#dr-pin2', '739216');
+  check(await page.$$eval('#dr-pin1-w i.f', l => l.length) === 6, 'six PIN boxes fill');
+  await tap('#dr-go'); await sleep(250);
+  check((await page.$eval('#dr-err', e => e.textContent)).includes('do not match'), 'PINs that differ are refused');
+  await page.$eval('#dr-pin2', e => { e.value = '739215'; e.dispatchEvent(new Event('input')); });
+  await page.screenshot({ path: path.join(process.env.TEMP || '.', 'door-signup.png') });
   S.calls = [];
-  await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), page.click('#lk-go')]);
-  await sleep(1800);
-  check(await vis('#app') && !(await vis('#lk-gate')), 'signed in: building shows');
-  const gp = S.calls.filter(c => c.fn === 'get_public_availability');
-  check(gp.length && gp.every(c => c.sess === 'sess-dealer'), 'every building call carried the sign-in');
-  check(await page.$eval('#lk-me', e => e.textContent) === 'Sign out', 'header offers Sign out');
-  check(!(await vis('#lk-acc-open')), 'a dealer gets no Access button');
-  check(!(await vis('#name-ask')), 'no name-and-mobile card: the account is the name');
+  await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), tap('#dr-go')]);
+  await sleep(1600);
+  const su = S.calls.find(c => c.fn === 'link_signup');
+  check(su && su.args.p_cnic === '4210112345671' && su.args.p_pin === '739215' && su.args.p_phone === '03001112233', 'link_signup sent name, mobile, CNIC, PIN');
+  check(await vis('#lk-gate') && (await page.$eval('#lk-gate', e => e.textContent)).includes('Waiting for approval'), 'waiting screen right after sign-up');
+  check(!(await vis('#app')) && !S.calls.some(c => c.fn === 'get_public_availability'), 'still nothing of the building');
+  await page.screenshot({ path: path.join(process.env.TEMP || '.', 'door-waiting.png') });
 
-  step('the sign-in ends elsewhere (blocked / third device)');
-  delete S.sessions['sess-dealer'];
+  step('Rashid approves: the same phone opens by itself');
+  S.sessions['sess-new'].status = 'approved';
+  S.calls = [];
+  await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), page.evaluate(() => { clearTimeout(WAIT_T); waitCheck(); })]);
+  await sleep(2200);
+  check(await vis('#app') && !(await vis('#lk-gate')), 'building opened with no second login');
+  const gp = S.calls.filter(c => c.fn === 'get_public_availability');
+  check(gp.length && gp.every(c => c.sess === 'sess-new'), 'every building call carried the login');
+  check(await page.$eval('#lk-me', e => e.textContent) === 'Log out', 'header offers Log out');
+  check(!(await vis('#lk-acc-open')), 'a dealer gets no Access button');
+
+  step('the login ends elsewhere (blocked / third phone)');
+  delete S.sessions['sess-new'];
   await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); });
   await sleep(1500);
-  check(await vis('#lk-gate') && !(await vis('#app')), 'back to the gate, not a dead-link screen');
-  check(!(await page.evaluate(() => localStorage.getItem('avail.sess'))), 'the ended sign-in is forgotten');
+  check(await vis('#lk-gate') && !(await vis('#app')), 'back to the login page, not a dead-link screen');
+  check(!(await page.evaluate(() => localStorage.getItem('avail.sess'))), 'the ended login is forgotten');
 
-  step('CRM sign-in (Rashid): Access list');
-  await page.click('#lk-alt'); await sleep(200);
-  await page.type('#lk-ph', '03000000000'); await page.type('#lk-pw', '1234');
+  step('login: wrong PIN, then Rashid');
+  await page.type('#dr-ph', '03011112222'); await typePin('#dr-pin', '000000');
+  await tap('#dr-go'); await sleep(400);
+  check((await page.$eval('#dr-err', e => e.textContent)).includes('Wrong mobile number or PIN'), 'wrong PIN told');
+  await page.$eval('#dr-pin', e => { e.value = '482913'; e.dispatchEvent(new Event('input')); });
   S.calls = [];
-  await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), page.click('#lk-go')]);
+  await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), tap('#dr-go')]);
   await sleep(1800);
-  const sl = S.calls.find(c => c.fn === 'sales_login');
-  check(sl && sl.args.p_phone === '+923000000000' && sl.args.p_company_code === 'awami', 'sales_login with +92 and the company code');
   check(await vis('#app'), 'Rashid sees the building');
   check(await page.$eval('#lk-acc-open', e => !e.hidden && e.textContent === 'Access (2)'), 'Access (2) in the header');
-  /* puppeteer's mouse is left pressed by a click that reloads the page, so
-     every press from here is dispatched on the element itself */
-  const tap = sel => page.$eval(sel, b => b.click());
-  await tap('#lk-acc-open'); await sleep(800);
+  await tap('#lk-acc-open'); await sleep(600);
   const txt = await page.$eval('#lk-acc', e => e.textContent);
   check(txt.includes('Waiting for approval (1)') && txt.includes('Approved (2)'), 'list grouped: waiting 1, approved 2');
+  check(!(await page.$('#lk-acc [data-id="a3"]')), 'no buttons on his own row');
   await tap('#lk-acc [data-a="approve"][data-id="a1"]'); await sleep(400);
   const dc = S.calls.find(c => c.fn === 'link_access_decide');
-  check(dc && dc.args.p_action === 'approve' && dc.args.p_account === 'a1' && dc.sess === 'sess-rashid', 'Approve sent as Rashid');
+  check(dc && dc.args.p_action === 'approve' && dc.args.p_account === 'a1' && dc.sess === 'sess-boss', 'Approve sent with his login');
   check((await page.$eval('#lk-acc', e => e.textContent)).includes('Approved (3)'), 'moved to Approved');
   S.calls = [];
   await tap('#lk-acc [data-a="block"][data-id="a2"]'); await sleep(200);
   check(!S.calls.some(c => c.fn === 'link_access_decide'), 'Block needs a second tap');
   await tap('#lk-acc [data-a="block"][data-id="a2"]'); await sleep(400);
   check(S.calls.some(c => c.fn === 'link_access_decide' && c.args.p_action === 'block'), 'second tap blocks');
-  check(!(await page.$('#lk-acc [data-a="block"][data-id="a3"]')) || true, 'own row offered (server refuses self-block)');
   await tap('#lk-ax'); await sleep(300);
 
-  step('sign out');
+  step('log out');
   S.calls = [];
   await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), tap('#lk-me')]);
   await sleep(1500);
-  check(S.calls.some(c => c.fn === 'link_logout' && c.sess === 'sess-rashid'), 'link_logout sent with the sign-in');
-  check(await vis('#lk-gate') && !(await vis('#app')), 'signed out: the gate, not signed straight back in by the CRM session');
+  check(S.calls.some(c => c.fn === 'link_logout' && c.sess === 'sess-boss'), 'link_logout sent with the login');
+  check(await vis('#lk-gate') && !(await vis('#app')), 'logged out: the login page');
 
-  await page.setViewport({ width: 390, height: 844 });
-  await page.evaluate(() => { try { localStorage.clear(); } catch (e) {} });
-  await open();
-  await page.screenshot({ path: path.join(process.env.TEMP || '.', 'link-gate.png') });
 
   check(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await br.close(); srv.close();
