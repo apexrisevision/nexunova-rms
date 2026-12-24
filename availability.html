@@ -1358,6 +1358,14 @@ body.splash .fl::before{opacity:0}
 .lk-ra button.no{color:#B91C1C;border-color:#FCA5A5}
 .lk-ra button.sure{background:#B91C1C;border-color:#B91C1C;color:#fff}
 .lk-empty{font-size:13px;color:var(--mut);padding:6px 2px}
+.lk-pf{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.lk-pf input{height:38px;width:170px;max-width:100%;padding:0 12px;border:1px solid var(--line);border-radius:10px;
+             background:var(--bg);color:var(--ink);font:inherit;font-size:16px;letter-spacing:.2em;font-variant-numeric:tabular-nums}
+.lk-pf input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px var(--ring)}
+.lk-pf button{height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+              color:var(--ink);font:inherit;font-size:13px;font-weight:600}
+.lk-pf button.ok{background:#15803D;border-color:#15803D;color:#fff}
+.lk-pe{flex-basis:100%;font-size:12.5px;color:#B91C1C;font-weight:600}
 /* Recovery List: the button, and the sheet it opens */
 .hd-rcl{border-color:rgba(15,94,168,.35);background:#F2F7FD;color:#0F5EA8}
 @media (hover:hover){ .hd-rcl:hover{background:#0F5EA8;color:#fff;border-color:#0F5EA8} }
@@ -3357,16 +3365,41 @@ function linkFetch(url, opts) {
   }
   return fetch(url, opts);
 }
+/* THE LOGIN IS KEPT THREE WAYS. Naseer, 24-Dec-2026: nine good logins and the
+   phone remembered none of them. This origin also carries the whole RMS, and
+   a localStorage that is full (or switched off in an in-app browser) THROWS on
+   setItem; the throw was swallowed and the page reloaded into the door again.
+   So: this page's own memory first (no reload after login any more), then
+   localStorage, then a 30-day cookie for this path. Any one of them is enough. */
+var LINK_SESS = '';
+var LINK_CK = 'nx_lk';
 function linkSess() {
+  if (LINK_SESS) return LINK_SESS;
   try {
     var c = JSON.parse(localStorage.getItem('avail.sess') || 'null');
-    return c && c.k === LINK && c.s ? c.s : '';
-  } catch (e) { return ''; }
+    if (c && c.k === LINK && c.s) return (LINK_SESS = c.s);
+  } catch (e) {}
+  try {
+    var m = document.cookie.match(/(?:^|;\s*)nx_lk=([^;]+)/);
+    if (m) {
+      var v = decodeURIComponent(m[1]).split('|');
+      if (v[0] === LINK.slice(0, 12) && v[1]) return (LINK_SESS = v[1]);
+    }
+  } catch (e) {}
+  return '';
 }
 function linkSessSet(s) {
+  LINK_SESS = s || '';
   try {
     if (s) localStorage.setItem('avail.sess', JSON.stringify({ k: LINK, s: s }));
     else localStorage.removeItem('avail.sess');
+  } catch (e) {
+    /* full: the saved copy of the building is the big thing here, and it can go */
+    try { localStorage.removeItem('avail.last'); if (s) localStorage.setItem('avail.sess', JSON.stringify({ k: LINK, s: s })); } catch (x) {}
+  }
+  try {
+    document.cookie = LINK_CK + '=' + (s ? encodeURIComponent(LINK.slice(0, 12) + '|' + s) : '') +
+      '; path=/; max-age=' + (s ? 2592000 : 0) + '; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
   } catch (e) {}
 }
 
@@ -10586,6 +10619,13 @@ function showGate(closable, tab) {
   $('dr-form').addEventListener('submit', function (e) { e.preventDefault(); gateGo(up); });
   setTimeout(function () { var i = g.querySelector('input'); if (i) try { i.focus(); } catch (e) {} }, 60);
 }
+/* through the door without a reload: the login stays in this page's memory
+   even where the phone will not store it */
+function doorIn() {
+  clearTimeout(WAIT_T); WAIT_T = null;
+  var g = $('lk-gate'); if (g) { g.hidden = true; g.innerHTML = ''; }
+  return linkBoot();
+}
 function gateErr(m) { var e = $('dr-err'); e.textContent = m; e.hidden = false; }
 async function gateGo(up) {
   var go = $('dr-go'), ph = normPhone($('dr-ph').value);
@@ -10608,7 +10648,7 @@ async function gateGo(up) {
     var d = r && r.data;
     if (!d || !d.success) return gateErr((d && d.message) || 'That did not go through. Try again.');
     linkSessSet(d.session);
-    location.reload();
+    doorIn();
   } catch (e) {
     gateErr('Could not reach the office. Check the connection and try again.');
   } finally {
@@ -10641,7 +10681,7 @@ function showWaiting() {
 async function waitCheck() {
   if (document.hidden) { WAIT_T = setTimeout(waitCheck, 30000); return; }
   var st = await linkState();
-  if (st && st.success && st.signed_in) return location.reload();          // approved
+  if (st && st.success && st.signed_in) return doorIn();                   // approved
   if (st && st.success && st.status !== 'pending') { linkSessSet(''); return location.reload(); }  // rejected / blocked
   WAIT_T = setTimeout(waitCheck, 30000);
 }
@@ -10698,10 +10738,11 @@ function paintAccess(a) {
             btn.push('<button type="button" class="no" data-a="reject" data-id="' + r.id + '">Reject</button>');
           } else if (r.status === 'approved') {
             btn.push('<button type="button" class="no" data-a="block" data-id="' + r.id + '">Block</button>');
-            btn.push('<button type="button" data-a="reset" data-id="' + r.id + '">Reset PIN</button>');
+            btn.push('<button type="button" data-a="pin" data-id="' + r.id + '">Set new PIN</button>');
           } else if (r.has_pin) {
             btn.push('<button type="button" data-a="unblock" data-id="' + r.id + '">Allow again</button>');
           }
+          if (!r.me && r.status === 'pending' && !r.has_pin) btn.unshift('<button type="button" data-a="pin" data-id="' + r.id + '">Set new PIN</button>');
           return '<div class="lk-row"><div class="lk-rn">' + esc(r.name) +
             '<span class="lk-tag ' + r.status + '">' + LBL[r.status] + '</span>' +
             (r.me ? '<span class="lk-tag">You</span>' : '') + '</div>' +
@@ -10711,7 +10752,7 @@ function paintAccess(a) {
               (r.last_login_at ? ' · last login ' + accDate(r.last_login_at) : '') +
               (r.devices ? ' · ' + r.devices + (r.devices === 1 ? ' phone' : ' phones') : '') +
               (r.decided_by ? '<br>' + LBL[r.status] + ' by ' + esc(r.decided_by) + ' ' + accDate(r.decided_at) : '') +
-              (r.status === 'pending' && !r.has_pin ? '<br>PIN was reset; waiting for them to sign up again.' : '') +
+              (r.status === 'pending' && !r.has_pin ? '<br>PIN was reset. Set a new PIN for them here.' : '') +
             '</div>' +
             (btn.length ? '<div class="lk-ra">' + btn.join('') + '</div>' : '') + '</div>';
         }).join('') : '<div class="lk-empty">None.</div>');
@@ -10721,9 +10762,40 @@ function paintAccess(a) {
     b.onclick = function () { accAct(a, b); };
   });
 }
-/* Block, Reject and Reset PIN take a second tap: no dialog boxes on this page */
+/* SET NEW PIN (Rashid, 24-Dec-2026): instead of the whole sign-up again, he
+   types the new PIN here and tells the person. Their old logins end. */
+function accPinForm(a, b, id) {
+  var row = b.closest('.lk-row');
+  if (row.querySelector('.lk-pf')) return;
+  var box = document.createElement('div');
+  box.className = 'lk-pf';
+  box.innerHTML = '<input id="lk-np" type="text" inputmode="numeric" maxlength="6" autocomplete="off" ' +
+    'placeholder="New 6-digit PIN" aria-label="New 6-digit PIN">' +
+    '<button type="button" class="ok" id="lk-np-go">Save PIN</button>' +
+    '<button type="button" id="lk-np-x">Cancel</button>' +
+    '<div class="lk-pe" id="lk-np-e" hidden></div>';
+  row.appendChild(box);
+  var inp = box.querySelector('#lk-np');
+  inp.addEventListener('input', function () { inp.value = inp.value.replace(/\D/g, '').slice(0, 6); });
+  box.querySelector('#lk-np-x').onclick = function () { box.remove(); };
+  box.querySelector('#lk-np-go').onclick = async function () {
+    var e = box.querySelector('#lk-np-e'), go = this;
+    if (!/^\d{6}$/.test(inp.value)) { e.textContent = 'Enter 6 digits.'; e.hidden = false; return; }
+    go.disabled = true;
+    var d = null;
+    try { d = (await sb.rpc('link_access_set_pin', { p_token: LINK, p_account: id, p_pin: inp.value })).data; } catch (x) {}
+    go.disabled = false;
+    if (!d || !d.success) { e.textContent = (d && d.message) || 'That did not go through.'; e.hidden = false; return; }
+    ACC_ROWS.forEach(function (r) { if (r.id === id) { r.status = 'approved'; r.has_pin = true; r.devices = 0; } });
+    toast('New PIN saved. Tell them the PIN; they log in with it.', 'ok');
+    paintAccess(a);
+  };
+  setTimeout(function () { try { inp.focus(); } catch (x) {} }, 30);
+}
+/* Block and Reject take a second tap: no dialog boxes on this page */
 async function accAct(a, b) {
   var act = b.getAttribute('data-a'), id = b.getAttribute('data-id');
+  if (act === 'pin') return accPinForm(a, b, id);
   if (act !== 'approve' && act !== 'unblock' && !b.classList.contains('sure')) {
     b.classList.add('sure');
     b.textContent = 'Tap again to ' + (act === 'reset' ? 'reset PIN' : act);

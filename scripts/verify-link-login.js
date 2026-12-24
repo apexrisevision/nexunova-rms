@@ -20,7 +20,8 @@ const LINK = 'zzlinklogintesttoken01';
 const BROWSERS = ['C:/Program Files/Google/Chrome/Application/chrome.exe',
                   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-let FAILED = false;
+let FAILED = false, DONE = false;
+process.on('uncaughtException', e => { if (!DONE) throw e; });
 const ok  = m => console.log('  \u2705 ' + m);
 const bad = m => { console.log('  \u274C ' + m); FAILED = true; };
 const check = (c, m) => c ? ok(m) : bad(m);
@@ -72,6 +73,9 @@ function answer(fn, args, sess) {
       return { success: true, ended: 1 };
     case 'link_access_list':
       return ok && who.approver ? { success: true, rows: S.rows } : { success: false, error: 'forbidden' };
+    case 'link_access_set_pin':
+      if (!(ok && who.approver)) return { success: false, error: 'forbidden' };
+      return /^\d{6}$/.test(args.p_pin) ? { success: true, status: 'approved' } : { success: false, message: 'Enter 6 digits.' };
     case 'link_access_decide':
       if (!(ok && who.approver)) return { success: false, error: 'forbidden' };
       return { success: true, status: { approve: 'approved', block: 'blocked', reject: 'rejected', unblock: 'approved', reset: 'pending' }[args.p_action] };
@@ -171,7 +175,7 @@ function answer(fn, args, sess) {
   await page.$eval('#dr-pin2', e => { e.value = '739215'; e.dispatchEvent(new Event('input')); });
   await page.screenshot({ path: path.join(process.env.TEMP || '.', 'door-signup.png') });
   S.calls = [];
-  await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), tap('#dr-go')]);
+  await tap('#dr-go');
   await sleep(1600);
   const su = S.calls.find(c => c.fn === 'link_signup');
   check(su && su.args.p_cnic === '4210112345671' && su.args.p_pin === '739215' && su.args.p_phone === '03001112233', 'link_signup sent name, mobile, CNIC, PIN');
@@ -182,7 +186,7 @@ function answer(fn, args, sess) {
   step('Rashid approves: the same phone opens by itself');
   S.sessions['sess-new'].status = 'approved';
   S.calls = [];
-  await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), page.evaluate(() => { clearTimeout(WAIT_T); waitCheck(); })]);
+  await page.evaluate(() => { clearTimeout(WAIT_T); waitCheck(); });
   await sleep(2200);
   check(await vis('#app') && !(await vis('#lk-gate')), 'building opened with no second login');
   const gp = S.calls.filter(c => c.fn === 'get_public_availability');
@@ -203,7 +207,7 @@ function answer(fn, args, sess) {
   check((await page.$eval('#dr-err', e => e.textContent)).includes('Wrong mobile number or PIN'), 'wrong PIN told');
   await page.$eval('#dr-pin', e => { e.value = '482913'; e.dispatchEvent(new Event('input')); });
   S.calls = [];
-  await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), tap('#dr-go')]);
+  await tap('#dr-go');
   await sleep(1800);
   check(await vis('#app'), 'Rashid sees the building');
   check(await page.$eval('#lk-acc-open', e => !e.hidden && e.textContent === 'Access (2)'), 'Access (2) in the header');
@@ -220,6 +224,19 @@ function answer(fn, args, sess) {
   check(!S.calls.some(c => c.fn === 'link_access_decide'), 'Block needs a second tap');
   await tap('#lk-acc [data-a="block"][data-id="a2"]'); await sleep(400);
   check(S.calls.some(c => c.fn === 'link_access_decide' && c.args.p_action === 'block'), 'second tap blocks');
+  await tap('#lk-acc [data-a="pin"][data-id="a2"]').catch(() => {});
+  check(!(await page.$('#lk-acc [data-a="pin"][data-id="a2"]')), 'a blocked account offers no Set new PIN');
+  await tap('#lk-acc [data-a="unblock"][data-id="a2"]'); await sleep(400);
+  await tap('#lk-acc [data-a="pin"][data-id="a2"]'); await sleep(200);
+  check(await vis('#lk-np'), 'Set new PIN opens a PIN box on that row');
+  await page.type('#lk-np', '58a29b14');
+  check(await page.$eval('#lk-np', e => e.value) === '582914', 'only digits, six of them');
+  S.calls = [];
+  await tap('#lk-np-go'); await sleep(400);
+  const sp = S.calls.find(c => c.fn === 'link_access_set_pin');
+  check(sp && sp.args.p_pin === '582914' && sp.args.p_account === 'a2' && sp.sess === 'sess-boss', 'new PIN sent with his login');
+  check(!(await page.$('#lk-np')), 'box closes once saved');
+  check(!(await page.$('#lk-acc [data-a="reset"]')), 'no old "sign up again" reset button');
   await tap('#lk-ax'); await sleep(300);
 
   step('log out');
@@ -230,7 +247,45 @@ function answer(fn, args, sess) {
   check(await vis('#lk-gate') && !(await vis('#app')), 'logged out: the login page');
 
 
+  step('a phone that will not save to localStorage (full, or switched off)');
+  const p2 = await br.newPage();
+  await p2.setViewport({ width: 390, height: 844 });
+  await p2.evaluateOnNewDocument(() => {
+    const orig = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      if (String(k).indexOf('avail.') === 0) throw new DOMException('full', 'QuotaExceededError');
+      return orig.call(this, k, v);
+    };
+  });
+  await p2.setRequestInterception(true);
+  p2.on('pageerror', e => errs.push('p2: ' + e.message));
+  p2.on('request', req => {
+    const u = req.url();
+    const m = u.match(/supabase\.co\/rest\/v1\/rpc\/([a-z_]+)/);
+    if (m) {
+      if (req.method() === 'OPTIONS') return req.respond({ status: 200, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' } });
+      let args = {}; try { args = JSON.parse(req.postData() || '{}'); } catch (e) {}
+      return req.respond({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' },
+                           body: JSON.stringify(answer(m[1], args, req.headers()['x-link-session'])) });
+    }
+    if (/fonts\.(googleapis|gstatic)/.test(u)) return req.respond({ status: 200, body: '' });
+    return req.continue();
+  });
+  await p2.goto(BASE + '/a/' + LINK, { waitUntil: 'domcontentloaded' }); await sleep(1500);
+  await p2.type('#dr-ph', '03001112233');
+  await p2.$eval('#dr-pin', e => { e.value = '739215'; e.dispatchEvent(new Event('input')); });
+  S.calls = [];
+  await p2.$eval('#dr-go', b => b.click()); await sleep(2000);
+  const v2 = sel => p2.evaluate(q => { const e = document.querySelector(q); if (!e || e.hidden) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }, sel);
+  check(await v2('#app') && !(await v2('#lk-gate')), 'logged in and through the door, with storage refusing');
+  check(S.calls.filter(c => c.fn === 'get_public_availability').every(c => c.sess === 'sess-dealer'), 'the login rode on the calls');
+  await p2.reload({ waitUntil: 'domcontentloaded' }); await sleep(1800);
+  check(await v2('#app') && !(await v2('#lk-gate')), 'still in after a reload (kept in the cookie)');
+  await p2.close();
+
   check(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
+  /* a poll still in flight when the browser shuts can throw inside puppeteer; it is not a result */
+  DONE = true;
   await br.close(); srv.close();
   console.log(FAILED ? '\nFAILED' : '\nALL PASSED');
   process.exit(FAILED ? 1 : 0);
