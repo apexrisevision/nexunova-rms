@@ -1261,6 +1261,60 @@ body.splash .fl::before{opacity:0}
       border-radius:999px;font-family:inherit;white-space:nowrap}
 @media (hover:hover){ .hd-d:hover{background:#b3123c;color:#fff;border-color:#b3123c} }
 .hd-d:active{transform:scale(.96)}
+/* Sign-in on the link (20261224a): the header buttons, the gate, Rashid's access list */
+.hd-acc{border-color:rgba(22,163,74,.4);background:#F0FDF4;color:#15803D}
+@media (hover:hover){ .hd-acc:hover{background:#15803D;color:#fff;border-color:#15803D} }
+.hd-me{border-color:var(--line);background:var(--card);color:var(--mut)}
+@media (hover:hover){ .hd-me:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)} }
+.lk-note{border-radius:var(--r);background:#FFFBEB;border:1px solid #FDE68A;color:#78350F;
+         padding:11px 14px;margin-bottom:11px;font-size:13px;line-height:1.5}
+.lk-note button{margin:8px 8px 0 0;height:36px;padding:0 14px;border-radius:10px;border:0;
+                background:#78350F;color:#fff;font:inherit;font-weight:650;font-size:13px}
+.lk-note button.lk-2{background:none;border:1px solid #D97706;color:#78350F}
+#lk-gate,#lk-acc{position:fixed;inset:0;z-index:90;background:var(--bg);overflow-y:auto;
+                 -webkit-overflow-scrolling:touch}
+.lk-box{max-width:400px;margin:0 auto;padding:40px 16px 48px}
+.lk-co{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.lk-t{font-size:22px;font-weight:750;letter-spacing:-.02em;margin:6px 0 4px}
+.lk-s{font-size:13px;color:var(--mut);line-height:1.5;margin-bottom:16px}
+.lk-seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--sunk);margin-bottom:14px}
+.lk-seg button{flex:1;height:38px;border:0;border-radius:9px;background:none;font:inherit;
+               font-size:14px;font-weight:600;color:var(--mut)}
+.lk-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.lk-f{display:flex;flex-direction:column;gap:9px}
+.lk-f label{font-size:12px;font-weight:600;color:var(--mut);margin-bottom:-4px}
+.lk-f input{width:100%;height:48px;padding:0 14px;border:1px solid var(--line);border-radius:12px;
+            background:var(--card);color:var(--ink);font:inherit;font-size:16px}
+.lk-f input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px var(--ring)}
+.lk-go{height:50px;margin-top:6px;border:0;border-radius:12px;background:var(--accent);color:#fff;
+       font:inherit;font-size:15px;font-weight:700}
+.lk-go:disabled{opacity:.6}
+.lk-err{font-size:13px;color:#dc2626;line-height:1.45}
+.lk-ok{font-size:13.5px;color:#15803D;background:#F0FDF4;border-radius:12px;padding:12px 14px;line-height:1.5}
+.lk-alt{margin-top:16px;font-size:13px;color:var(--mut);text-align:center}
+.lk-alt button{border:0;background:none;color:var(--accent);font:inherit;font-weight:600;
+               text-decoration:underline;padding:4px}
+.lk-x{float:right;border:0;background:none;color:var(--mut);font:inherit;font-size:14px;
+      font-weight:600;padding:6px 0}
+.lk-acc{max-width:720px}
+.lk-sec{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);
+        margin:20px 0 8px}
+.lk-row{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.lk-rn{font-size:15px;font-weight:650}
+.lk-rm{font-size:12.5px;color:var(--mut);margin-top:3px;line-height:1.5}
+.lk-rm a{color:var(--accent)}
+.lk-tag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;
+        margin-left:6px;vertical-align:2px;background:var(--sunk);color:var(--mut)}
+.lk-tag.pending{background:#FEF3C7;color:#92400E}
+.lk-tag.approved{background:#DCFCE7;color:#166534}
+.lk-tag.blocked,.lk-tag.rejected{background:#FEE2E2;color:#991B1B}
+.lk-ra{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.lk-ra button{height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--line);
+              background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:600}
+.lk-ra button.ok{background:#15803D;border-color:#15803D;color:#fff}
+.lk-ra button.no{color:#B91C1C;border-color:#FCA5A5}
+.lk-ra button.sure{background:#B91C1C;border-color:#B91C1C;color:#fff}
+.lk-empty{font-size:13px;color:var(--mut);padding:6px 2px}
 /* Recovery List: the button, and the sheet it opens */
 .hd-rcl{border-color:rgba(15,94,168,.35);background:#F2F7FD;color:#0F5EA8}
 @media (hover:hover){ .hd-rcl:hover{background:#0F5EA8;color:#fff;border-color:#0F5EA8} }
@@ -2830,9 +2884,13 @@ body.held *{animation-play-state:paused !important}
       <!-- THE RECOVERY OFFICER'S DOOR, beside the directors' one and behind a
            password of its own. Shown only on a link whose project has the list. -->
       <button class="hd-d hd-rcl" id="rcl-open" hidden>Recovery List</button>
+      <!-- SIGN-IN ON THE LINK (20261224a): Rashid's access list, and who is signed in -->
+      <button class="hd-d hd-acc" id="lk-acc-open" hidden>Access</button>
+      <button class="hd-d hd-me" id="lk-me" hidden></button>
     </div>
   </div>
 
+  <div id="lk-note" hidden></div>
   <div id="name-ask" hidden></div>
 
   <!-- RECOVERY LIST ── a sheet over the page, so no screen underneath changes -->
@@ -3241,8 +3299,33 @@ const SUPABASE_ANON_KEY = 'sb_publishable_OkIT2ttNgBiOm-E4HJLnFw_OmIz-8VG';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false,
           storageKey: 'nx-desk-no-auth' },
-  global: { headers: { Authorization: 'Bearer ' + SUPABASE_ANON_KEY } }
+  global: { headers: { Authorization: 'Bearer ' + SUPABASE_ANON_KEY }, fetch: linkFetch }
 });
+/* THE LINK SIGN-IN RIDES ON EVERY CALL (20261224a). One header, added here, so
+   every function this page calls is asked with it and the server decides; no
+   call site has to remember. Only this link's own sign-in is ever sent. */
+function linkFetch(url, opts) {
+  var s = linkSess();
+  if (s) {
+    opts = opts || {};
+    var h = new Headers(opts.headers || {});
+    h.set('x-link-session', s);
+    opts.headers = h;
+  }
+  return fetch(url, opts);
+}
+function linkSess() {
+  try {
+    var c = JSON.parse(localStorage.getItem('avail.sess') || 'null');
+    return c && c.k === LINK && c.s ? c.s : '';
+  } catch (e) { return ''; }
+}
+function linkSessSet(s) {
+  try {
+    if (s) localStorage.setItem('avail.sess', JSON.stringify({ k: LINK, s: s }));
+    else localStorage.removeItem('avail.sess');
+  } catch (e) {}
+}
 
 /* the token rides in the path (/a/<token>) or as ?t=<token> */
 /* The link itself. It was called TOKEN until the Reserve Desk came to live on
@@ -3923,6 +4006,9 @@ async function load(first) {
 
   if (!d || !d.success) {
     if (d) dropSaved();                    // the server said no: the copy on the phone goes too
+    /* a link that needs a sign-in answers "no" when the sign-in has ended
+       (signed out elsewhere, blocked, a third device): ask, rather than call it dead */
+    if (d && AUTH && AUTH.mode === 'required') return linkLost();
     if (first || (FROM_SAVED && d)) return d ? dead() : noSignal();
     STALE = true; paintUpdated();          // keep what is on screen
     return;
@@ -10281,6 +10367,302 @@ $('rcl').addEventListener('click', function (e) {
 });
 if (LINK) rclProbe();
 
+/* ══ SIGN-IN ON THE LINK (20261224a) ══════════════════════════════════════
+   Rashid, 24-Dec-2026: the link had spread to people who should not have it.
+   The link stays the same (it is inside the desktop app); what changed is that
+   the server can now require a sign-in on it (availability_links.login_mode):
+     off       as before, nothing asked
+     signup    open as before, with a note offering sign-up / sign-in
+     required  nothing at all until an approved sign-in; the server answers
+               every call on this link as if it were withdrawn
+   Sign-up waits for Rashid's approval. A CRM member signs in with their CRM
+   mobile + PIN instead and needs none. A signed-in request goes in the
+   account's own name and mobile. Rashid's sign-in gets the Access list. */
+var AUTH = null;
+async function linkState() {
+  try {
+    var r = await sb.rpc('link_auth_state', { p_token: LINK });
+    return r && r.data ? r.data : null;
+  } catch (e) { return null; }
+}
+async function linkBoot() {
+  AUTH = await linkState();
+  if (AUTH && AUTH.success && !AUTH.signed_in && linkSess()) linkSessSet('');   // ended elsewhere
+  if (AUTH && AUTH.success && AUTH.mode === 'required' && !AUTH.signed_in) {
+    dropSaved();
+    if (await linkCrmQuiet()) return;
+    return showGate(false);
+  }
+  if (AUTH && AUTH.signed_in) { NAME = AUTH.name || NAME; PHONE = normPhone(AUTH.phone) || PHONE; }
+  paintAuthBar();
+  if (bootSaved()) { load(false).then(schedule); }
+  else { aspOpen(); load(true).then(schedule); }
+}
+async function linkLost() {
+  clearTimeout(TIMER);
+  var st = await linkState();
+  if (st && st.success && st.mode === 'required' && !st.signed_in) {
+    AUTH = st; linkSessSet('');
+    toast('Your sign-in has ended. Sign in again.', 'err');
+    return showGate(false);
+  }
+  return dead();
+}
+function linkDevice() {
+  var u = navigator.userAgent || '';
+  var m = u.match(/\(([^)]+)\)/);
+  return (m ? m[1] : u).slice(0, 120);
+}
+/* A CRM member already signed in on this browser (the portal, or the desk on
+   this page) goes straight in: their CRM session is the proof. */
+async function linkCrmQuiet() {
+  var tok = '';
+  try {
+    if (localStorage.getItem('avail.noauto') === '1') return false;   // signed out here on purpose
+    tok = localStorage.getItem(DESK_TOK_KEY) || '';
+  } catch (e) {}
+  if (!tok) return false;
+  try {
+    var r = await sb.rpc('link_login_crm', { p_token: LINK, p_sales_session: tok, p_device: linkDevice() });
+    if (r && r.data && r.data.success) { linkSessSet(r.data.session); location.reload(); return true; }
+  } catch (e) {}
+  return false;
+}
+
+function paintAuthBar() {
+  var me = $('lk-me'), acc = $('lk-acc-open'), note = $('lk-note');
+  if (!AUTH || !AUTH.success || AUTH.mode === 'off') return;
+  if (AUTH.signed_in) {
+    me.hidden = false;
+    me.textContent = 'Sign out';
+    me.title = 'Signed in as ' + (AUTH.name || '');
+    me.onclick = linkSignOut;
+    if (AUTH.approver) {
+      acc.hidden = false;
+      acc.textContent = AUTH.pending ? 'Access (' + AUTH.pending + ')' : 'Access';
+      acc.onclick = openAccess;
+    }
+    note.hidden = true;
+    return;
+  }
+  /* 'signup': open as before, and the way in offered ahead of the switch */
+  me.hidden = false; me.textContent = 'Sign in'; me.onclick = function () { showGate(true, 'in'); };
+  note.hidden = false;
+  note.className = 'lk-note';
+  note.innerHTML = '<b>Sign-in is coming to this link.</b> Sign up now with your mobile and CNIC; ' +
+    'once approved, you will keep seeing availability and prices after the switch.' +
+    '<div><button type="button" id="lk-n-up">Sign up</button>' +
+    '<button type="button" class="lk-2" id="lk-n-in">Sign in</button></div>';
+  $('lk-n-up').onclick = function () { showGate(true, 'up'); };
+  $('lk-n-in').onclick = function () { showGate(true, 'in'); };
+}
+
+async function linkSignOut() {
+  try { await sb.rpc('link_logout', {}); } catch (e) {}
+  linkSessSet('');
+  try { localStorage.setItem('avail.noauto', '1'); } catch (e) {}
+  location.reload();
+}
+
+/* ── the gate ──────────────────────────────────────────────────────────── */
+function showGate(closable, tab) {
+  $('boot').hidden = true;
+  var g = $('lk-gate');
+  if (!g) { g = document.createElement('div'); g.id = 'lk-gate'; document.body.appendChild(g); }
+  g.hidden = false;
+  if (!closable) { var a = $('app'); if (a) a.hidden = true; }
+  gatePaint(g, closable, tab || 'in');
+}
+function gatePaint(g, closable, tab, crm) {
+  var co = (AUTH && AUTH.company) || '';
+  var f;
+  if (tab === 'up') {
+    f = '<label for="lk-nm">Full name</label><input id="lk-nm" autocomplete="name" placeholder="As on your CNIC">' +
+        '<label for="lk-ph">Mobile</label><input id="lk-ph" type="tel" inputmode="numeric" autocomplete="tel" placeholder="03001234567">' +
+        '<label for="lk-cn">CNIC</label><input id="lk-cn" inputmode="numeric" maxlength="15" placeholder="13 digits">' +
+        '<label for="lk-pw">Password</label><input id="lk-pw" type="password" autocomplete="new-password" placeholder="At least 8 characters">' +
+        '<label for="lk-pw2">Confirm password</label><input id="lk-pw2" type="password" autocomplete="new-password">' +
+        '<div class="lk-err" id="lk-err" hidden></div>' +
+        '<button type="button" class="lk-go" id="lk-go">Send sign-up for approval</button>';
+  } else if (crm) {
+    f = '<label for="lk-ph">CRM mobile</label><input id="lk-ph" type="tel" inputmode="numeric" autocomplete="tel" placeholder="03001234567">' +
+        '<label for="lk-pw">CRM PIN</label><input id="lk-pw" type="password" inputmode="numeric" autocomplete="current-password">' +
+        '<div class="lk-err" id="lk-err" hidden></div>' +
+        '<button type="button" class="lk-go" id="lk-go">Sign in with CRM</button>';
+  } else {
+    f = '<label for="lk-ph">Mobile</label><input id="lk-ph" type="tel" inputmode="numeric" autocomplete="username" placeholder="03001234567">' +
+        '<label for="lk-pw">Password</label><input id="lk-pw" type="password" autocomplete="current-password">' +
+        '<div class="lk-err" id="lk-err" hidden></div>' +
+        '<button type="button" class="lk-go" id="lk-go">Sign in</button>';
+  }
+  g.innerHTML = '<div class="lk-box">' +
+    (closable ? '<button type="button" class="lk-x" id="lk-x">Close</button>' : '') +
+    '<div class="lk-co">' + esc(co) + '</div>' +
+    '<div class="lk-t">' + (tab === 'up' ? 'Sign up' : crm ? 'CRM sign-in' : 'Sign in') + '</div>' +
+    '<div class="lk-s">' + (tab === 'up'
+      ? 'Your sign-up goes to the office for approval. You can sign in once it is approved.'
+      : crm ? 'For staff and members who already have a CRM login. No approval needed.'
+            : 'Sign in to see availability and prices.') + '</div>' +
+    (crm ? '' : '<div class="lk-seg"><button type="button" data-t="in"' + (tab === 'in' ? ' class="on"' : '') + '>Sign in</button>' +
+                '<button type="button" data-t="up"' + (tab === 'up' ? ' class="on"' : '') + '>Sign up</button></div>') +
+    '<div class="lk-f" id="lk-f">' + f + '</div>' +
+    '<div class="lk-alt">' + (crm
+      ? '<button type="button" id="lk-alt">Back to sign in</button>'
+      : tab === 'in' ? 'Have a CRM login? <button type="button" id="lk-alt">Sign in with CRM PIN</button>' : '') +
+    '</div></div>';
+  g.querySelectorAll('.lk-seg button').forEach(function (b) {
+    b.onclick = function () { gatePaint(g, closable, b.getAttribute('data-t')); };
+  });
+  var x = $('lk-x'); if (x) x.onclick = function () { g.hidden = true; };
+  var alt = $('lk-alt'); if (alt) alt.onclick = function () { gatePaint(g, closable, 'in', !crm); };
+  $('lk-go').onclick = function () { gateGo(g, tab, crm); };
+  g.querySelectorAll('input').forEach(function (i) {
+    i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); gateGo(g, tab, crm); } });
+  });
+  setTimeout(function () { var i = g.querySelector('input'); if (i) try { i.focus(); } catch (e) {} }, 60);
+}
+function gateErr(m) { var e = $('lk-err'); e.textContent = m; e.hidden = false; }
+async function gateGo(g, tab, crm) {
+  var go = $('lk-go'), ph = normPhone($('lk-ph').value), pw = $('lk-pw').value || '';
+  $('lk-err').hidden = true;
+  if (!ph) return gateErr('Enter your 11-digit mobile, e.g. 03001234567.');
+  if (tab === 'up') {
+    var nm = String($('lk-nm').value || '').trim().replace(/\s+/g, ' ');
+    var cn = String($('lk-cn').value || '').replace(/\D/g, '');
+    if (nm.length < 3) return gateErr('Enter your full name.');
+    if (cn.length !== 13) return gateErr('Enter your 13-digit CNIC.');
+    if (pw.length < 8) return gateErr('Password must be at least 8 characters.');
+    if (pw !== $('lk-pw2').value) return gateErr('The two passwords do not match.');
+  } else if (!pw) return gateErr(crm ? 'Enter your PIN.' : 'Enter your password.');
+  go.disabled = true;
+  try {
+    var r, d;
+    if (tab === 'up') {
+      r = await sb.rpc('link_signup', { p_token: LINK, p_name: nm, p_phone: ph, p_cnic: cn, p_password: pw });
+      d = r && r.data;
+      if (!d || !d.success) return gateErr((d && d.message) || 'Sign-up did not go through. Try again.');
+      $('lk-f').innerHTML = '<div class="lk-ok">Sign-up sent. You can sign in here once the office approves it.</div>';
+      return;
+    }
+    if (crm) {
+      var s = await sb.rpc('sales_login', { p_company_code: (AUTH && AUTH.company_code) || '',
+                                            p_phone: '+92' + ph.slice(1), p_pin: pw });
+      var sd = s && s.data;
+      if (!sd || !sd.success) return gateErr((sd && (sd.message || sd.error)) || 'That CRM sign-in did not work.');
+      try {
+        localStorage.setItem(DESK_TOK_KEY, sd.session_token);
+        localStorage.setItem(DESK_CO_KEY, (AUTH && AUTH.company_code) || '');
+      } catch (e) {}
+      r = await sb.rpc('link_login_crm', { p_token: LINK, p_sales_session: sd.session_token, p_device: linkDevice() });
+    } else {
+      r = await sb.rpc('link_login', { p_token: LINK, p_phone: ph, p_password: pw, p_device: linkDevice() });
+    }
+    d = r && r.data;
+    if (!d || !d.success) return gateErr((d && d.message) || 'That sign-in did not work.');
+    linkSessSet(d.session);
+    try { localStorage.removeItem('avail.noauto'); } catch (e) {}
+    location.reload();
+  } catch (e) {
+    gateErr('Could not reach the office. Check the connection and try again.');
+  } finally {
+    if (go) go.disabled = false;
+  }
+}
+
+/* ── Rashid's access list ──────────────────────────────────────────────── */
+var ACC_ROWS = [];
+async function openAccess() {
+  var a = $('lk-acc');
+  if (!a) { a = document.createElement('div'); a.id = 'lk-acc'; document.body.appendChild(a); }
+  a.hidden = false;
+  a.innerHTML = '<div class="lk-box lk-acc"><div class="lk-empty">Loading…</div></div>';
+  var d = null;
+  try { d = (await sb.rpc('link_access_list', { p_token: LINK })).data; } catch (e) {}
+  if (!d || !d.success) {
+    a.innerHTML = '<div class="lk-box lk-acc"><button type="button" class="lk-x" id="lk-ax">Close</button>' +
+      '<div class="lk-empty">Could not load the list.</div></div>';
+    $('lk-ax').onclick = closeAccess;
+    return;
+  }
+  ACC_ROWS = d.rows || [];
+  paintAccess(a);
+}
+function closeAccess() {
+  $('lk-acc').hidden = true;
+  linkState().then(function (s) { if (s && s.success) { AUTH = s; paintAuthBar(); } });
+}
+function accDate(v) {
+  if (!v) return '';
+  var d = new Date(v);
+  return d.getDate() + ' ' + 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[d.getMonth()] +
+         ' ' + d.getFullYear() + ', ' + hhmm(d.getTime());
+}
+function paintAccess(a) {
+  var groups = [
+    ['Waiting for approval', ACC_ROWS.filter(function (r) { return r.status === 'pending'; })],
+    ['Approved', ACC_ROWS.filter(function (r) { return r.status === 'approved'; })],
+    ['Blocked or rejected', ACC_ROWS.filter(function (r) { return r.status === 'blocked' || r.status === 'rejected'; })]
+  ];
+  var LBL = { pending: 'Waiting', approved: 'Approved', blocked: 'Blocked', rejected: 'Rejected' };
+  a.innerHTML = '<div class="lk-box lk-acc">' +
+    '<button type="button" class="lk-x" id="lk-ax">Close</button>' +
+    '<div class="lk-t">Link access</div>' +
+    '<div class="lk-s">Who can open this link. Sign-ups wait for your approval; CRM members sign in with their CRM PIN.</div>' +
+    groups.map(function (g) {
+      return '<div class="lk-sec">' + g[0] + ' (' + g[1].length + ')</div>' +
+        (g[1].length ? g[1].map(function (r) {
+          var btn = [];
+          if (r.status === 'pending') {
+            if (r.has_password) btn.push('<button type="button" class="ok" data-a="approve" data-id="' + r.id + '">Approve</button>');
+            btn.push('<button type="button" class="no" data-a="reject" data-id="' + r.id + '">Reject</button>');
+          } else if (r.status === 'approved') {
+            btn.push('<button type="button" class="no" data-a="block" data-id="' + r.id + '">Block</button>');
+            if (r.kind === 'signup') btn.push('<button type="button" data-a="reset" data-id="' + r.id + '">Reset password</button>');
+          } else {
+            btn.push('<button type="button" data-a="unblock" data-id="' + r.id + '">Allow again</button>');
+          }
+          return '<div class="lk-row"><div class="lk-rn">' + esc(r.name) +
+            '<span class="lk-tag ' + r.status + '">' + LBL[r.status] + '</span>' +
+            (r.kind === 'crm' ? '<span class="lk-tag">CRM</span>' : '') + '</div>' +
+            '<div class="lk-rm"><a href="tel:' + esc(r.phone) + '">' + esc(r.phone) + '</a>' +
+              (r.cnic ? ' · CNIC ' + esc(r.cnic) : '') + '<br>' +
+              'Signed up ' + accDate(r.created_at) +
+              (r.last_login_at ? ' · last sign-in ' + accDate(r.last_login_at) : '') +
+              (r.devices ? ' · ' + r.devices + (r.devices === 1 ? ' device' : ' devices') : '') +
+              (r.decided_by ? '<br>' + LBL[r.status] + ' by ' + esc(r.decided_by) + ' ' + accDate(r.decided_at) : '') +
+              (r.status === 'pending' && !r.has_password ? '<br>Password was reset; waiting for them to sign up again.' : '') +
+            '</div>' +
+            (btn.length ? '<div class="lk-ra">' + btn.join('') + '</div>' : '') + '</div>';
+        }).join('') : '<div class="lk-empty">None.</div>');
+    }).join('') + '</div>';
+  $('lk-ax').onclick = closeAccess;
+  a.querySelectorAll('[data-a]').forEach(function (b) {
+    b.onclick = function () { accAct(a, b); };
+  });
+}
+/* Block, Reject and Reset take a second tap: no dialog boxes on this page */
+async function accAct(a, b) {
+  var act = b.getAttribute('data-a'), id = b.getAttribute('data-id');
+  if (act !== 'approve' && act !== 'unblock' && !b.classList.contains('sure')) {
+    b.classList.add('sure'); b.textContent = 'Tap again to ' + act;
+    return;
+  }
+  b.disabled = true;
+  var d = null;
+  try { d = (await sb.rpc('link_access_decide', { p_token: LINK, p_account: id, p_action: act })).data; } catch (e) {}
+  if (!d || !d.success) {
+    toast((d && d.message) || 'That did not go through.', 'err');
+    b.disabled = false;
+    return;
+  }
+  toast({ approve: 'Approved', reject: 'Rejected', block: 'Blocked', unblock: 'Allowed again',
+          reset: 'Password reset; they must sign up again' }[act], 'ok');
+  ACC_ROWS.forEach(function (r) {
+    if (r.id === id) { r.status = d.status; if (act === 'reset') r.has_password = false; if (d.status !== 'approved') r.devices = 0; }
+  });
+  paintAccess(a);
+}
+
 NAME = readName();
 PHONE = readPhone();
 REQS = readReqs();
@@ -10291,8 +10673,7 @@ REQS = readReqs();
 var PREVIEW = new URLSearchParams(location.search).get('preview') === '1';
 if (PREVIEW) { /* wait for _availPreview */ }
 else if (!LINK) { dead(); }
-else if (bootSaved()) { load(false).then(schedule); }
-else { aspOpen(); load(true).then(schedule); }
+else { linkBoot(); }
 
 /* the harness renders against a captured payload so the scale screens can be
    photographed without an Awami link being created */
