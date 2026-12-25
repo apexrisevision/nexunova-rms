@@ -266,9 +266,15 @@
 
   // ── one form ────────────────────────────────────────────────────────────
   function kv(k, v, cls) { return '<div class="sf-kv"><span>' + esc(k) + '</span><b class="' + (cls || '') + '">' + v + '</b></div>'; }
+  // A figure box is a text box that takes figures (data-num): a type="number"
+  // box has no cursor position to read, so after the live preview redrew the
+  // form the cursor landed at the start of the figure being typed (Rashid,
+  // 25-Dec-2026). The number pad still comes up through inputmode.
   function inp(key, label, val, type, extra) {
-    return '<div class="sf-f"><label>' + esc(label) + '</label><input class="sf-in" data-k="' + key + '" type="' + (type || 'text') +
-      '" value="' + esc(val == null ? '' : val) + '" ' + (extra || '') + ' oninput="_safEdit(this)"></div>'; }
+    var num = type === 'number';
+    return '<div class="sf-f"><label>' + esc(label) + '</label><input class="sf-in" data-k="' + key + '" type="' + (num ? 'text' : (type || 'text')) +
+      '"' + (num ? ' inputmode="decimal" data-num="1" autocomplete="off"' : '') +
+      ' value="' + esc(val == null ? '' : val) + '" ' + (extra || '') + ' oninput="_safEdit(this)"></div>'; }
   // an address: the whole row, so it can be read while it is typed
   function wide(h) { return h.replace('class="sf-f"', 'class="sf-f sf-wide"'); }
   // a photo box: the picture (or an empty frame) and an Upload button
@@ -611,7 +617,15 @@
   }
   window._safEdit = function (el) {
     var k = el.getAttribute('data-k'), v = el.value;
-    if (el.type === 'number') v = v === '' ? null : Number(v);
+    if (el.getAttribute('data-num')) {
+      // figures only (and one decimal point); the cursor stays where it was
+      var at = el.selectionStart, clean = v.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
+      if (clean !== v) {
+        el.value = clean;
+        try { el.setSelectionRange(Math.max(0, at - (v.length - clean.length)), Math.max(0, at - (v.length - clean.length))); } catch (e) {}
+      }
+      v = clean === '' || clean === '.' ? null : Number(clean);
+    } else if (el.type === 'number') v = v === '' ? null : Number(v);
     setPath(S2.draft, k, v); setPath(S2.cur, k, v);
     S2.edits = (S2.edits || 0) + 1;
     clearTimeout(S2.timer);
@@ -669,9 +683,20 @@
     if (!r.success) { say(r.message || r.error, 'err'); return; }
     var keep = S2.cur.id;
     S2.cur = Object.assign({}, S2.cur, r.saf, { id: keep, status: 'draft' });
-    var y = window.scrollY, foc = document.activeElement, key = foc && foc.getAttribute && foc.getAttribute('data-k'), pos = foc && foc.selectionStart;
+    var y = window.scrollY, foc = document.activeElement, key = foc && foc.getAttribute && foc.getAttribute('data-k');
+    // the box being typed in keeps exactly what is in it and where the cursor is;
+    // the server's tidied value (a trimmed space, 1000.50 -> 1000.5) arrives on the next draw
+    var typed = key && 'value' in foc ? foc.value : null, s0 = null, s1 = null;
+    try { s0 = foc.selectionStart; s1 = foc.selectionEnd; } catch (e) {}
     drawEditor(S2.cur); window.scrollTo(0, y);
-    if (key) { var el = document.querySelector('[data-k="' + key + '"]'); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) {} } }
+    if (key) {
+      var el = document.querySelector('[data-k="' + key + '"]');
+      if (el) {
+        if (typed != null && el.tagName !== 'SELECT' && el.value !== typed) el.value = typed;
+        el.focus();
+        if (s0 != null) { try { el.setSelectionRange(s0, s1 == null ? s0 : s1); } catch (e) {} }
+      }
+    }
   }
   window._safSave = async function () {
     var r = await rpc('saf_save', { p_id: S2.cur.id, p_input: S2.draft, p_commit: true });

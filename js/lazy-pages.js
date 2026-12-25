@@ -73,7 +73,7 @@
 
     queue: ['js/pages/recovery-queue.js?v=20260615en'],
 
-    saf: ['js/pages/saf.js?v=20261217t'],
+    saf: ['js/pages/saf.js?v=20261225caret'],
     voucherprint: ['js/pages/voucher-print.js?v=20261221vp'],
 
     newsale: SALES, editsale: SALES, sales: SALES, salesdetail: SALES,
