@@ -72,7 +72,12 @@ function answer(fn, args, sess) {
       if (sess) delete S.sessions[sess];
       return { success: true, ended: 1 };
     case 'link_access_list':
-      return ok && who.approver ? { success: true, rows: S.rows } : { success: false, error: 'forbidden' };
+      return ok && who.approver ? { success: true, rows: S.rows, agents: [{ id: 'g1', name: 'Waqar Landlord', code: 'AG-01' }, { id: 'g2', name: 'Iqra', code: 'AG-02' }] } : { success: false, error: 'forbidden' };
+    case 'link_access_set_agent':
+      if (!(ok && who.approver)) return { success: false, error: 'forbidden' };
+      return { success: true, agent_id: args.p_agent, agent_name: args.p_agent === 'g1' ? 'Waqar Landlord' : null, agent_set: !!args.p_agent };
+    case 'get_recovery_list':
+      return gated ? { success: false, error: 'no' } : { success: true, enabled: true };
     case 'link_access_set_pin':
       if (!(ok && who.approver)) return { success: false, error: 'forbidden' };
       return /^\d{6}$/.test(args.p_pin) ? { success: true, status: 'approved' } : { success: false, message: 'Enter 6 digits.' };
@@ -92,6 +97,8 @@ function answer(fn, args, sess) {
     select public.get_public_availability('${LINK}') p;
     ROLLBACK;`);
   S.payload = r[0].p;
+  { const own = S.payload.floors[0].units.find(u => u.s !== 'available');
+    own.w = 'Test Dealer'; own.v = 12345678; own.sr = 54321; S.ownUnit = own.n; }
   check(S.payload && S.payload.success && S.payload.floors.length > 0, 'payload read: ' + (S.payload.floors || []).length + ' floors');
   S.rows = [
     { id: 'a1', name: 'Test Dealer', phone: '03001112233', cnic: '42101-1234567-1', status: 'pending', created_at: new Date().toISOString(), has_pin: true, devices: 1 },
@@ -193,6 +200,10 @@ function answer(fn, args, sess) {
   check(gp.length && gp.every(c => c.sess === 'sess-new'), 'every building call carried the login');
   check(await page.$eval('#lk-me', e => e.textContent) === 'Log out', 'header offers Log out');
   check(!(await vis('#lk-acc-open')), 'a dealer gets no Access button');
+  check(S.calls.some(c => c.fn === 'get_recovery_list' && c.sess === 'sess-new'), 'Recovery List asked again with the login');
+  check(await vis('#rcl-open'), 'Recovery List button shows once logged in');
+  const ownChip = await page.evaluate(n => { const d = document.createElement('div'); d.innerHTML = chip(findUnit(n).u); return d.textContent; }, S.ownUnit);
+  check(ownChip.includes('54,321/') && ownChip.includes('Test Dealer'), 'own sold unit shows the name and the sale rate');
 
   step('the login ends elsewhere (blocked / third phone)');
   delete S.sessions['sess-new'];
@@ -215,6 +226,12 @@ function answer(fn, args, sess) {
   const txt = await page.$eval('#lk-acc', e => e.textContent);
   check(txt.includes('Waiting for approval (1)') && txt.includes('Approved (2)'), 'list grouped: waiting 1, approved 2');
   check(!(await page.$('#lk-acc [data-id="a3"]')), 'no buttons on his own row');
+  check(!!(await page.$('#lk-acc select[data-agent="a1"]')), 'each row has an agent picker');
+  S.calls = [];
+  await page.select('#lk-acc select[data-agent="a1"]', 'g1'); await sleep(400);
+  const sa = S.calls.find(c => c.fn === 'link_access_set_agent');
+  check(sa && sa.args.p_agent === 'g1' && sa.args.p_account === 'a1' && sa.sess === 'sess-boss', 'picking an agent saves it with his login');
+  check((await page.$eval('#lk-acc', e => e.textContent)).includes('Waqar Landlord'), 'the row now says Waqar Landlord');
   await tap('#lk-acc [data-a="approve"][data-id="a1"]'); await sleep(400);
   const dc = S.calls.find(c => c.fn === 'link_access_decide');
   check(dc && dc.args.p_action === 'approve' && dc.args.p_account === 'a1' && dc.sess === 'sess-boss', 'Approve sent with his login');

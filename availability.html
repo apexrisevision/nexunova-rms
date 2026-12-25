@@ -1358,6 +1358,11 @@ body.splash .fl::before{opacity:0}
 .lk-ra button.no{color:#B91C1C;border-color:#FCA5A5}
 .lk-ra button.sure{background:#B91C1C;border-color:#B91C1C;color:#fff}
 .lk-empty{font-size:13px;color:var(--mut);padding:6px 2px}
+.lk-ag{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px;font-size:12.5px;color:var(--mut)}
+.lk-ag b{color:var(--ink);font-weight:650}
+.lk-ag i{font-style:normal;font-size:11px;background:var(--sunk);border-radius:999px;padding:1px 7px}
+.lk-ag select{height:34px;max-width:100%;min-width:0;flex:1 1 180px;border:1px solid var(--line);border-radius:9px;
+              background:var(--card);color:var(--ink);font:inherit;font-size:13px;padding:0 8px}
 .lk-pf{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
 .lk-pf input{height:38px;width:170px;max-width:100%;padding:0 12px;border:1px solid var(--line);border-radius:10px;
              background:var(--bg);color:var(--ink);font:inherit;font-size:16px;letter-spacing:.2em;font-variant-numeric:tabular-nums}
@@ -3744,6 +3749,9 @@ function money(v) {
    the rupee: the bands are whole numbers and a rate that reads 74,999.87 is a
    rate nobody quoted. */
 function rate(u) {
+  /* 20261225a: on the agent's own sold unit the server sends the sale's own rate */
+  if (u && Number(u.sr) > 0 && P && P.show_price)
+    return Math.round(Number(u.sr)).toLocaleString('en-US') + '/' + (P.area_unit || 'sqft');
   var v = Number(u && u.v), a = Number(u && u.a);
   if (!P || !P.show_price || !isFinite(v) || !isFinite(a) || v <= 0 || a <= 0) return '';
   return Math.round(v / a).toLocaleString('en-US') + '/' + (P.area_unit || 'sqft');
@@ -10471,6 +10479,7 @@ async function linkBoot() {
   if (on && AUTH.mode === 'required' && AUTH.status === 'pending') { dropSaved(); return showWaiting(); }
   if (on && AUTH.mode === 'required' && !AUTH.signed_in) { dropSaved(); return showGate(false); }
   paintAuthBar();
+  if (AUTH && AUTH.signed_in) rclProbe();   // the first ask ran before the login
   if (bootSaved()) { load(false).then(schedule); }
   else { aspOpen(); load(true).then(schedule); }
 }
@@ -10705,6 +10714,36 @@ async function openAccess() {
     return;
   }
   ACC_ROWS = d.rows || [];
+  ACC_AGENTS = d.agents || [];
+  paintAccess(a);
+}
+var ACC_AGENTS = [];
+/* WHICH AGENT THIS LOGIN IS (20261225a). Behind the login an agent sees names
+   and sale rates on their own units only, so the list says whose they are:
+   matched by mobile to the Agents list, or picked here by Rashid. */
+function accAgentHTML(r) {
+  if (r.me) return '';
+  var opts = '<option value="">' + (r.agent_set ? 'Match by mobile' : 'Match by mobile' +
+               (r.agent_name ? ' (' + esc(r.agent_name) + ')' : ' (no match)')) + '</option>' +
+    ACC_AGENTS.map(function (g) {
+      return '<option value="' + g.id + '"' + (r.agent_set && g.id === r.agent_id ? ' selected' : '') + '>' +
+        esc(g.name) + (g.code ? ' \u00b7 ' + esc(g.code) : '') + '</option>';
+    }).join('');
+  return '<div class="lk-ag"><span>Agent:</span> <b>' + (r.agent_name ? esc(r.agent_name) : 'none') + '</b>' +
+    (r.agent_name && !r.agent_set ? ' <i>by mobile</i>' : '') +
+    '<select data-agent="' + r.id + '" aria-label="Agent for ' + esc(r.name) + '">' + opts + '</select></div>';
+}
+async function accSetAgent(a, sel) {
+  var id = sel.getAttribute('data-agent');
+  sel.disabled = true;
+  var d = null;
+  try { d = (await sb.rpc('link_access_set_agent', { p_token: LINK, p_account: id, p_agent: sel.value || null })).data; } catch (e) {}
+  sel.disabled = false;
+  if (!d || !d.success) { toast((d && d.message) || 'That did not go through.', 'err'); return; }
+  ACC_ROWS.forEach(function (r) {
+    if (r.id === id) { r.agent_id = d.agent_id; r.agent_name = d.agent_name; r.agent_set = d.agent_set; }
+  });
+  toast(d.agent_name ? 'Linked to ' + d.agent_name : 'No agent: they see status only', 'ok');
   paintAccess(a);
 }
 function closeAccess() {
@@ -10753,13 +10792,16 @@ function paintAccess(a) {
               (r.devices ? ' · ' + r.devices + (r.devices === 1 ? ' phone' : ' phones') : '') +
               (r.decided_by ? '<br>' + LBL[r.status] + ' by ' + esc(r.decided_by) + ' ' + accDate(r.decided_at) : '') +
               (r.status === 'pending' && !r.has_pin ? '<br>PIN was reset. Set a new PIN for them here.' : '') +
-            '</div>' +
+            '</div>' + accAgentHTML(r) +
             (btn.length ? '<div class="lk-ra">' + btn.join('') + '</div>' : '') + '</div>';
         }).join('') : '<div class="lk-empty">None.</div>');
     }).join('') + '</div>';
   $('lk-ax').onclick = closeAccess;
   a.querySelectorAll('[data-a]').forEach(function (b) {
     b.onclick = function () { accAct(a, b); };
+  });
+  a.querySelectorAll('select[data-agent]').forEach(function (sel) {
+    sel.onchange = function () { accSetAgent(a, sel); };
   });
 }
 /* SET NEW PIN (Rashid, 24-Dec-2026): instead of the whole sign-up again, he
