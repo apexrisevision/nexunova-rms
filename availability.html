@@ -3104,19 +3104,19 @@ body.on-home .dh-av{background:rgba(255,255,255,.92);color:#16171a}
 .ins-t small{display:block;font-size:12px;color:rgba(255,255,255,.78);margin-top:2px}
 @media (min-width:1000px){ .ins-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible} .ins-c{width:auto;aspect-ratio:4/3} }
 @media (max-width:560px){ .ins-c{width:168px} .ins-t b{font-size:16px} .dh-cap{display:none!important} }
-.dh-site,.dh-loc{display:block;width:100%;border:0;padding:0;text-align:left;border-radius:var(--r-lg);overflow:hidden;background:#0b0d14;color:#fff;cursor:pointer;
-  box-shadow:0 1px 2px rgba(20,16,10,.04),0 8px 24px -12px rgba(20,16,10,.25)}
-.dh-site[hidden],.dh-loc[hidden]{display:none}
-.dh-si{position:relative;display:block;height:170px;background:url(/assets/awami/in/t/site-1122-f.jpg) center/cover no-repeat}
+.dh-more[hidden]{display:none}
+.dh-mr{display:flex;align-items:center;gap:12px;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:10px 16px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+.dh-mr:hover{background:var(--sunk)}
+.dh-mt{position:relative;flex:none;width:64px;height:46px;border-radius:10px;overflow:hidden;background:#ddd center/cover no-repeat}
+.dh-si{background-image:url(/assets/awami/in/t/site-1122-f.jpg)}
 .dh-si video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.dh-si em{position:absolute;top:10px;left:10px;font-style:normal;font-size:11px;padding:4px 9px 4px 22px;border-radius:999px;background:rgba(10,12,18,.6);backdrop-filter:blur(8px)}
-.dh-si em::before{content:"";position:absolute;left:9px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#ef4444;animation:dhPing 1.6s infinite}
-.dh-li{display:block;height:120px;background:url(/assets/awami/r5.jpg) center 60%/cover no-repeat;transition:transform .6s}
-.dh-loc:hover .dh-li{transform:scale(1.05)}
-.dh-st,.dh-lt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px 15px;font-size:15px}
-.dh-st small,.dh-lt small{display:block;font-size:12px;color:rgba(255,255,255,.66);margin-top:2px}
-.dh-st b,.dh-lt b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;color:#0b0d14;font-size:12px;flex:none}
-@media (prefers-reduced-motion:reduce){ .ins-c{animation:none} .dh-capin{animation:none} .dh-si em::before{animation:none} }
+.dh-si em{position:absolute;top:5px;left:5px;width:8px;height:8px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px rgba(255,255,255,.8);animation:dhPing 1.6s infinite}
+.dh-li{background-image:url(/assets/awami/in/t/location.jpg)}
+.dh-mw{flex:1;min-width:0}
+.dh-mw b{display:block;font-size:15px;font-weight:400;letter-spacing:-.01em}
+.dh-mw small{display:block;font-size:12px;color:var(--mut);margin-top:1px}
+.dh-mx2{flex:none;font-size:20px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){ .ins-c{animation:none} .dh-capin{animation:none} .dh-si em{animation:none} }
 
 /* the bar that offers a newer copy of the page */
 #newpg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-50%);z-index:900;display:flex;align-items:center;gap:12px;
@@ -3328,14 +3328,18 @@ body.d3-on{overflow:hidden}
           <span class="dh-3dt"><span>Walk the building in 3D<small>Street, BRT, every floor lifted out</small></span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </button>
-        <button type="button" class="dh-site" id="dh-site" hidden>
-          <span class="dh-si" aria-hidden="true"><video muted playsinline loop preload="none" poster="/assets/awami/in/t/site-1122-f.jpg"></video><em>Live work</em></span>
-          <span class="dh-st"><span>The site today<small>Drone footage · 22 and 26 November 2026</small></span><b>▶</b></span>
-        </button>
-        <button type="button" class="dh-loc" id="dh-loc" hidden>
-          <span class="dh-li" aria-hidden="true"></span>
-          <span class="dh-lt"><span>Location<small>Beside Karkhano BRT station</small></span><b>▶</b></span>
-        </button>
+        <!-- the site and the location: small rows in a light box, so the 3D card stays the one big dark door -->
+        <div class="dh-box dh-more" id="dh-more" hidden>
+          <div class="dh-bt">On the ground</div>
+          <button type="button" class="dh-mr" id="dh-site">
+            <span class="dh-mt dh-si" aria-hidden="true"><video muted playsinline loop preload="none" poster="/assets/awami/in/t/site-1122-f.jpg"></video><em></em></span>
+            <span class="dh-mw"><b>The site today</b><small>Drone footage, 22 and 26 Nov 2026</small></span><span class="dh-mx2" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="dh-mr" id="dh-loc">
+            <span class="dh-mt dh-li" aria-hidden="true"></span>
+            <span class="dh-mw"><b>Location</b><small>Beside Karkhano BRT station</small></span><span class="dh-mx2" aria-hidden="true">›</span>
+          </button>
+        </div>
         <div class="dh-box">
           <div class="dh-bt">The building today</div>
           <div id="mix"></div>
@@ -3642,7 +3646,7 @@ body.d3-on{overflow:hidden}
 
 <script src="/js/vendor/supabase-js-2.34.0.umd.js?v=20260616"></script>
 <script src="/js/portal-copy.js?v=20260908a"></script>
-<script src="/js/awami-inside.js?v=20261226a"></script>
+<script src="/js/awami-inside.js?v=20261226b"></script>
 <script>
 /* ── the only server call this page can make ──────────────────────────────
    get_public_availability(token) returns, per unit, its number, its area, what
@@ -5366,7 +5370,7 @@ function renderHome() {
   var aw = isAwami();
   $('dh').classList.toggle('dh-photo', aw);
   if (aw) { startFilm(); paintChips(); paintInside(); }
-  $('ins').hidden = !aw; $('dh-site').hidden = !aw; $('dh-loc').hidden = !aw;
+  $('ins').hidden = !aw; $('dh-more').hidden = !aw;
   $('dh-3d').hidden = !aw; $('dh-3dc').hidden = !aw;
   $('dh-leg').hidden = !MINI;
   loadMini();
