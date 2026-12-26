@@ -3111,7 +3111,7 @@ body.on-home .dh-av{background:rgba(255,255,255,.92);color:#16171a}
 .dh-si{background-image:url(/assets/awami/in/t/site-1122-f.jpg)}
 .dh-si video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .dh-si em{position:absolute;top:5px;left:5px;width:8px;height:8px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px rgba(255,255,255,.8);animation:dhPing 1.6s infinite}
-.dh-li{background-image:url(/assets/awami/in/t/location.jpg)}
+.dh-li{background-image:url(/assets/awami/f/loc.jpg)}
 .dh-mw{flex:1;min-width:0}
 .dh-mw b{display:block;font-size:15px;font-weight:400;letter-spacing:-.01em}
 .dh-mw small{display:block;font-size:12px;color:var(--mut);margin-top:1px}
@@ -3678,7 +3678,7 @@ body.d3-on{overflow:hidden}
 
 <script src="/js/vendor/supabase-js-2.34.0.umd.js?v=20260616"></script>
 <script src="/js/portal-copy.js?v=20260908a"></script>
-<script src="/js/awami-inside.js?v=20261226b"></script>
+<script src="/js/awami-inside.js?v=20261226c"></script>
 <script>
 /* ── the only server call this page can make ──────────────────────────────
    get_public_availability(token) returns, per unit, its number, its area, what
@@ -5180,7 +5180,7 @@ function paintInside() {
   /* the site card's picture moves: its drone clip plays while it is on screen */
   var v = document.querySelector('#dh-site video');
   if (v && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    v.src = '/assets/awami/v/site-high.mp4';
+    v.src = '/assets/awami/f/site.mp4';
     new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); }); }, { threshold: 0.4 }).observe(v);
   }
 }

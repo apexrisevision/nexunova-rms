@@ -2,39 +2,36 @@
    for the launch and the drone footage of the site, with a full-screen viewer that plays like a film: the clip
    first, then the pictures drifting one into the next. Used by the link's dashboard; window.AwamiInside.open(key). */
 (function () {
-  var I = '/assets/awami/in/', V = '/assets/awami/v/';
+  var I = '/assets/awami/in/', FL = '/assets/awami/f/';
   var im = function (n, cap) { return { src: I + n + '.jpg', th: I + 't/' + n + '.jpg', cap: cap }; };
-  var ext = function (n, cap) { return { src: '/assets/awami/' + n + '.jpg', th: '/assets/awami/' + n + '.jpg', cap: cap }; };
-  var vd = function (n, cap, th) { return { v: V + n + '.mp4', th: th, cap: cap }; };
+  var film = function (k, t) { return { v: FL + k + '.mp4', th: FL + k + '.jpg', cap: 'The film · ' + t }; };
   var PL = [
-    { k: 'market', t: 'Inside the market', s: 'Atrium, escalators, shop corridors',
-      i: [vd('atrium', 'Through the atrium', I + 't/market-1.jpg'), vd('escalator', 'Up the escalators', I + 't/market-2.jpg'),
-        im('market-1', 'The atrium, escalators to every floor'), im('market-2', 'Galleries round the atrium, under the skylight'), im('market-3', 'A shop corridor'),
-        im('market-4', 'Corridor to the far end'), im('market-5', 'Shops and a café along the corridor'), im('market-6', 'The atrium at ground level'),
-        im('market-7', 'Shoppers in the corridor'), im('market-8', 'A busy day'), vd('loading', 'Goods come in by truck', I + 't/market-6.jpg')] },
-    { k: 'shops', t: 'The shops', s: 'Mobile market, perfumes, two levels',
-      i: [vd('shops', 'Past the shops', I + 't/shops-2.jpg'), im('shops-1', 'Two floors of mobile shops'), im('shops-2', 'Mobile phone shops'), im('shops-5', 'The mobile market'),
+    { k: 'market', t: 'Inside the market', s: 'Atrium, escalators, shop corridors', pin: 'Inside the market',
+      i: [film('market', 'inside the market'), im('market-1', 'The atrium, escalators to every floor'), im('market-2', 'Galleries round the atrium, under the skylight'),
+        im('market-3', 'A shop corridor'), im('market-4', 'Corridor to the far end'), im('market-5', 'Shops and a café along the corridor'),
+        im('market-6', 'The atrium at ground level'), im('market-7', 'Shoppers in the corridor'), im('market-8', 'A busy day')] },
+    { k: 'shops', t: 'The shops', s: 'Mobile market, perfumes, two levels', pin: 'Shops',
+      i: [film('shops', 'the shops'), im('shops-1', 'Two floors of mobile shops'), im('shops-2', 'Mobile phone shops'), im('shops-5', 'The mobile market'),
         im('shops-4', 'Perfume shopfronts'), im('shops-3', 'Inside a perfume shop'), im('shops-6', 'Lifts between the shops')] },
-    { k: 'flats', t: 'The flats', s: 'One-bedroom flats, fifth floor',
-      i: [im('flat-1', 'Lounge and dining'), im('flat-2', 'Bedroom'), im('flat-3', 'Kitchen'), im('flat-4', 'Bedroom, another view')] },
+    { k: 'flats', t: 'The flats', s: 'One-bedroom flats, fifth floor', pin: 'Flats',
+      i: [film('flats', 'the flats'), im('flat-1', 'Lounge and dining'), im('flat-2', 'Bedroom'), im('flat-3', 'Kitchen'), im('flat-4', 'Bedroom, another view')] },
     { k: 'offices', t: 'Offices', s: 'Workspaces and cabins',
-      i: [im('office-1', 'Open workspace'), im('office-2', 'Team room'), im('office-3', "Manager's cabin")] },
+      i: [film('offices', 'offices'), im('office-1', 'Open workspace'), im('office-2', 'Team room'), im('office-3', "Manager's cabin")] },
     { k: 'fac', t: 'Facilities', s: 'Prayer hall, gym, play area, power',
-      i: [im('fac-prayer', 'Prayer hall'), im('fac-ablution', 'Ablution area'), im('fac-gym', 'Gym'), im('fac-play', "Children's play area"), im('fac-power', 'Backup generators')] },
-    { k: 'park', t: 'Parking', s: 'Basement parking and the ramp',
-      i: [vd('drive-in', 'Drive in, park, walk into the atrium', I + 't/park-2.jpg'), vd('parking', 'Basement parking', I + 't/park-1.jpg'), im('park-1', 'Basement parking'), im('park-2', 'The parking entrance')] },
-    { k: 'roof', t: 'The roof', s: 'Garden, seating, play area',
-      i: [vd('roof', 'On the roof', I + 't/fac-play.jpg'), im('fac-play', "Children's play area")] },
+      i: [film('fac', 'facilities'), im('fac-prayer', 'Prayer hall'), im('fac-ablution', 'Ablution area'), im('fac-gym', 'Gym'), im('fac-play', "Children's play area"), im('fac-power', 'Backup generators')] },
+    { k: 'park', t: 'Parking', s: 'Basement parking and the ramp', pin: 'Parking',
+      i: [film('park', 'parking'), im('park-1', 'Basement parking'), im('park-2', 'The parking entrance')] },
+    { k: 'roof', t: 'The roof', s: 'Garden, seating, play area', pin: 'The roof',
+      i: [film('roof', 'the roof'), im('fac-play', "Children's play area"), im('out-1', 'The roof garden from above')] },
     { k: 'out', t: 'Outside', s: 'By day and at night',
-      i: [vd('outside', 'Round the building', '/assets/awami/r1.jpg'), im('out-shopfront', 'Ground-floor shopfronts'), ext('r1', 'Aerial at dusk'), ext('r2', 'Front at night'),
-        ext('r3', 'Corner at dusk'), ext('r4', 'Side at dusk'), ext('r5', 'Aerial by day'), ext('r6', 'Front by day')] },
-    { k: 'site', t: 'The site today', s: 'Drone footage, November 2026',
-      i: [vd('site-reveal', 'The site from the air · November 2026', I + 't/site-1122-a.jpg'), vd('site-high', 'Looking down on the work · November 2026', I + 't/site-1122-f.jpg'),
-        im('site-1122-a', 'Site · 22 November 2026'), im('site-1122-b', 'Site · 22 November 2026'), im('site-1122-c', 'Site · 22 November 2026'),
+      i: [film('out', 'outside'), im('out-1', 'Aerial at dusk'), im('out-2', 'Front at night'), im('out-3', 'Corner at dusk'), im('out-4', 'Side at dusk'),
+        im('out-5', 'Aerial by day'), im('out-6', 'Front by day'), im('out-shopfront', 'Ground-floor shopfronts')] },
+    { k: 'site', t: 'The site today', s: 'Drone footage, November 2026', badge: 'Live work',
+      i: [film('site', 'the site, November 2026'), im('site-1122-a', 'Site · 22 November 2026'), im('site-1122-b', 'Site · 22 November 2026'), im('site-1122-c', 'Site · 22 November 2026'),
         im('site-1122-d', 'Site · 22 November 2026'), im('site-1122-e', 'Site · 22 November 2026'), im('site-1122-f', 'Site · 22 November 2026'),
         im('site-1126-a', 'Site · 26 November 2026'), im('site-1126-b', 'Site · 26 November 2026'), im('site-1126-c', 'Site · 26 November 2026'), im('site-1126-d', 'Site · 26 November 2026')] },
     { k: 'loc', t: 'Location', s: 'Beside Karkhano BRT station',
-      i: [vd('location', 'Karkhano BRT station is at the door', '/assets/awami/r1.jpg'), ext('r5', 'From the air, by day')] }
+      i: [film('loc', 'location'), im('out-5', 'From the air, by day')] }
   ];
   var BY = {}; PL.forEach(function (p) { BY[p.k] = p; });
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
