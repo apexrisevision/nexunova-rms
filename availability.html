@@ -3078,6 +3078,46 @@ body.on-home .dh-av{background:rgba(255,255,255,.92);color:#16171a}
 @media (max-width:560px){ .dh-chips{display:none} .dh-dots{bottom:auto;top:78px;right:16px} }
 @media (prefers-reduced-motion:reduce){ .dh-film i.on{animation:none} .dh-shine::before{animation:none} .dh-chip{animation:none} }
 
+/* ── STEP INSIDE on the dashboard (26-Dec-2026) ── */
+.dh-cap{position:absolute;z-index:4;right:max(24px, calc(50% - 560px));bottom:52px;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 10px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.22);background:rgba(10,13,22,.5);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font:inherit;font-size:13px;cursor:pointer}
+.dh-cap[hidden]{display:none}
+.dh-cap i{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.25)}
+.dh-cap b{font-weight:500;color:#fff;padding-left:10px;border-left:1px solid rgba(255,255,255,.25)}
+.dh-cap:hover{background:rgba(10,13,22,.7)}
+.dh-capin{animation:dhCapIn .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes dhCapIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ins{margin-top:26px}
+.ins[hidden]{display:none}
+.ins .ins-s{font-size:13px;font-weight:400;color:var(--mut);letter-spacing:0;margin-left:10px}
+.ins-row{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;scrollbar-width:thin}
+.ins-c{position:relative;flex:0 0 auto;width:220px;aspect-ratio:3/4;border:0;padding:0;border-radius:18px;overflow:hidden;background:#111;text-align:left;scroll-snap-align:start;cursor:pointer;
+  box-shadow:0 1px 2px rgba(20,16,10,.06),0 14px 30px -16px rgba(20,16,10,.45);animation:insIn .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--k) * 70ms)}
+@keyframes insIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.ins-c > i{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.ins-c:hover > i{transform:scale(1.08)}
+.ins-c::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(0,0,0,.84))}
+.ins-b{position:absolute;z-index:1;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap}
+.ins-b em{font-style:normal;font-size:11px;color:#fff;padding:4px 9px;border-radius:999px;background:rgba(10,12,18,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.18)}
+.ins-t{position:absolute;z-index:1;left:14px;right:14px;bottom:13px;color:#fff}
+.ins-t b{display:block;font-size:18px;font-weight:600;letter-spacing:-.02em}
+.ins-t small{display:block;font-size:12px;color:rgba(255,255,255,.78);margin-top:2px}
+@media (min-width:1000px){ .ins-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible} .ins-c{width:auto;aspect-ratio:4/3} }
+@media (max-width:560px){ .ins-c{width:168px} .ins-t b{font-size:16px} .dh-cap{display:none!important} }
+.dh-site,.dh-loc{display:block;width:100%;border:0;padding:0;text-align:left;border-radius:var(--r-lg);overflow:hidden;background:#0b0d14;color:#fff;cursor:pointer;
+  box-shadow:0 1px 2px rgba(20,16,10,.04),0 8px 24px -12px rgba(20,16,10,.25)}
+.dh-site[hidden],.dh-loc[hidden]{display:none}
+.dh-si{position:relative;display:block;height:170px;background:url(/assets/awami/in/t/site-1122-f.jpg) center/cover no-repeat}
+.dh-si video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dh-si em{position:absolute;top:10px;left:10px;font-style:normal;font-size:11px;padding:4px 9px 4px 22px;border-radius:999px;background:rgba(10,12,18,.6);backdrop-filter:blur(8px)}
+.dh-si em::before{content:"";position:absolute;left:9px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#ef4444;animation:dhPing 1.6s infinite}
+.dh-li{display:block;height:120px;background:url(/assets/awami/r5.jpg) center 60%/cover no-repeat;transition:transform .6s}
+.dh-loc:hover .dh-li{transform:scale(1.05)}
+.dh-st,.dh-lt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px 15px;font-size:15px}
+.dh-st small,.dh-lt small{display:block;font-size:12px;color:rgba(255,255,255,.66);margin-top:2px}
+.dh-st b,.dh-lt b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;color:#0b0d14;font-size:12px;flex:none}
+@media (prefers-reduced-motion:reduce){ .ins-c{animation:none} .dh-capin{animation:none} .dh-si em::before{animation:none} }
+
 /* the bar that offers a newer copy of the page */
 #newpg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-50%);z-index:900;display:flex;align-items:center;gap:12px;
   background:#14171C;color:#fff;border-radius:14px;padding:10px 10px 10px 16px;font-size:14px;box-shadow:0 18px 40px -12px rgba(0,0,0,.5);max-width:calc(100% - 32px)}
@@ -3238,6 +3278,7 @@ body.d3-on{overflow:hidden}
       <div class="dh-film" id="dh-film" aria-hidden="true"></div>
       <div class="dh-shine" aria-hidden="true"></div>
       <div class="dh-chips" id="dh-chips" aria-hidden="true"></div>
+      <button type="button" class="dh-cap" id="dh-cap" hidden></button>
       <div class="dh-dots" id="dh-dots"></div>
       <div class="dh-in">
         <div class="hero" id="hero"></div>
@@ -3258,6 +3299,11 @@ body.d3-on{overflow:hidden}
     <!-- the sign-in notice and the name card sit under the photo now, not over the header -->
     <div id="lk-note" hidden></div>
     <div id="name-ask" hidden></div>
+    <!-- STEP INSIDE: the places as the architect rendered them, each opening a film-like viewer -->
+    <div class="ins" id="ins" hidden>
+      <div class="sec sec-r">Step inside <span class="ins-s">Renders and films of Awami Market</span></div>
+      <div class="ins-row" id="ins-row"></div>
+    </div>
     <div class="dh-cols">
       <div class="dh-main">
         <div class="sec sec-r">Floors <span class="dh-leg" id="dh-leg" hidden><span><i class="f"></i>Free</span><span><i></i>Taken</span></span></div>
@@ -3281,6 +3327,14 @@ body.d3-on{overflow:hidden}
           <span class="dh-3di" aria-hidden="true"></span>
           <span class="dh-3dt"><span>Walk the building in 3D<small>Street, BRT, every floor lifted out</small></span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </button>
+        <button type="button" class="dh-site" id="dh-site" hidden>
+          <span class="dh-si" aria-hidden="true"><video muted playsinline loop preload="none" poster="/assets/awami/in/t/site-1122-f.jpg"></video><em>Live work</em></span>
+          <span class="dh-st"><span>The site today<small>Drone footage · 22 and 26 November 2026</small></span><b>▶</b></span>
+        </button>
+        <button type="button" class="dh-loc" id="dh-loc" hidden>
+          <span class="dh-li" aria-hidden="true"></span>
+          <span class="dh-lt"><span>Location<small>Beside Karkhano BRT station</small></span><b>▶</b></span>
         </button>
         <div class="dh-box">
           <div class="dh-bt">The building today</div>
@@ -3588,6 +3642,7 @@ body.d3-on{overflow:hidden}
 
 <script src="/js/vendor/supabase-js-2.34.0.umd.js?v=20260616"></script>
 <script src="/js/portal-copy.js?v=20260908a"></script>
+<script src="/js/awami-inside.js?v=20261226a"></script>
 <script>
 /* ── the only server call this page can make ──────────────────────────────
    get_public_availability(token) returns, per unit, its number, its area, what
@@ -5038,19 +5093,26 @@ setInterval(function () {
 /* THE FILM. The renders play one after another, each drifting slowly while it is on, and melt into the next.
    The first is in the page from the start; the rest are asked for once it is on screen, so a phone on a slow
    line sees a picture at once and the film gathers behind it. */
-var FILM = [['r1', '40% 38%'], ['r3', '55% 45%'], ['r4', '30% 45%'], ['r2', '50% 30%']], FILM_I = 0, FILM_T = null;
+/* outside, then inside, then outside again: the renders of the building and of the atrium, the shops and a flat */
+var FILM = [['/assets/awami/r1.jpg', '40% 38%', 'Aerial at dusk', 'out'], ['/assets/awami/in/market-1.jpg', '50% 50%', 'Inside · the atrium', 'market'],
+  ['/assets/awami/r3.jpg', '55% 45%', 'Corner at dusk', 'out'], ['/assets/awami/in/shops-1.jpg', '50% 45%', 'Inside · the shops', 'shops'],
+  ['/assets/awami/r4.jpg', '30% 45%', 'Side at dusk', 'out'], ['/assets/awami/in/flat-1.jpg', '50% 50%', 'Inside · a fifth-floor flat', 'flats'],
+  ['/assets/awami/r2.jpg', '50% 30%', 'Front at night', 'out']], FILM_I = 0, FILM_T = null;
 function startFilm() {
   var host = $('dh-film'); if (!host || host.children.length) return;
   var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   host.innerHTML = FILM.map(function (f, i) { return '<i data-i="' + i + '" style="background-position:' + f[1] + '"></i>'; }).join('');
   $('dh-dots').innerHTML = FILM.map(function (f, i) { return '<button type="button" data-i="' + i + '" aria-label="Picture ' + (i + 1) + '"></button>'; }).join('');
   var slides = host.children;
-  slides[0].style.backgroundImage = 'url(/assets/awami/' + FILM[0][0] + '.jpg)';
-  setTimeout(function () { for (var k = 1; k < slides.length; k++) slides[k].style.backgroundImage = 'url(/assets/awami/' + FILM[k][0] + '.jpg)'; }, 1500);
+  slides[0].style.backgroundImage = 'url(' + FILM[0][0] + ')';
+  setTimeout(function () { for (var k = 1; k < slides.length; k++) slides[k].style.backgroundImage = 'url(' + FILM[k][0] + ')'; }, 1500);
   function show(i) {
     FILM_I = i;
     [].forEach.call(slides, function (e, k) { e.classList.toggle('on', k === i); });
     [].forEach.call($('dh-dots').children, function (e, k) { e.classList.toggle('on', k === i); });
+    var cp = $('dh-cap'); if (cp && window.AwamiInside) { cp.hidden = false; cp.dataset.k = FILM[i][3];
+      cp.innerHTML = '<i></i><span>' + esc(FILM[i][2]) + '</span><b>' + (FILM[i][3] === 'out' ? 'See more' : 'Step inside') + ' →</b>';
+      cp.classList.remove('dh-capin'); void cp.offsetWidth; cp.classList.add('dh-capin'); }
   }
   show(0);
   if (!rm) FILM_T = setInterval(function () { show((FILM_I + 1) % slides.length); }, 7000);
@@ -5069,6 +5131,29 @@ function paintChips() {
     return '<span class="dh-chip c' + i + '"><b>' + esc(floorCode(f)) + '</b>' + num0(Number(f.available || 0)) + ' free</span>';
   }).join('');
 }
+/* STEP INSIDE: one card per place, built once from the shared list in js/awami-inside.js */
+function paintInside() {
+  var row = $('ins-row'); if (!row || row.children.length || !window.AwamiInside) return;
+  var keep = ['market', 'shops', 'flats', 'offices', 'fac', 'park', 'roof', 'out'];
+  row.innerHTML = window.AwamiInside.places.filter(function (p) { return keep.indexOf(p.k) >= 0; }).map(function (p, n) {
+    var pic = p.i.filter(function (x) { return x.src; })[0], nv = p.i.filter(function (x) { return x.v; }).length, ni = p.i.length - nv;
+    return '<button type="button" class="ins-c" data-k="' + p.k + '" style="--k:' + n + '"><i style="background-image:url(' + (pic.src.indexOf('/in/') > 0 ? pic.src.replace('/in/', '/in/t/') : pic.src) + ')"></i>' +
+      '<span class="ins-b">' + (nv ? '<em>▶ ' + (nv > 1 ? nv + ' films' : 'Film') + '</em>' : '') + '<em>' + ni + ' photos</em></span>' +
+      '<span class="ins-t"><b>' + esc(p.t) + '</b><small>' + esc(p.s) + '</small></span></button>';
+  }).join('');
+  /* the site card's picture moves: its drone clip plays while it is on screen */
+  var v = document.querySelector('#dh-site video');
+  if (v && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    v.src = '/assets/awami/v/site-high.mp4';
+    new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); }); }, { threshold: 0.4 }).observe(v);
+  }
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('#ins-row .ins-c, #dh-cap, #dh-site, #dh-loc'); if (!b || !window.AwamiInside) return;
+  var k = b.id === 'dh-site' ? 'site' : b.id === 'dh-loc' ? 'loc' : b.dataset.k;
+  clearInterval(FILM_T);
+  window.AwamiInside.open(k, 0, function () { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) FILM_T = setInterval(function () { var n = $('dh-film').children.length; if (n) { FILM_I = (FILM_I + 1) % n; [].forEach.call($('dh-film').children, function (x, j) { x.classList.toggle('on', j === FILM_I); }); } }, 7000); });
+});
 function isAwami() { return slug(P && P.project) === 'awami-market'; }
 /* the menu behind the name */
 (function () {
@@ -5280,7 +5365,8 @@ function renderHome() {
   paintActivity();
   var aw = isAwami();
   $('dh').classList.toggle('dh-photo', aw);
-  if (aw) { startFilm(); paintChips(); }
+  if (aw) { startFilm(); paintChips(); paintInside(); }
+  $('ins').hidden = !aw; $('dh-site').hidden = !aw; $('dh-loc').hidden = !aw;
   $('dh-3d').hidden = !aw; $('dh-3dc').hidden = !aw;
   $('dh-leg').hidden = !MINI;
   loadMini();
