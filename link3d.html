@@ -1063,6 +1063,17 @@ function floorHUD(fo) {
 var FV = null, FOLLOW = true;   // FV: how far an open floor may be scrolled; FOLLOW: the view is being steered, not held by a hand
 /* A FOUND UNIT IS BROUGHT INTO SIGHT: the open floor scrolls so the unit sits in the upper part of the screen,
    clear of the card that opens under it, held inside the floor's own length. */
+/* A TAPPED UNIT IS ZOOMED, LIKE THE DRAWING. The camera closes in until the shop and its neighbours fill the
+   screen, the unit placed clear of the card that opens with it: above it on a phone, left of it on a wide screen. */
+var ZOOMED = false;
+function zoomTo3(u) {
+  var vf = THREE.MathUtils.degToRad(camera.fov) / 2, asp = camera.aspect, wide = asp >= 0.9;
+  var span = Math.max(u.bw, u.bd) * 2.8 + 2.2, d = (span / 2) / (Math.tan(vf) * Math.min(asp, 1)) + 0.5;
+  var c = new THREE.Vector3(PULLX + u.cx, LIFTY + UH * 0.5, u.cz + Z0), visH = 2 * d * Math.tan(vf), visW = visH * asp;
+  if (wide) c.z += visW * 0.14; else c.z -= visH * 0.2;
+  var tilt = 0.12, off = wide ? new THREE.Vector3(-Math.sin(tilt) * d, Math.cos(tilt) * d, 0) : new THREE.Vector3(0, Math.cos(tilt) * d, -Math.sin(tilt) * d);
+  tgtGoal.copy(c); camGoal = c.clone().add(off); FOLLOW = true; ZOOMED = true;
+}
 function scrollTo3(u) {
   if (!FV || !camGoal) return;
   var want = u.cz + Z0 - (FV.wide ? 0 : FV.vis * 0.18), z = Math.min(FV.zmax, Math.max(FV.zmin, want)), dz = z - tgtGoal.z;
@@ -1155,7 +1166,9 @@ function openCard(u) {
   else note = 'Taken. Who took it and at what rate stays private to that agent and Rashid.';
   $('c-n').textContent = note; $('c-a').innerHTML = act; $('card').classList.add('on'); document.body.classList.add('card-open');
 }
-function closeCard() { if (sel) { var s = sel; sel = null; paintUnit(s, 0); } setLift(null); $('card').classList.remove('on'); document.body.classList.remove('card-open'); }
+function closeCard() { if (sel) { var s = sel; sel = null; paintUnit(s, 0); } setLift(null); $('card').classList.remove('on'); document.body.classList.remove('card-open');
+  /* closing the card steps back out to the whole floor, the way the drawing does */
+  if (ZOOMED) { ZOOMED = false; if (focus) { var v = topView(focus); tgtGoal.copy(v.t); camGoal = v.p; FOLLOW = true; } } }
 $('c-x').onclick = closeCard;
 $('c-a').onclick = function (e) { var b = e.target.closest('button'); if (b && sel) post({ type: 'awami3d-open', unit: sel.unit_no }); };
 var toastT; function toast(t) { var el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { el.hidden = true; }, 2600); }
@@ -1181,7 +1194,7 @@ cv.addEventListener('pointerleave', function () { setHov(null); $('tip').hidden 
 cv.addEventListener('pointerup', function (e) {
   if (!live || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > (e.pointerType === 'touch' ? 14 : 6)) return;
   var u = pick(e);
-  if (u) { if (focus !== floorObjs[u.floor]) setFocus(floorObjs[u.floor], true); openCard(u); return; }   // camera goes to that floor and stays
+  if (u) { if (focus !== floorObjs[u.floor]) setFocus(floorObjs[u.floor], true); openCard(u); zoomTo3(u); return; }   // the floor comes out and the camera closes in on the unit
   if (!inside && !focus) { setInside(true, true); return; }
   closeCard();
 });
@@ -1190,7 +1203,7 @@ $('q').addEventListener('keydown', function (e) {
   var k = this.value.trim().toUpperCase().replace(/\s+/g, ''); if (!k) return;
   var u = units.find(function (x) { return x.unit_no.toUpperCase() === k; }) || units.find(function (x) { return x.unit_no.toUpperCase().indexOf(k) === 0; });
   if (!u || u.floor == null) { toast('No unit called ' + this.value.trim()); return; }
-  setFocus(floorObjs[u.floor], true); openCard(u); scrollTo3(u);
+  setFocus(floorObjs[u.floor], true); openCard(u); zoomTo3(u);
 });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (sel) closeCard(); else if (focus) setFocus(null); } });
 
