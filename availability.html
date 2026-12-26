@@ -3118,6 +3118,38 @@ body.on-home .dh-av{background:rgba(255,255,255,.92);color:#16171a}
 .dh-mx2{flex:none;font-size:20px;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){ .ins-c{animation:none} .dh-capin{animation:none} .dh-si em{animation:none} }
 
+/* ── RESERVE FIRST (26-Dec-2026) ── */
+#home .sec.dh-rh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+#home .sec.sec-r > span.dh-rt{display:block}
+.dh-rt b{display:block;font-size:24px;font-weight:600;letter-spacing:-.025em;color:var(--ink)}
+.dh-rt small{display:block;font-size:13px;font-weight:400;color:var(--mut);letter-spacing:0;margin-top:3px}
+#home .fl{gap:8px}
+#home .fl button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:10px 12px 10px 14px;border-radius:14px}
+#home .fl .fcode{width:44px;height:44px;min-width:44px}
+#home .fl .fcode::before{inset:4px}
+#home .fl .fcode b{font-size:13px}
+#home .fl .fn{font-size:15.5px}
+#home .fl .fv{font-size:20px}
+#home .fl .fb-r{margin-top:7px}
+#home .fl .fb{flex:1;height:7px;background:#e4e1da}
+#home .fl .fb .free{background:var(--accent);opacity:1}
+#home .fl .fb i:not(.free){background:#cfcbc2 !important}
+#home .fl .fk{display:none}
+.fgo{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:10px;background:var(--accent);color:#fff;font-size:14px;font-weight:500;white-space:nowrap}
+.fgo i{font-style:normal;font-size:18px;line-height:1;margin-top:-2px;transition:transform .25s}
+#home .fl button:hover .fgo i{transform:translateX(3px)}
+#home .fl button.empty .fgo{background:var(--sunk);color:var(--mut)}
+@media (max-width:560px){
+  .dh-rt b{font-size:21px} .dh-rt small{font-size:12.5px}
+  #home .fl button{gap:10px;padding:10px 10px 10px 12px}
+  #home .fl .fcode{width:40px;height:40px;min-width:40px}
+  /* a phone: the name and rate on one line, the count under it, then the bar; nothing cut */
+  #home .fl .fh-r{flex-wrap:wrap;row-gap:1px}
+  #home .fl .fn-w{flex:1 1 100%;flex-direction:row;align-items:baseline;gap:6px} #home .fl .fn{white-space:nowrap} #home .fl .fp{margin:0}
+  #home .fl .fv{font-size:16px} #home .fl .fc{font-size:11.5px}
+  .fgo{height:34px;padding:0 11px;font-size:13px}
+}
+
 /* the bar that offers a newer copy of the page */
 #newpg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-50%);z-index:900;display:flex;align-items:center;gap:12px;
   background:#14171C;color:#fff;border-radius:14px;padding:10px 10px 10px 16px;font-size:14px;box-shadow:0 18px 40px -12px rgba(0,0,0,.5);max-width:calc(100% - 32px)}
@@ -3299,14 +3331,9 @@ body.d3-on{overflow:hidden}
     <!-- the sign-in notice and the name card sit under the photo now, not over the header -->
     <div id="lk-note" hidden></div>
     <div id="name-ask" hidden></div>
-    <!-- STEP INSIDE: the places as the architect rendered them, each opening a film-like viewer -->
-    <div class="ins" id="ins" hidden>
-      <div class="sec sec-r">Step inside <span class="ins-s">Renders and films of Awami Market</span></div>
-      <div class="ins-row" id="ins-row"></div>
-    </div>
     <div class="dh-cols">
       <div class="dh-main">
-        <div class="sec sec-r">Floors <span class="dh-leg" id="dh-leg" hidden><span><i class="f"></i>Free</span><span><i></i>Taken</span></span></div>
+        <div class="sec sec-r dh-rh"><span class="dh-rt"><b>Reserve your unit</b><small>Pick a floor, see what is free and hold it</small></span><span class="dh-leg" id="dh-leg" hidden><span><i class="f"></i>Free</span><span><i></i>Taken</span></span></div>
         <div class="fl" id="floors"></div>
       </div>
       <aside class="dh-side">
@@ -3345,6 +3372,11 @@ body.d3-on{overflow:hidden}
           <div id="mix"></div>
         </div>
       </aside>
+    </div>
+    <!-- STEP INSIDE: the places as the architect rendered them, each opening a film-like viewer -->
+    <div class="ins" id="ins" hidden>
+      <div class="sec sec-r">Step inside <span class="ins-s">Renders and films of Awami Market</span></div>
+      <div class="ins-row" id="ins-row"></div>
     </div>
     <div class="qa">
       <span class="qa-t">In case of any query</span>
@@ -5288,12 +5320,12 @@ function renderHome() {
             floorRate(f) + '</span>' +
           '<span class="fr">' +
             (n ? '<span class="fv num">' + n + '</span>' +
-                 '<span class="fc">of ' + t + '</span>'
+                 '<span class="fc">free of ' + t + '</span>'
                : '<span class="fv">None free</span>' +
                  '<span class="fc">of ' + t + '</span>') +
           '</span>' +
         '</span>' +
-        (miniPlan(f) || ('<span class="fb-r">' + bar +
+        (('<span class="fb-r">' + bar +
           '<span class="fk">' + (kinds.length
             ? kinds.map(function (k) {
                 return '<span class="fk-i" style="--t:' + k.tint + '" title="' + esc(k.label) + '">' +
@@ -5304,6 +5336,8 @@ function renderHome() {
             : '<span class="fk-n">all free</span>') + '</span>' +
         '</span>')) +
       '</span>' +
+      /* THE DOOR, SAID. The row always opened the floor; now it says so, and says what you do there */
+      '<span class="fgo">' + (n ? 'Reserve' : 'View') + '<i aria-hidden="true">›</i></span>' +
       '</button>';
   /* TOP FLOOR AT THE TOP. The register hands the floors up from the ground,
      which is the right order for a list and the wrong one for a building.
@@ -5372,7 +5406,7 @@ function renderHome() {
   if (aw) { startFilm(); paintChips(); paintInside(); }
   $('ins').hidden = !aw; $('dh-more').hidden = !aw;
   $('dh-3d').hidden = !aw; $('dh-3dc').hidden = !aw;
-  $('dh-leg').hidden = !MINI;
+  $('dh-leg').hidden = false;
   loadMini();
   paintMe();
 

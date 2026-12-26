@@ -2,7 +2,7 @@
  * THE LINK DASHBOARD AND ITS 3D DOOR (26-Dec-2026).
  * Awami's real payload is read through the real function inside a rolled-back transaction (a temporary
  * link, nothing kept); every other call is a stand-in. Checks: no name form when signed in, the floor
- * mini plans, the menu behind the name, the 3D frame built from the payload, and a unit chosen in 3D
+ * reserve rows, the menu behind the name, the 3D frame built from the payload, and a unit chosen in 3D
  * opening its sheet on the link.
  *
  *   node scripts/verify-link-dashboard.js
@@ -51,8 +51,12 @@ const check = (c, m) => { console.log((c ? '  \u2705 ' : '  \u274C ') + m); if (
   console.log('\n\u2500\u2500 screen one');
   check(await page.$eval('#dh-3d', e => !e.hidden), 'View in 3D shown on Awami');
   check(await page.$eval('#name-ask', e => e.hidden), 'no name and mobile form when signed in');
-  const fr = await page.evaluate(() => document.querySelectorAll('#floors .fmap rect.f').length);
-  check(fr === FREE, 'floor mini plans: ' + fr + ' free boxes for ' + FREE + ' free units');
+  /* reserve first (26-Dec-2026): every floor row has its Reserve button, and the rows' free counts add up */
+  const rows = await page.evaluate(() => [...document.querySelectorAll('#floors button[data-f]')].map(b => ({ go: !!b.querySelector('.fgo'), n: +(b.querySelector('.fv.num') || { textContent: 0 }).textContent || 0 })));
+  const fr = rows.reduce((s, r) => s + r.n, 0);
+  check(rows.length > 0 && rows.every(r => r.go), 'every floor row has its Reserve button (' + rows.length + ' floors)');
+  check(fr === FREE, 'floor rows: ' + fr + ' free for ' + FREE + ' free units');
+  check(await page.$eval('.dh-rt b', e => e.offsetHeight > 0 && e.textContent) === 'Reserve your unit', 'the floors say Reserve your unit');
   check(await page.$eval('.dh-n b', e => e.textContent.replace(/,/g, '')) === String(FREE), 'the photo states the free count');
 
   console.log('\n\u2500\u2500 the menu behind the name');
