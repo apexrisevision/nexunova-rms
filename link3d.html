@@ -7,7 +7,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
 <style>
 /* Layout: the architect's render opens full-bleed; "Enter" turns it into a live architectural scale
    model on a black lacquer plinth in a dark gallery: white maquette, frosted-acrylic towers, units lit
@@ -934,25 +934,30 @@ function drawLED(t) {
 }
 
 /* ── labels on every unit roof ── */
-var LPX = SMALL ? 30 : 44, fontsOk = !document.fonts;
+var LPX = SMALL ? 56 : 64, fontsOk = !document.fonts;
 /* WHAT THE DRAWING PRINTS IN EVERY SHOP: the number, the size, and while it is for sale its value. Drawn by
    one function for the floor and for a unit that has been lifted out, so the two always agree. The plan came
    in turned half round, so the text turns with it and reads upright from the front. */
+function shortVal(v) {   // the way a dealer says a price: 1.74 Cr, 85 Lac
+  if (!v) return '';
+  if (v >= 1e7) return (Math.round(v / 1e5) / 100).toFixed(2).replace(/\.?0+$/, '') + ' Cr';
+  return Math.round(v / 1e5) + ' Lac';
+}
 function unitText(g, u, w, h, rot) {
-  var no = u.unit_no, sq = Number(u.a).toLocaleString('en-US') + ' sq ft', val = u.p ? Math.round(u.p).toLocaleString('en-US') : '';
-  var lines = val ? 3 : 2;
-  var f1 = Math.min(w / (no.length * 0.62), h / (lines + 0.6), 26), many = f1 >= 7.5;
-  if (!many) f1 = Math.min(w / (no.length * 0.62), h / 1.3, 26);
-  if (f1 < 5) return;
-  var f2 = Math.min(f1 * 0.78, w / (sq.length * 0.55)), f3 = val ? Math.min(f1 * 0.78, w / (val.length * 0.6)) : 0;
+  var no = u.unit_no, l2 = Math.round(Number(u.a) || 0) + ' sqft' + (u.p ? ' · ' + shortVal(u.p) : '');
   g.rotate(Math.PI); if (rot) g.rotate(-Math.PI / 2);
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = 'rgba(8,10,16,.82)';
-  var gap = f1 * 1.05, top = many ? -gap * (lines - 1) / 2 : 0;
-  g.font = '600 ' + f1.toFixed(1) + 'px "IBM Plex Mono", Consolas, monospace'; g.lineWidth = Math.max(2, f1 * 0.22); g.fillStyle = '#fff';
-  g.strokeText(no, 0, top); g.fillText(no, 0, top);
-  if (!many) return;
-  if (f2 >= 5) { g.font = '500 ' + f2.toFixed(1) + 'px "IBM Plex Sans", "Segoe UI", sans-serif'; g.lineWidth = Math.max(1.6, f2 * 0.22); g.fillStyle = '#f3f5f8'; g.strokeText(sq, 0, top + gap); g.fillText(sq, 0, top + gap); }
-  if (val && f3 >= 5) { g.font = '600 ' + f3.toFixed(1) + 'px "IBM Plex Sans", "Segoe UI", sans-serif'; g.lineWidth = Math.max(1.6, f3 * 0.22); g.fillStyle = '#ffe7a8'; g.strokeText(val, 0, top + gap * 2); g.fillText(val, 0, top + gap * 2); }
+  /* a condensed face, so the number can be as tall as the shop allows; the second line only where it reads */
+  var f1 = Math.min(w / (no.length * 0.5), h * 0.52, 64);
+  if (f1 < 6) return;
+  var f2 = Math.min(f1 * 0.58, w / (l2.length * 0.44)), two = f2 >= 7 && h >= f1 * 1.75;
+  var bh = two ? f1 * 0.98 + f2 * 1.15 : f1 * 1.02, bw = Math.min(w, Math.max(no.length * f1 * 0.5, two ? l2.length * f2 * 0.44 : 0) + f1 * 0.5);
+  g.fillStyle = 'rgba(8,10,16,.62)';
+  g.beginPath(); if (g.roundRect) g.roundRect(-bw / 2, -bh / 2, bw, bh, Math.min(10, f1 * 0.25)); else g.rect(-bw / 2, -bh / 2, bw, bh); g.fill();
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  var y1 = two ? -bh / 2 + f1 * 0.52 : 0;
+  g.font = '700 ' + f1.toFixed(1) + 'px "Barlow Condensed", "Arial Narrow", sans-serif'; g.fillStyle = '#ffffff';
+  g.fillText(no, 0, y1);
+  if (two) { g.font = '600 ' + f2.toFixed(1) + 'px "Barlow Condensed", "Arial Narrow", sans-serif'; g.fillStyle = u.p ? '#ffe39a' : '#dfe3ea'; g.fillText(l2, 0, bh / 2 - f2 * 0.62); }
 }
 function buildLabels(fo) {
   if (fo.labels) return; fo.labels = new THREE.Group(); fo.g.add(fo.labels);
@@ -1004,7 +1009,7 @@ function setLift(u) {
   g.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: SC('#f0d79c'), toneMapped: false, depthTest: false })));
   var s1 = dimSprite('≈ ' + Math.round(u.bw * 10) + ' ft'); s1.position.set(u.cx, y + 0.3, z0 - o); g.add(s1);
   var s2 = dimSprite('≈ ' + Math.round(u.bd * 10) + ' ft'); s2.position.set(x1 + o + 0.2, y + 0.3, u.cz + Z0); g.add(s2);
-  var LS = 90, cw = Math.max(64, Math.ceil(u.bw * LS)), chh = Math.max(64, Math.ceil(u.bd * LS)), lc = document.createElement('canvas'); lc.width = cw; lc.height = chh;
+  var LS = 140, cw = Math.max(64, Math.ceil(u.bw * LS)), chh = Math.max(64, Math.ceil(u.bd * LS)), lc = document.createElement('canvas'); lc.width = cw; lc.height = chh;
   var lgx = lc.getContext('2d'), lw = cw * 0.9, lh = chh * 0.9, lrot = lh > lw * 1.35; if (lrot) { var lt = lw; lw = lh; lh = lt; }
   lgx.translate(cw / 2, chh / 2); unitText(lgx, u, lw, lh, lrot);
   var ltex = new THREE.CanvasTexture(lc); ltex.encoding = THREE.sRGBEncoding; ltex.anisotropy = renderer.capabilities.getMaxAnisotropy();

@@ -2985,6 +2985,66 @@ body.on-home .dh-av{background:rgba(255,255,255,.92);color:#16171a}
 #home > .al .al-c{top:15px;right:14px}
 :root[data-theme="dark"] #home > .al{background:var(--card);box-shadow:0 0 0 1px var(--line)}
 
+/* ── DASHBOARD, second pass (26-Dec-2026) ──────────────────────────────────────────
+   The photo's words sit on a dark wash that runs from the left and the foot, with a soft shadow; one type
+   scale (48-72 number, 22 floor heading, 16 floor name, 13 meta); floor rows as their own cards with a ring
+   showing the share free; quiet motion where it carries meaning. */
+.dh::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(90deg,rgba(6,8,14,.86) 0%,rgba(6,8,14,.62) 38%,rgba(6,8,14,.12) 70%,rgba(6,8,14,0) 100%)}
+.dh::after{background:linear-gradient(180deg,rgba(6,8,14,.55) 0%,rgba(6,8,14,0) 28%,rgba(6,8,14,0) 55%,rgba(6,8,14,.9) 100%);z-index:1}
+.dh-in{z-index:3}
+.dh-k,.dh-n,.dh-l,.dh-s{text-shadow:0 2px 14px rgba(0,0,0,.55)}
+.dh-k{font-size:15px;color:#fff}
+.dh-n b{font-size:clamp(54px,7.4vw,80px);font-weight:600;letter-spacing:-.045em}
+.dh-n span{font-size:clamp(20px,2.4vw,27px);color:rgba(255,255,255,.86)}
+.dh-l{font-size:16px;color:rgba(255,255,255,.9)}
+.dh-s{color:rgba(255,255,255,.88);font-size:12.5px}
+.dh-tr{height:4px;background:rgba(255,255,255,.22)} .dh-tr i{background:linear-gradient(90deg,#9fc0ff,#fff);animation:dhFill 1.4s cubic-bezier(.2,.7,.2,1) both}
+@keyframes dhFill{from{transform:scaleX(0);transform-origin:left}to{transform:scaleX(1);transform-origin:left}}
+.dh-live{background:rgba(10,14,24,.55);border-color:rgba(255,255,255,.22)}
+.dh-live i.dh-ring{width:14px;height:14px;border-radius:50%;animation:none;--k:0;
+  background:conic-gradient(#4ade80 calc(var(--k)*360deg),rgba(255,255,255,.22) 0);-webkit-mask:radial-gradient(circle,transparent 3.5px,#000 4px);mask:radial-gradient(circle,transparent 3.5px,#000 4px)}
+@media (max-width:560px){ .dh::before{background:linear-gradient(180deg,rgba(6,8,14,.25) 0%,rgba(6,8,14,.55) 45%,rgba(6,8,14,.92) 100%)} }
+
+/* the floors: each its own card, a ring for the share free, the plan beneath */
+#home .sec.sec-r{font-size:22px;font-weight:600;letter-spacing:-.02em}
+#home .fl{display:flex;flex-direction:column;gap:10px;background:none;box-shadow:none;padding:0;border:0}
+#home .fl::before,#home .fl::after{display:none}
+#home .fl button{display:flex;align-items:center;gap:16px;width:100%;min-height:0;padding:16px 18px;border-radius:16px;background:var(--card);
+  box-shadow:0 1px 2px rgba(20,16,10,.05),0 10px 26px -16px rgba(20,16,10,.22);border:1px solid transparent;transition:transform .25s var(--ease),box-shadow .25s,border-color .25s}
+@media (hover:hover){ #home .fl button:hover{transform:translateY(-2px);border-color:rgba(29,78,216,.25);box-shadow:0 2px 4px rgba(20,16,10,.05),0 18px 34px -18px rgba(29,78,216,.35)} }
+#home .fl button + button{border-top:1px solid transparent}
+@property --p{syntax:'<number>';inherits:false;initial-value:0}
+#home .fl .fcode{position:relative;flex:none;width:54px;height:54px;min-width:54px;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--sunk) 0);transition:--p 1.2s cubic-bezier(.2,.7,.2,1);animation:dhRing 1.2s cubic-bezier(.2,.7,.2,1) both}
+@keyframes dhRing{from{--p:0}}
+#home .fl .fcode::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--card)}
+#home .fl .fcode b{position:relative;font-size:14px;font-weight:600;color:var(--ink);letter-spacing:0}
+#home .fl .fbody{flex:1;min-width:0}
+#home .fl .fn{font-size:16.5px;font-weight:500;color:var(--ink);letter-spacing:-.01em}
+#home .fl .fp{font-size:12.5px;color:var(--mut) !important;margin-left:8px}
+#home .fl .fv{font-size:24px;font-weight:600;letter-spacing:-.03em;color:var(--ink)}
+#home .fl .fc{font-size:12px;color:var(--mut)}
+#home .fl .fmap{height:40px;margin-top:12px;border-radius:8px}
+#home .fl .fmap rect.f{animation:dhBreathe 3.2s ease-in-out infinite}
+#home .fl .fmap rect.f:nth-child(3n){animation-delay:.8s} #home .fl .fmap rect.f:nth-child(3n+1){animation-delay:1.6s} #home .fl .fmap rect.f:nth-child(5n){animation-delay:2.4s}
+@keyframes dhBreathe{0%,100%{opacity:1}50%{opacity:.62}}
+#home .fl button.empty .fv{font-size:16px;color:var(--mut)}
+@media (max-width:560px){ #home .fl .fn-w{display:flex;flex-direction:column;align-items:flex-start;min-width:0} #home .fl .fp{margin:2px 0 0} #home .fl .fn{white-space:nowrap} #home .fl button{gap:12px;padding:14px} #home .fl .fcode{width:48px;height:48px;min-width:48px} }
+
+/* the side column's live activity */
+.dh-bt{display:flex;align-items:center;gap:8px}
+.dh-pulse{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.5);animation:dhPing2 2s infinite}
+@keyframes dhPing2{70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.dh-ev{display:grid;grid-template-columns:10px minmax(0,1fr);gap:4px 10px;align-items:center;padding:10px 16px;border-top:1px solid var(--line);font-size:13.5px;color:var(--soft);animation:dhIn .5s var(--ease) both}
+.dh-ev i{width:8px;height:8px;border-radius:50%;background:#e11d48}
+.dh-ev.dh-evf i{background:var(--accent)} .dh-ev.dh-evw i{background:#22c55e;animation:dhPing2 2s infinite}
+.dh-ev b{font-weight:600;color:var(--ink)}
+.dh-ev small{grid-column:2;font-size:11.5px;color:var(--mut)}
+@keyframes dhIn{from{opacity:.001;transform:translateY(6px)}to{opacity:1;transform:none}}
+#home .dh-box .ac-t{font-size:15.5px;font-weight:500}
+@media (prefers-reduced-motion:reduce){ #home .fl .fcode{animation:none} #home .fl .fmap rect.f{animation:none} .dh-tr i{animation:none} .dh-pulse,.dh-ev.dh-evw i{animation:none} }
+
 /* the 3D building, over everything */
 #d3{position:fixed;inset:0;z-index:1000;background:#05070d}
 #d3 iframe{display:block;width:100%;height:100%;border:0}
@@ -3170,6 +3230,10 @@ body.d3-on{overflow:hidden}
             <div id="pricerow"></div>
           </div>
           <div id="planrow"></div>
+        </div>
+        <div class="dh-box">
+          <div class="dh-bt"><span class="dh-pulse"></span>Live activity</div>
+          <div id="dh-act-l"></div>
         </div>
         <button type="button" class="dh-3dc" id="dh-3dc" hidden>
           <span class="dh-3di" aria-hidden="true"></span>
@@ -4737,6 +4801,7 @@ function schedule() {
   clearTimeout(TIMER);
   if (document.hidden) return;
   TIMER = setTimeout(function () { load(false).then(schedule); }, 120000);
+  NEXT_AT = Date.now() + 120000;
 }
 document.addEventListener('visibilitychange', function () {
   if (document.hidden) { clearTimeout(TIMER); return; }
@@ -4881,6 +4946,34 @@ function miniPlan(f) {
     m.u.map(function (b) { return '<rect x="' + b[1] + '" y="' + b[2] + '" width="' + b[3] + '" height="' + b[4] + '" rx="2"' + (st[norm(b[0])] ? ' class="f"' : '') + '/>'; }).join('') +
     '</svg></span>';
 }
+/* ── LIVE ON SCREEN ONE (26-Dec-2026) ─────────────────────────────────────
+   The count runs up to its new value whenever it changes; the pill counts down to the next reading; units
+   that changed since the page was opened are listed with how long ago; free shops in the floor plans breathe. */
+var LAST_AV = null, NEXT_AT = 0, SEEN = null, RECENT = [];
+function countUp(el, from, to) {
+  if (!el) return; if (from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = num0(to); return; }
+  var t0 = null; requestAnimationFrame(function step(t) { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / 1100), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = num0(Math.round(from + (to - from) * e)); if (k < 1) requestAnimationFrame(step); });
+}
+function noteChanges() {
+  var now = {}, out = [];
+  (P.floors || []).forEach(function (f) { (f.units || []).forEach(function (u) { now[u.n] = u.s === 'available' ? 'free' : (u.k || 'taken'); }); });
+  if (SEEN) Object.keys(now).forEach(function (n) { if (SEEN[n] && SEEN[n] !== now[n]) out.push({ n: n, to: now[n], at: Date.now() }); });
+  SEEN = now;
+  if (out.length) RECENT = out.concat(RECENT).slice(0, 6);
+}
+function agoSay(t) { var m = Math.floor((Date.now() - t) / 60000); return m < 1 ? 'just now' : m === 1 ? '1 min ago' : m < 60 ? m + ' min ago' : Math.floor(m / 60) + ' h ago'; }
+function paintActivity() {
+  var el = $('dh-act-l'); if (!el) return;
+  var html = RECENT.length ? RECENT.map(function (r) {
+    return '<div class="dh-ev' + (r.to === 'free' ? ' dh-evf' : '') + '"><i></i><span><b>' + esc(r.n) + '</b> ' + (r.to === 'free' ? 'is free again' : 'is now ' + esc(r.to)) + '</span><small>' + agoSay(r.at) + '</small></div>';
+  }).join('') : '<div class="dh-ev dh-evw"><i></i><span>Watching the building</span><small>changes appear here as the desk works</small></div>';
+  if (el.__h !== html) { el.innerHTML = html; el.__h = html; }   /* only when it changes, or the rows would keep re-entering */
+}
+setInterval(function () {
+  var r = $('dh-ring'); if (r && NEXT_AT) { var left = Math.max(0, NEXT_AT - Date.now()); r.style.setProperty('--k', (1 - left / 120000).toFixed(3)); r.title = 'Next reading in ' + Math.ceil(left / 1000) + 's'; }
+  paintActivity();
+}, 1000);
 function isAwami() { return slug(P && P.project) === 'awami-market'; }
 /* the menu behind the name */
 (function () {
@@ -5004,7 +5097,7 @@ function renderHome() {
       /* THE CODE ITS OWN UNITS CARRY, in the dark block the news band uses at
          its head. LG-01 gives LG, 4F-01 gives 4F — the same string a dealer
          types into the search field above, so the row needs no explaining. */
-      '<span class="fcode">' + esc(floorCode(f)) + '</span>' +
+      '<span class="fcode" style="--p:' + (t ? Math.round(n * 100 / t) : 0) + '"><b>' + esc(floorCode(f)) + '</b></span>' +
       '<span class="fbody">' +
         '<span class="fh-r">' +
           '<span class="fn-w"><span class="fn">' + esc(f.floor_label) + '</span>' +
@@ -5086,7 +5179,10 @@ function renderHome() {
       '<span class="ac-x"><i></i></span>' +
     '</button>';
 
+  noteChanges();
   paintHero(av, tot);
+  countUp($('dh-cnt'), LAST_AV == null ? 0 : LAST_AV, av); LAST_AV = av;
+  paintActivity();
   var aw = isAwami();
   $('dh').classList.toggle('dh-photo', aw);
   $('dh-3d').hidden = !aw; $('dh-3dc').hidden = !aw;
@@ -5703,8 +5799,8 @@ function paintHero(av, tot) {
   var hr = new Date().getHours(), first = (AUTH && AUTH.signed_in && AUTH.name) ? String(AUTH.name).trim().split(/\s+/)[0] : '';
   $('hero').innerHTML =
     '<div class="dh-k"><span>' + (hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening') +
-      (first ? ', ' + esc(first) : '') + '</span><span class="dh-live"><i></i><span class="hd-u" id="upd"></span></span></div>' +
-    '<div class="dh-n"><b class="num hero-n">' + num0(av) + '</b><span>units available</span></div>' +
+      (first ? ', ' + esc(first) : '') + '</span><span class="dh-live"><i class="dh-ring" id="dh-ring"></i><span class="hd-u" id="upd"></span></span></div>' +
+    '<div class="dh-n"><b class="num hero-n" id="dh-cnt" data-to="' + av + '">' + num0(LAST_AV == null ? av : LAST_AV) + '</b><span>units available</span></div>' +
     '<div class="dh-l">of ' + num0(tot) + ' in the building</div>' +
     '<div class="dh-s"><span>' + pct + '% open</span><span class="dh-tr"><i style="width:' + fw.toFixed(1) + '%"></i></span>' +
       '<span>' + (Math.round((100 - pct) * 10) / 10) + '% booked</span></div>';
