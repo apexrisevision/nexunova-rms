@@ -197,24 +197,27 @@ body.touring #rail,body.touring #stats,body.touring #card,body.touring #fh{opaci
 #cap button:hover{border-color:var(--brass)}
 @media (max-width:760px){
   /* phone, portrait: one scrolling row of controls on top, the floor strip and a compact count at the bottom */
-  #top{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:7px 8px 7px 12px;left:max(10px, env(safe-area-inset-left,0px));right:max(10px, env(safe-area-inset-right,0px));scrollbar-width:none;border-radius:14px}
-  #top::-webkit-scrollbar{display:none}
-  #top{-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent);padding-right:28px}
+  /* phone, portrait: TWO ROWS, so every control is in sight. Row one: back, the name, renders, help.
+     Row two: find, outside/inside, night, tour. TV mode is for an office screen, not a phone. */
+  #top{flex-wrap:wrap;gap:6px;padding:7px 8px;left:max(10px, env(safe-area-inset-left,0px));right:max(10px, env(safe-area-inset-right,0px));border-radius:14px}
   #top > *{flex:0 0 auto}
-  .brand{margin-right:4px} .brand b{font-size:15px} .brand span{font-size:9px;letter-spacing:.14em}
-  #q{width:84px;padding:7px 8px} .tb{padding:7px 10px} .seg button{padding:6px 9px}
+  #b-back{order:1} .brand{order:2;margin-right:auto} #b-gal{order:3} #b-help{order:4}
+  #q{order:5;flex:1 1 60px;min-width:60px;width:auto;padding:7px 8px} #top .seg{order:6} #b-sky{order:7} #b-tour{order:8}
+  #b-tv{display:none}
+  .brand b{font-size:15px} .brand span{display:none}
+  .tb{padding:7px 10px} .seg button{padding:6px 9px}
   #rail{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);transform:none;flex-direction:row;overflow-x:auto;left:max(10px, env(safe-area-inset-left,0px));right:max(10px, env(safe-area-inset-right,0px));padding:4px;scrollbar-width:none}
   #rail::-webkit-scrollbar{display:none}
   .rail-h{display:none} #rail button{min-width:0;padding:7px 10px;gap:6px;flex:0 0 auto} #rail .fn{display:none}
   #stats{left:max(10px, env(safe-area-inset-left,0px));right:max(10px, env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 10px);padding:8px 12px;gap:6px;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}
   .num b{font-size:18px} .num span{font-size:9.5px} .nums{gap:14px}
   .cb .eyebrow{display:none} #leg{display:none}
-  #fh{top:calc(env(safe-area-inset-top,0px) + 66px);bottom:auto;left:max(10px, env(safe-area-inset-left,0px));right:max(10px, env(safe-area-inset-right,0px));min-width:0;transform:translateY(-8px);padding:8px 12px}
+  #fh{top:calc(env(safe-area-inset-top,0px) + 110px);bottom:auto;left:max(10px, env(safe-area-inset-left,0px));right:max(10px, env(safe-area-inset-right,0px));min-width:0;transform:translateY(-8px);padding:8px 12px}
   #fh.on{transform:none} #fh .t b{font-size:20px} #fh .t span{font-size:12px} #fh .k{display:none}
   #card{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);left:max(10px, env(safe-area-inset-left,0px));right:max(10px, env(safe-area-inset-right,0px));width:auto;max-height:52vh;overflow-y:auto;transform:translateY(20px);padding:16px}
   #card.on{transform:none} .c-u{font-size:26px}
   body.card-open #rail, body.card-open #stats{opacity:0;pointer-events:none}
-  #tick{top:calc(env(safe-area-inset-top,0px) + 66px);font-size:12px}
+  #tick{top:calc(env(safe-area-inset-top,0px) + 110px);font-size:12px}
   #intro .ph{background-position:58% center}
   .in-c{left:max(20px, env(safe-area-inset-left,0px));right:max(20px, env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 5vh);gap:10px}
   .in-n{gap:20px}
@@ -932,6 +935,25 @@ function drawLED(t) {
 
 /* ── labels on every unit roof ── */
 var LPX = SMALL ? 30 : 44, fontsOk = !document.fonts;
+/* WHAT THE DRAWING PRINTS IN EVERY SHOP: the number, the size, and while it is for sale its value. Drawn by
+   one function for the floor and for a unit that has been lifted out, so the two always agree. The plan came
+   in turned half round, so the text turns with it and reads upright from the front. */
+function unitText(g, u, w, h, rot) {
+  var no = u.unit_no, sq = Number(u.a).toLocaleString('en-US') + ' sq ft', val = u.p ? Math.round(u.p).toLocaleString('en-US') : '';
+  var lines = val ? 3 : 2;
+  var f1 = Math.min(w / (no.length * 0.62), h / (lines + 0.6), 26), many = f1 >= 7.5;
+  if (!many) f1 = Math.min(w / (no.length * 0.62), h / 1.3, 26);
+  if (f1 < 5) return;
+  var f2 = Math.min(f1 * 0.78, w / (sq.length * 0.55)), f3 = val ? Math.min(f1 * 0.78, w / (val.length * 0.6)) : 0;
+  g.rotate(Math.PI); if (rot) g.rotate(-Math.PI / 2);
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = 'rgba(8,10,16,.82)';
+  var gap = f1 * 1.05, top = many ? -gap * (lines - 1) / 2 : 0;
+  g.font = '600 ' + f1.toFixed(1) + 'px "IBM Plex Mono", Consolas, monospace'; g.lineWidth = Math.max(2, f1 * 0.22); g.fillStyle = '#fff';
+  g.strokeText(no, 0, top); g.fillText(no, 0, top);
+  if (!many) return;
+  if (f2 >= 5) { g.font = '500 ' + f2.toFixed(1) + 'px "IBM Plex Sans", "Segoe UI", sans-serif'; g.lineWidth = Math.max(1.6, f2 * 0.22); g.fillStyle = '#f3f5f8'; g.strokeText(sq, 0, top + gap); g.fillText(sq, 0, top + gap); }
+  if (val && f3 >= 5) { g.font = '600 ' + f3.toFixed(1) + 'px "IBM Plex Sans", "Segoe UI", sans-serif'; g.lineWidth = Math.max(1.6, f3 * 0.22); g.fillStyle = '#ffe7a8'; g.strokeText(val, 0, top + gap * 2); g.fillText(val, 0, top + gap * 2); }
+}
 function buildLabels(fo) {
   if (fo.labels) return; fo.labels = new THREE.Group(); fo.g.add(fo.labels);
   var F = fo.F, x0 = -F.w / 2 - 0.7, xw = F.w + 1.4, z0 = Z0 - 0.7, zl = F.len + 1.4, tiles = Math.ceil(zl * LPX / 2048), tl = zl / tiles;
@@ -941,15 +963,7 @@ function buildLabels(fo) {
     fo.list.forEach(function (u) {
       var cz = u.cz + Z0; if (cz < tz - 2 || cz > tz + tl + 2) return;
       var X = (u.cx - x0) * LPX, Y = (cz - tz) * LPX, w = u.bw * LPX * 0.9, h = u.bd * LPX * 0.9, rot = h > w * 1.35; if (rot) { var tmp = w; w = h; h = tmp; }
-      var no = u.unit_no, sq = Number(u.a).toLocaleString('en-US') + ' sq ft';
-      var f1 = Math.min(w / (no.length * 0.62), h / 2.5, 26), two = f1 >= 7.5; if (!two) f1 = Math.min(w / (no.length * 0.62), h / 1.3, 26); if (f1 < 5) return;
-      var f2 = Math.min(f1 * 0.78, w / (sq.length * 0.55));
-      /* the plan came in turned half round, so its labels turn with it and read upright from the front */
-      g.save(); g.translate(X, Y); g.rotate(Math.PI); if (rot) g.rotate(-Math.PI / 2);
-      g.font = '600 ' + f1.toFixed(1) + 'px "IBM Plex Mono", Consolas, monospace'; g.lineWidth = Math.max(2, f1 * 0.22); g.strokeStyle = 'rgba(8,10,16,.82)'; g.fillStyle = '#fff';
-      var y1 = two ? -f1 * 0.42 : 0; g.strokeText(no, 0, y1); g.fillText(no, 0, y1);
-      if (two && f2 >= 5) { g.font = '500 ' + f2.toFixed(1) + 'px "IBM Plex Sans", "Segoe UI", sans-serif'; g.lineWidth = Math.max(1.6, f2 * 0.22); g.fillStyle = '#f3f5f8'; g.strokeText(sq, 0, f1 * 0.55); g.fillText(sq, 0, f1 * 0.55); }
-      g.restore();
+      g.save(); g.translate(X, Y); unitText(g, u, w, h, rot); g.restore();
     });
     var tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
     var m = new THREE.Mesh(new THREE.PlaneGeometry(xw, tl), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
@@ -990,6 +1004,12 @@ function setLift(u) {
   g.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: SC('#f0d79c'), toneMapped: false, depthTest: false })));
   var s1 = dimSprite('≈ ' + Math.round(u.bw * 10) + ' ft'); s1.position.set(u.cx, y + 0.3, z0 - o); g.add(s1);
   var s2 = dimSprite('≈ ' + Math.round(u.bd * 10) + ' ft'); s2.position.set(x1 + o + 0.2, y + 0.3, u.cz + Z0); g.add(s2);
+  var LS = 90, cw = Math.max(64, Math.ceil(u.bw * LS)), chh = Math.max(64, Math.ceil(u.bd * LS)), lc = document.createElement('canvas'); lc.width = cw; lc.height = chh;
+  var lgx = lc.getContext('2d'), lw = cw * 0.9, lh = chh * 0.9, lrot = lh > lw * 1.35; if (lrot) { var lt = lw; lw = lh; lh = lt; }
+  lgx.translate(cw / 2, chh / 2); unitText(lgx, u, lw, lh, lrot);
+  var ltex = new THREE.CanvasTexture(lc); ltex.encoding = THREE.sRGBEncoding; ltex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  var lpl = new THREE.Mesh(new THREE.PlaneGeometry(u.bw, u.bd), new THREE.MeshBasicMaterial({ map: ltex, transparent: true, depthWrite: false, toneMapped: false }));
+  lpl.rotation.x = -Math.PI / 2; lpl.position.set(u.cx, UH + 0.02, u.cz + Z0); lpl.renderOrder = 4; g.add(lpl);
   floorObjs[u.floor].g.add(g); lift = { g: g, u: u, t: 0 };
 }
 var BEAM = canvas(4, 256, function (g) { var gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.7, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,.9)'); g.fillStyle = gr; g.fillRect(0, 0, 4, 256); });
@@ -1023,6 +1043,13 @@ function floorHUD(fo) {
 }
 /* where the camera must be to see the whole floor from above, filling the screen */
 var FV = null, FOLLOW = true;   // FV: how far an open floor may be scrolled; FOLLOW: the view is being steered, not held by a hand
+/* A FOUND UNIT IS BROUGHT INTO SIGHT: the open floor scrolls so the unit sits in the upper part of the screen,
+   clear of the card that opens under it, held inside the floor's own length. */
+function scrollTo3(u) {
+  if (!FV || !camGoal) return;
+  var want = u.cz + Z0 - (FV.wide ? 0 : FV.vis * 0.18), z = Math.min(FV.zmax, Math.max(FV.zmin, want)), dz = z - tgtGoal.z;
+  tgtGoal.z += dz; camGoal.z += dz;
+}
 function topView(fo) {
   var F = fo.F, c = new THREE.Vector3(PULLX, LIFTY, Z0 + F.len / 2), vf = THREE.MathUtils.degToRad(camera.fov) / 2, asp = camera.aspect;
   var wide = asp >= 0.9, long_ = F.len + 3, short_ = F.w + 3;
@@ -1042,7 +1069,7 @@ function topView(fo) {
   if (wide) { c.z -= (padL / 2 / iw) * visW; c.x += ((padT - padB) / 2 / ih) * visH; }
   else { c.z += ((padT - padB) / 2 / ih) * visH; }
   if (span <= 0) c.z += (long_ - visLen) / 2;
-  FV = { x: c.x, zmin: c.z, zmax: c.z + span };
+  FV = { x: c.x, zmin: c.z, zmax: c.z + span, vis: visLen, wide: wide };
   var off = wide ? new THREE.Vector3(-Math.sin(tilt) * d, Math.cos(tilt) * d, 0) : new THREE.Vector3(0, Math.cos(tilt) * d, -Math.sin(tilt) * d);
   return { t: c, p: c.clone().add(off) };
 }
@@ -1051,6 +1078,8 @@ function fingers(mapLike) {
   controls.mouseButtons = mapLike ? { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE } : { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
 }
 function setFocus(fo, keepCard) {
+  $('b-back').textContent = fo ? '← All floors' : '← Dashboard'; $('b-back').setAttribute('aria-label', fo ? 'Back to all floors' : 'Back to the dashboard');
+  if (!!fo !== !!focus) post({ type: 'awami3d-focus', on: !!fo });
   fingers(!!fo); FOLLOW = true; if (!fo) FV = null;
   focus = fo; controls.autoRotate = false;
   allBtn.setAttribute('aria-pressed', fo ? 'false' : 'true'); floorBtns.forEach(function (b) { b.setAttribute('aria-pressed', b._fo === fo ? 'true' : 'false'); });
@@ -1143,7 +1172,7 @@ $('q').addEventListener('keydown', function (e) {
   var k = this.value.trim().toUpperCase().replace(/\s+/g, ''); if (!k) return;
   var u = units.find(function (x) { return x.unit_no.toUpperCase() === k; }) || units.find(function (x) { return x.unit_no.toUpperCase().indexOf(k) === 0; });
   if (!u || u.floor == null) { toast('No unit called ' + this.value.trim()); return; }
-  setFocus(floorObjs[u.floor], true); openCard(u);
+  setFocus(floorObjs[u.floor], true); openCard(u); scrollTo3(u);
 });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (sel) closeCard(); else if (focus) setFocus(null); } });
 
@@ -1318,6 +1347,7 @@ cv.addEventListener('pointerdown', function () { if (TOUR && !TOUR.paused) tourP
    The link page refreshes its own data every couple of minutes; this page asks it for the latest every
    half minute and repaints any unit whose status has changed, with a ripple and a line saying so. */
 var LBL = { AVAILABLE: 'free again', HOLD: 'on V.Hold', RESERVED: 'reserved', SOLD: 'sold', SOLD_ENTRY_PENDING: 'sold', PAGRI: 'sold (P)', LANDOWNER: 'landowner', DEAD: 'not for sale' };
+window.__unfocus3d = function () { if (!focus) return false; setFocus(null); return true; };
 window.__apply3d = function (pl) {
   var by = {}; (pl.floors || []).forEach(function (f) { (f.units || []).forEach(function (r) { by[String(r.n).toUpperCase()] = r; }); });
   var ch = [];
@@ -1328,6 +1358,7 @@ window.__apply3d = function (pl) {
     if (sc !== u.sc) { u.sc = sc; ch.push(u); }
   });
   if (!ch.length) return;
+  ch.forEach(function (u) { var fo = floorObjs[u.floor]; if (fo && fo.labels) { fo.g.remove(fo.labels); fo.labels = null; } });
   counts(); if (focus) floorHUD(focus); if (sel) openCard(sel);
   ch.forEach(function (u) { paintUnit(u, 0.85); if (u.vn) ripple(u); setTimeout(function () { paintUnit(u, u === sel ? 0.3 : 0); }, 1400); });
   var el = $('tick');
@@ -1370,6 +1401,7 @@ function post(msg) { try { if (window.parent && window.parent !== window) window
 var started = false;
 window.addEventListener('message', function (e) {
   if (e.origin === location.origin && e.data && e.data.type === 'awami3d-update' && window.__apply3d) { window.__apply3d(e.data.payload || {}); return; }
+  if (e.origin === location.origin && e.data && e.data.type === 'awami3d-unfocus' && window.__unfocus3d) { window.__unfocus3d(); return; }
   if (e.origin !== location.origin || !e.data || e.data.type !== 'awami3d' || started) return;
   started = true;
   var opt = { approver: !!e.data.approver, name: e.data.name || '' };
@@ -1378,7 +1410,7 @@ window.addEventListener('message', function (e) {
       var D = buildData(e.data.payload || {}, plans, opt); document.getElementById('wait').hidden = true; start3d(D, opt); })
     .catch(function () { document.getElementById('wait').textContent = 'Could not load the building. Close and try again.'; });
 });
-document.getElementById('b-back').onclick = function () { post({ type: 'awami3d-close' }); };
+document.getElementById('b-back').onclick = function () { if (window.__unfocus3d && window.__unfocus3d()) return; post({ type: 'awami3d-close' }); };
 if (window.parent === window) document.getElementById('wait').textContent = 'Open the 3D building from the reservation link.';
 else post({ type: 'awami3d-ready' });
 </script>

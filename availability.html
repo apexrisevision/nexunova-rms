@@ -4908,21 +4908,42 @@ function paintMe() {
 /* THE 3D BUILDING, opened over the page in a frame of its own (link3d.html). It is handed the payload
    this page already holds, and hands back a unit number when one is tapped, which opens here the way
    the search does. */
+/* THE PHONE'S BACK STEPS OUT, IT DOES NOT LEAVE. Opening the building, and lifting a floor out inside it, each
+   add a step to the browser's history; Back takes a floor out first, then the building, and lands here. */
+var D3F = false;
 function open3D() {
   if ($('d3')) return;
+  try { history.pushState({ d3: 1 }, ''); } catch (e) {}
+  D3F = false;
   var w = document.createElement('div'); w.id = 'd3';
   w.innerHTML = '<iframe src="/link3d.html" title="Awami Market in 3D" allow="fullscreen"></iframe>';
   document.body.appendChild(w); document.body.classList.add('d3-on');
 }
-function close3D() { var w = $('d3'); if (w) w.remove(); document.body.classList.remove('d3-on'); }
+function close3D() { var w = $('d3'); if (w) w.remove(); document.body.classList.remove('d3-on'); D3F = false; }
+/* leaving by a button: walk the history back over the steps the building added */
+function leave3D() {
+  var st = history.state || {};
+  close3D();
+  if (st.d3) { try { history.go(st.fl ? -2 : -1); } catch (e) {} }
+}
+window.addEventListener('popstate', function (e) {
+  if (!$('d3')) return;
+  var st = e.state || {};
+  if (D3F && !st.fl) { D3F = false; var f = $('d3').querySelector('iframe'); if (f) f.contentWindow.postMessage({ type: 'awami3d-unfocus' }, location.origin); return; }
+  if (!st.d3) close3D();
+});
 window.addEventListener('message', function (e) {
   if (e.origin !== location.origin || !e.data || !$('d3')) return;
   var fr = $('d3').querySelector('iframe');
   if (e.data.type === 'awami3d-ready' && fr) fr.contentWindow.postMessage({ type: 'awami3d', payload: P, approver: !!(AUTH && AUTH.approver), name: AUTH && AUTH.name || '' }, location.origin);
   if (e.data.type === 'awami3d-poll' && fr) fr.contentWindow.postMessage({ type: 'awami3d-update', payload: P }, location.origin);
-  if (e.data.type === 'awami3d-close') close3D();
+  if (e.data.type === 'awami3d-focus') {
+    if (e.data.on && !D3F) { D3F = true; try { history.pushState({ d3: 1, fl: 1 }, ''); } catch (x) {} }
+    else if (!e.data.on && D3F) { D3F = false; if (history.state && history.state.fl) { try { history.back(); } catch (x) {} } }
+  }
+  if (e.data.type === 'awami3d-close') leave3D();
   if (e.data.type === 'awami3d-open') {
-    close3D();
+    leave3D();
     var h = findUnit(String(e.data.unit || '')); if (!h) return;
     /* a free unit opens its sheet the way a search hit does; a taken one opens its floor */
     if (h.u.s === 'available') openSheet(h.u.n, h.fi); else openFloor(h.fi);
