@@ -33,6 +33,98 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 .eyebrow{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
 
+/* ── STEP INSIDE (26-Dec-2026): explore sheet, viewer, markers on the model, unit schedule ── */
+#exp{position:fixed;inset:0;z-index:15;background:rgba(4,5,9,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow-y:auto;
+  padding-block:calc(env(safe-area-inset-top,0px) + 22px) calc(env(safe-area-inset-bottom,0px) + 22px)}
+.exp-w{max-width:1200px;margin:0 auto}
+.exp-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.exp-h b{display:block;font-family:var(--f-disp);font-size:34px;font-weight:600;letter-spacing:-.02em;margin-top:4px}
+.exp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.exp-g button{position:relative;border:0;padding:0;border-radius:16px;overflow:hidden;aspect-ratio:4/3;background:#111;text-align:left;max-width:100%;
+  box-shadow:0 18px 40px -18px rgba(0,0,0,.8);opacity:0;transform:translateY(14px);animation:expIn .6s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--k) * 55ms)}
+@keyframes expIn{to{opacity:1;transform:none}}
+.exp-g button > i{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.exp-g button:hover > i{transform:scale(1.07)}
+.exp-g button::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.82))}
+.exp-g .et{position:absolute;z-index:1;left:16px;right:16px;bottom:14px}
+.exp-g .et b{display:block;font-family:var(--f-disp);font-size:21px;font-weight:600}
+.exp-g .et span{display:block;font-size:12.5px;color:rgba(255,255,255,.78);margin-top:3px}
+.exp-g .ec{position:absolute;z-index:1;top:12px;left:12px;display:flex;gap:6px}
+.exp-g .ec em{font-style:normal;font-size:11px;padding:4px 9px;border-radius:999px;background:rgba(10,12,18,.6);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.18)}
+.exp-g .ec em.v{color:#1d1406;background:linear-gradient(180deg,#f3d99c,#c9963c);border:0}
+#vw{position:fixed;inset:0;z-index:17;background:#000;overflow:hidden;padding:0;touch-action:pan-y}
+.vw-bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(36px) brightness(.45);transform:scale(1.1);transition:background-image .8s}
+.vw-st{position:absolute;inset:0}
+.vw-st > *{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1s ease}
+.vw-st > .on{opacity:1}
+.vw-st > div{background-size:contain;background-repeat:no-repeat;background-position:center}
+.vw-st > video{object-fit:contain;background:transparent}
+@media (min-aspect-ratio:4/3){ .vw-st > div{background-size:cover} .vw-st > video{object-fit:cover} }
+.vw-st > div.on.k0{animation:vwK0 7s ease-out both} .vw-st > div.on.k1{animation:vwK1 7s ease-out both} .vw-st > div.on.k2{animation:vwK2 7s ease-out both}
+@keyframes vwK0{from{transform:scale(1.02)}to{transform:scale(1.12) translate(-1.5%,-1%)}}
+@keyframes vwK1{from{transform:scale(1.12) translate(1.5%,0)}to{transform:scale(1.03)}}
+@keyframes vwK2{from{transform:scale(1.04) translate(0,1.5%)}to{transform:scale(1.13) translate(1%,-1%)}}
+.vw-sh{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 58%,rgba(0,0,0,.78) 100%)}
+.vw-top{position:absolute;z-index:2;top:calc(env(safe-area-inset-top,0px) + 14px);left:max(16px, env(safe-area-inset-left,0px));right:max(16px, env(safe-area-inset-right,0px));display:flex;justify-content:space-between;align-items:center}
+.vw-c{font-family:var(--f-mono);font-size:12px;color:rgba(255,255,255,.8)}
+.vw-cap{position:absolute;z-index:2;left:max(20px, env(safe-area-inset-left,0px));right:max(20px, env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 104px);max-width:640px}
+.vw-cap .eyebrow{color:var(--brass2)}
+.vw-t{font-family:var(--f-disp);font-size:clamp(24px,4vw,42px);font-weight:600;letter-spacing:-.02em;line-height:1.1;margin-top:6px;text-shadow:0 2px 20px rgba(0,0,0,.6);animation:vwT .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes vwT{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.vw-pg{height:2px;width:120px;background:rgba(255,255,255,.25);margin-top:14px;border-radius:2px;overflow:hidden}
+.vw-pg i{display:block;height:100%;width:0;background:var(--brass2)}
+.vw-pg i.run{animation:vwPg var(--d,5s) linear forwards}
+@keyframes vwPg{to{width:100%}}
+.vw-a{position:absolute;z-index:2;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.25);
+  background:rgba(10,12,18,.45);backdrop-filter:blur(8px);font-size:26px;line-height:1;display:grid;place-items:center}
+.vw-pv{left:max(16px, env(safe-area-inset-left,0px))} .vw-nx{right:max(16px, env(safe-area-inset-right,0px))}
+.vw-s{position:absolute;z-index:2;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;
+  padding-left:max(20px, env(safe-area-inset-left,0px));padding-right:max(20px, env(safe-area-inset-right,0px))}
+.vw-s::-webkit-scrollbar{display:none}
+.vw-s button{position:relative;flex:0 0 auto;width:96px;height:60px;border-radius:10px;border:0;padding:0;background:#222 center/cover no-repeat;opacity:.55;transition:opacity .3s, box-shadow .3s}
+.vw-s button.on{opacity:1;box-shadow:0 0 0 2px var(--brass2)}
+.vw-s button.v::after{content:"▶";position:absolute;inset:0;display:grid;place-items:center;font-size:16px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+/* a phone held upright: the picture fills the height and the camera walks across it */
+@media (max-aspect-ratio:3/4){ .vw-st > div{background-size:auto 66%;background-position:0% 44%} .vw-st > div.on.k0,.vw-st > div.on.k2{animation:vwPan 6s ease-in-out both} .vw-st > div.on.k1{animation:vwPan 6s ease-in-out both reverse} }
+@keyframes vwPan{from{background-position:0% 44%}to{background-position:100% 44%}}
+@media (max-width:760px){ .vw-a{display:none} .vw-s button{width:72px;height:46px} .vw-cap{bottom:calc(env(safe-area-inset-bottom,0px) + 80px)} }
+/* markers on the model */
+#pins{position:fixed;inset:0;z-index:4;pointer-events:none}
+#pins[hidden]{display:none}
+.pin{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;border:1px solid rgba(240,215,156,.45);
+  background:rgba(12,14,20,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font-size:12.5px;white-space:nowrap;will-change:transform;transition:opacity .3s}
+.pin i{position:relative;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#fff3cf 0 30%,#e0ad52 31% 100%);flex:none}
+.pin i::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(240,200,110,.8);animation:pinP 2.2s ease-out infinite}
+@keyframes pinP{from{transform:scale(.6);opacity:1}to{transform:scale(1.6);opacity:0}}
+.pin:hover{background:rgba(30,26,16,.85);border-color:var(--brass2)}
+.pin.off{opacity:0;pointer-events:none}
+@media (max-width:760px){ .pin{font-size:11.5px;padding:4px 10px 4px 4px} .pin i{width:18px;height:18px} }
+/* the unit schedule of an open floor */
+#us{right:max(16px, env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 84px);width:290px;max-height:calc(100% - 200px);display:flex;flex-direction:column;padding:0;overflow:hidden}
+.us-h{padding:14px 16px 10px;border-bottom:1px solid var(--line2)}
+.us-h b{font-family:var(--f-disp);font-size:18px;font-weight:600}
+.us-h .m{font-size:12px;color:var(--mut);margin-top:3px}
+.us-f{display:flex;gap:6px;margin-top:10px}
+.us-f button{border:1px solid var(--line2);background:none;border-radius:999px;padding:4px 11px;font-size:12px;color:var(--mut)}
+.us-f button[aria-pressed="true"]{background:rgba(216,180,106,.16);border-color:rgba(216,180,106,.6);color:var(--ink)}
+.us-l{overflow-y:auto;padding:4px 6px 8px;scrollbar-width:thin}
+.us-l button{display:grid;grid-template-columns:10px 1fr auto;gap:10px;align-items:center;width:100%;border:0;background:none;padding:8px 10px;border-radius:9px;text-align:left;font-size:13px}
+.us-l button:hover{background:rgba(255,255,255,.06)}
+.us-l i{width:8px;height:8px;border-radius:50%}
+.us-l b{font-family:var(--f-mono);font-weight:600}
+.us-l small{color:var(--mut);font-size:11.5px;margin-left:8px}
+.us-l em{font-style:normal;font-size:11.5px;color:var(--mut);text-align:right}
+.us-l em.f{color:var(--free)}
+.us-x{display:none}
+body.card-open #us, body.touring #us, body.tv #us{display:none}
+@media (max-width:760px){
+  #us{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);left:max(10px, env(safe-area-inset-left,0px));right:max(10px, env(safe-area-inset-right,0px));width:auto;max-height:46vh;transform:translateY(calc(100% - 50px));transition:transform .35s}
+  #us.open{transform:none}
+  .us-x{display:block;position:absolute;right:12px;top:12px;border:0;background:rgba(255,255,255,.08);border-radius:999px;padding:5px 10px;font-size:12px}
+  body.us-open #rail, body.us-open #stats{opacity:0;pointer-events:none}
+}
+@media (prefers-reduced-motion:reduce){ .exp-g button{animation:none;opacity:1;transform:none} .vw-st > div.on{animation:none!important} .pin i::after{animation:none} }
+
 /* intro */
 #intro{position:fixed;inset:0;z-index:20;overflow:hidden;background:#000;transition:opacity 1.6s ease, visibility 1.6s}
 #intro.gone{opacity:0;visibility:hidden}
@@ -277,7 +369,7 @@ body.touring #rail,body.touring #stats,body.touring #card,body.touring #fh{opaci
   <button type="button" class="tb" id="b-sky">☾ Night</button>
   <button type="button" class="tb gold" id="b-tour">▶ Tour</button>
   <button type="button" class="tb" id="b-help" aria-label="How to move around">?</button>
-  <button type="button" class="tb" id="b-gal">Renders</button>
+  <button type="button" class="tb gold" id="b-gal">Explore</button>
   <button type="button" class="tb" id="b-tv">TV mode</button>
 </header>
 
@@ -319,6 +411,17 @@ body.touring #rail,body.touring #stats,body.touring #card,body.touring #fh{opaci
   <div class="gal-h"><b>Awami Market · renders</b><button type="button" class="tb" id="gal-x">Close</button></div>
   <div class="gal-g" id="gal-g"></div></div></section>
 <div id="big" hidden><img id="big-i" alt=""></div>
+<section id="exp" hidden aria-label="Explore Awami Market"><div class="exp-w">
+  <div class="exp-h"><div><div class="eyebrow">Awami Market · Karkhano, Peshawar</div><b>Step inside</b></div><button type="button" class="tb" id="exp-x">Close</button></div>
+  <div class="exp-g" id="exp-g"></div></div></section>
+<section id="vw" hidden aria-label="Inside view">
+  <div class="vw-bg" id="vw-bg"></div><div class="vw-st" id="vw-st"></div><div class="vw-sh"></div>
+  <div class="vw-top"><button type="button" class="tb" id="vw-x">← 3D building</button><span class="vw-c" id="vw-c"></span></div>
+  <div class="vw-cap"><div class="eyebrow" id="vw-k"></div><div class="vw-t" id="vw-t"></div><div class="vw-pg" id="vw-pg"><i></i></div></div>
+  <button type="button" class="vw-a vw-pv" id="vw-pv" aria-label="Previous">‹</button><button type="button" class="vw-a vw-nx" id="vw-nx" aria-label="Next">›</button>
+  <div class="vw-s" id="vw-s"></div></section>
+<div id="pins" aria-label="Places inside"></div>
+<aside class="ui glass" id="us" hidden aria-label="Units on this floor"></aside>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -808,6 +911,7 @@ var A_LO = areas[Math.floor(areas.length * 0.05)], A_HI = areas[Math.floor(areas
 var RAMP_RATE = ['#2bd4ff', '#34e3a0', '#ffd34a', '#ff8a3d', '#ff3d6e'], RAMP_SIZE = ['#5ee7df', '#6c8cff', '#b06cff', '#ff6cd6'];
 function ramp(stops, k) { k = Math.max(0, Math.min(1, k)); var f = k * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(f)); return tmpC.set(stops[i]).lerp(new THREE.Color(stops[i + 1]), f - i); }
 function colorOf(u, out) {
+  if (nightT > 0.5 && focus && cmode === 'status' && floorObjs[u.floor] === focus) return out.set((GROUP[u.sc] || GROUP.DEAD)[0] === 'free' ? '#ffcf7a' : '#1b1f28').convertSRGBToLinear();
   if (cmode === 'rate') { if ((GROUP[u.sc] || GROUP.DEAD)[0] === 'free' && u.p && u.a) return out.copy(ramp(RAMP_RATE, (u.p / u.a - R_LO) / (R_HI - R_LO))).convertSRGBToLinear(); return out.set('#3a3f49').convertSRGBToLinear(); }
   if (cmode === 'size') return out.copy(ramp(RAMP_SIZE, (u.a - A_LO) / (A_HI - A_LO))).convertSRGBToLinear();
   if (view === 'agent' && u.mine) return out.set(GOLD).convertSRGBToLinear();
@@ -948,6 +1052,8 @@ var STLBL = { HOLD: 'V.HOLD', RESERVED: 'RESERVE', SOLD: 'SOLD', SOLD_ENTRY_PEND
 /* THE DRAWING'S MANNER: a pale plate on the shop, dark ink, the number heavy and the lines under it lighter.
    Lines as the drawing has them: the number, the size, then the value while free or the status once taken.
    Fitted to the shop, width and height both, as the draughtsman did. */
+/* at night the plates are the lights: a free unit is a lit window, a taken one is dark */
+var LBLN = false;
 function unitText(g, u, w, h, rot) {
   g.rotate(Math.PI); if (rot) g.rotate(-Math.PI / 2);
   var free = u.sc === 'AVAILABLE', lines = [u.unit_no, Math.round(Number(u.a) || 0) + ' sqft'];
@@ -955,7 +1061,7 @@ function unitText(g, u, w, h, rot) {
   if (!lines[2]) lines.pop();
   /* the plate: most of the shop's roof, the status colour left showing round it */
   var pw = w * 0.94, ph = h * 0.9;
-  g.fillStyle = 'rgba(255,255,255,.93)';
+  g.fillStyle = LBLN ? (free ? 'rgba(255,210,122,.97)' : 'rgba(16,19,26,.92)') : 'rgba(255,255,255,.93)';
   g.beginPath(); if (g.roundRect) g.roundRect(-pw / 2, -ph / 2, pw, ph, Math.min(8, ph * 0.12)); else g.rect(-pw / 2, -ph / 2, pw, ph); g.fill();
   /* one size for the block, as large as the plate allows: the number at full size, the rest at 0.8 */
   var longest = 0; lines.forEach(function (t, i) { longest = Math.max(longest, t.length * (i ? 0.8 : 1)); });
@@ -969,6 +1075,7 @@ function unitText(g, u, w, h, rot) {
     g.fillStyle = i === 0 ? '#14171C' : (i === 2 && !free ? (GROUP[u.sc] ? GROUP[u.sc][2] : '#4A515B') : '#3d434d');
     if (i === 2 && !free) g.fillStyle = '#8a1c2b';
     if (i === 2 && free) g.fillStyle = '#1b4fb8';
+    if (LBLN) g.fillStyle = free ? (i === 2 ? '#7a4300' : '#2a1904') : (i === 0 ? '#8d95a3' : '#5d6574');
     g.fillText(t, 0, top + i * step);
   });
 }
@@ -1255,6 +1362,8 @@ var clock = new THREE.Clock(), since = 0, ledT0 = 0;
 controls.addEventListener('start', function () { camGoal = null; FOLLOW = false; if (!document.body.classList.contains('tv')) controls.autoRotate = false; });
 var TGT = new THREE.Vector3();
 function frame() {
+  /* the building waits while a film or the Explore sheet covers it: nothing to draw, and a phone keeps its battery */
+  if (document.body.classList.contains('vw-open')) { clock.getDelta(); requestAnimationFrame(frame); return; }
   var dt = Math.min(clock.getDelta(), 0.25), t = clock.elapsedTime, ez = function (r) { return RM ? 1 : 1 - Math.exp(-dt * r); };
   if (live) since += dt;
   night += (nightT - night) * ez(2); applyEnv(night);
@@ -1418,6 +1527,160 @@ function showHints(force) {
 function hideHints() { clearInterval(hintT); $('hint3').classList.remove('on'); }
 $('h3ok').onclick = hideHints;
 $('hint3').addEventListener('pointerdown', function (e) { if (e.target.id !== 'h3ok') hideHints(); });
+
+/* ══ STEP INSIDE ═══════════════════════════════════════════════════════════════════════════════════════════
+   Awami's own pictures and films, as places: the architect's renders of the atrium, the shops, the flats, the
+   offices and the facilities, the clips made for the launch, and the drone footage of the site in November 2026.
+   Each opens in a viewer that plays like a film (the clip first, then the pictures drifting one into the next);
+   the main ones also stand on the model as glowing markers. */
+(function () {
+  var I = '/assets/awami/in/', V = '/assets/awami/v/';
+  var im = function (n, cap) { return { src: I + n + '.jpg', th: I + 't/' + n + '.jpg', cap: cap }; };
+  var vd = function (n, cap, th) { return { v: V + n + '.mp4', th: th, cap: cap }; };
+  var PL = [
+    { k: 'market', t: 'Inside the market', s: 'The atrium, escalators and shop corridors', pin: 'Inside the market',
+      i: [vd('atrium', 'Through the atrium', I + 't/market-1.jpg'), vd('escalator', 'Up the escalators', I + 't/market-2.jpg'),
+        im('market-1', 'The atrium, escalators to every floor'), im('market-2', 'Galleries round the atrium, under the skylight'), im('market-3', 'A shop corridor'),
+        im('market-4', 'Corridor to the far end'), im('market-5', 'Shops and a café along the corridor'), im('market-6', 'The atrium at ground level'),
+        im('market-7', 'Shoppers in the corridor'), im('market-8', 'A busy day'), vd('loading', 'Goods come in by truck', I + 't/market-6.jpg')] },
+    { k: 'shops', t: 'The shops', s: 'Mobile market, perfumes, two levels of shopfronts', pin: 'Shops',
+      i: [vd('shops', 'Past the shops', I + 't/shops-2.jpg'), im('shops-1', 'Two floors of mobile shops'), im('shops-2', 'Mobile phone shops'), im('shops-5', 'The mobile market'),
+        im('shops-4', 'Perfume shopfronts'), im('shops-3', 'Inside a perfume shop'), im('shops-6', 'Lifts between the shops')] },
+    { k: 'flats', t: 'The flats', s: 'One-bedroom flats on the fifth floor', pin: 'Flats',
+      i: [im('flat-1', 'Lounge and dining'), im('flat-2', 'Bedroom'), im('flat-3', 'Kitchen'), im('flat-4', 'Bedroom, another view')] },
+    { k: 'offices', t: 'Offices', s: 'Open workspace, team rooms, cabins',
+      i: [im('office-1', 'Open workspace'), im('office-2', 'Team room'), im('office-3', "Manager's cabin")] },
+    { k: 'fac', t: 'Facilities', s: 'Prayer hall, gym, play area, backup power',
+      i: [im('fac-prayer', 'Prayer hall'), im('fac-ablution', 'Ablution area'), im('fac-gym', 'Gym'), im('fac-play', "Children's play area"), im('fac-power', 'Backup generators')] },
+    { k: 'park', t: 'Parking', s: 'Basement parking and the ramp', pin: 'Parking',
+      i: [vd('drive-in', 'Drive in, park, walk into the atrium', I + 't/park-2.jpg'), vd('parking', 'Basement parking', I + 't/park-1.jpg'), im('park-1', 'Basement parking'), im('park-2', 'The parking entrance')] },
+    { k: 'roof', t: 'The roof', s: 'Garden, seating and the play area', pin: 'The roof',
+      i: [vd('roof', 'On the roof', I + 't/fac-play.jpg'), im('fac-play', "Children's play area")] },
+    { k: 'out', t: 'Outside', s: 'The building by day and at night',
+      i: [vd('outside', 'Round the building', '/assets/awami/r1.jpg'), im('out-shopfront', 'Ground-floor shopfronts')].concat(IMGS.map(function (x) { return { src: x.src, th: x.src, cap: x.cap }; })) },
+    { k: 'site', t: 'The site today', s: 'Drone footage, November 2026', badge: 'Live work',
+      i: [vd('site-reveal', 'The site from the air · November 2026', I + 't/site-1122-a.jpg'), vd('site-high', 'Looking down on the work · November 2026', I + 't/site-1122-f.jpg'),
+        im('site-1122-a', 'Site · 22 November 2026'), im('site-1122-b', 'Site · 22 November 2026'), im('site-1122-c', 'Site · 22 November 2026'),
+        im('site-1122-d', 'Site · 22 November 2026'), im('site-1122-e', 'Site · 22 November 2026'), im('site-1122-f', 'Site · 22 November 2026'),
+        im('site-1126-a', 'Site · 26 November 2026'), im('site-1126-b', 'Site · 26 November 2026'), im('site-1126-c', 'Site · 26 November 2026'), im('site-1126-d', 'Site · 26 November 2026')] },
+    { k: 'loc', t: 'Location', s: 'Beside Karkhano BRT station, by the Industrial Estate',
+      i: [vd('location', 'Karkhano BRT station is at the door', '/assets/awami/r1.jpg'), { src: '/assets/awami/r5.jpg', th: '/assets/awami/r5.jpg', cap: 'From the air, by day' }] }
+  ];
+  var BY = {}; PL.forEach(function (p) { BY[p.k] = p; });
+  var cover = function (p) { var x = p.i.filter(function (y) { return y.src; })[0]; return x ? x.src : p.i[0].th; };
+
+  /* the Explore sheet */
+  $('exp-g').innerHTML = PL.map(function (p, n) {
+    var nv = p.i.filter(function (y) { return y.v; }).length, ni = p.i.length - nv;
+    return '<button type="button" data-k="' + p.k + '" style="--k:' + n + '"><i style="background-image:url(' + cover(p) + ')"></i>' +
+      '<span class="ec">' + (nv ? '<em class="v">▶ ' + (nv > 1 ? nv + ' films' : 'Film') + '</em>' : '') + (ni ? '<em>' + ni + ' photos</em>' : '') + (p.badge ? '<em>' + p.badge + '</em>' : '') + '</span>' +
+      '<span class="et"><b>' + p.t + '</b><span>' + p.s + '</span></span></button>';
+  }).join('');
+  $('exp-g').onclick = function (e) { var b = e.target.closest('button[data-k]'); if (b) openVW(b.dataset.k, 0); };
+  $('b-gal').onclick = function () { $('exp').hidden = false; document.body.classList.add('vw-open'); };
+  $('exp-x').onclick = function () { $('exp').hidden = true; document.body.classList.remove('vw-open'); };
+
+  /* the viewer */
+  var cur = null, idx = 0, tmr = null;
+  function openVW(k, i) { cur = BY[k]; if (!cur) return; $('exp').hidden = true; $('vw').hidden = false; document.body.classList.add('vw-open');
+    $('vw-k').textContent = cur.t;
+    $('vw-s').innerHTML = cur.i.map(function (x, n) { return '<button type="button" data-n="' + n + '" class="' + (x.v ? 'v' : '') + '" style="background-image:url(' + x.th + ')" aria-label="' + x.cap + '"></button>'; }).join('');
+    $('vw-st').innerHTML = ''; show(i || 0); }
+  function closeVW() { clearTimeout(tmr); $('vw-st').querySelectorAll('video').forEach(function (v) { v.pause(); }); $('vw-st').innerHTML = ''; $('vw').hidden = true; document.body.classList.remove('vw-open'); cur = null; }
+  function next(d) { if (!cur) return; show((idx + d + cur.i.length) % cur.i.length); }
+  function show(n) {
+    clearTimeout(tmr); idx = n; var x = cur.i[n], st = $('vw-st'), el;
+    if (x.v) { el = document.createElement('video'); el.src = x.v; el.muted = true; el.playsInline = true; el.setAttribute('playsinline', ''); el.autoplay = true; el.poster = x.th;
+      el.onended = function () { if (st.lastChild === el) next(1); }; el.onerror = function () { if (st.lastChild === el) tmr = setTimeout(function () { next(1); }, 600); }; }
+    else { el = document.createElement('div'); el.className = 'k' + (n % 3); el.style.backgroundImage = 'url(' + x.src + ')'; }
+    st.appendChild(el); requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('on'); }); });
+    var old = [].slice.call(st.children, 0, -1); setTimeout(function () { old.forEach(function (o) { if (o.pause) o.pause(); o.remove(); }); }, 1100);
+    if (x.v) { var pr = el.play && el.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    $('vw-bg').style.backgroundImage = 'url(' + (x.src || x.th) + ')';
+    var t = $('vw-t'); t.textContent = x.cap; t.style.animation = 'none'; void t.offsetWidth; t.style.animation = '';
+    $('vw-c').textContent = (n + 1) + ' / ' + cur.i.length;
+    [].forEach.call($('vw-s').children, function (b, k) { b.classList.toggle('on', k === n); if (k === n && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: RM ? 'auto' : 'smooth' }); });
+    var bar = $('vw-pg').firstChild; bar.className = ''; void bar.offsetWidth;
+    if (!x.v && !RM) { bar.style.setProperty('--d', '5.5s'); bar.className = 'run'; tmr = setTimeout(function () { next(1); }, 5500); }
+  }
+  $('vw-x').onclick = closeVW; $('vw-pv').onclick = function () { next(-1); }; $('vw-nx').onclick = function () { next(1); };
+  $('vw-s').onclick = function (e) { var b = e.target.closest('button[data-n]'); if (b) show(+b.dataset.n); };
+  var sx = null; $('vw').addEventListener('pointerdown', function (e) { if (e.target.closest('.vw-s,.vw-top,.vw-a')) return; sx = e.clientX; });
+  $('vw').addEventListener('pointerup', function (e) { if (sx == null) return; var dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 40) next(dx < 0 ? 1 : -1); });
+  window.addEventListener('keydown', function (e) { if (!cur) { if (e.key === 'Escape' && !$('exp').hidden) $('exp-x').click(); return; }
+    if (e.key === 'Escape') closeVW(); else if (e.key === 'ArrowRight') next(1); else if (e.key === 'ArrowLeft') next(-1); });
+  window.__openPlace = openVW;
+
+  /* the markers on the model: where each place is, read off the floors' own units */
+  var fk = function (k) { return floorObjs.filter(function (fo) { return fo.F.k === k; })[0]; };
+  var byNo = function (no) { return units.filter(function (u) { return String(u.unit_no).toUpperCase() === no; })[0]; };
+  var cen = function (fo) { var x = 0, z = 0; fo.list.forEach(function (u) { x += u.cx; z += u.cz; }); return [x / fo.list.length, z / fo.list.length + Z0]; };
+  var GF = fk('GF'), TOP = floorObjs[floorObjs.length - 1], pinsAt = [];
+  if (GF && TOP && GF.list.length && TOP.list.length) {
+    var g1 = byNo('GF-01') || GF.list[0], t1 = byNo('5F-501') || TOP.list[0], cg = cen(GF), ct = cen(TOP);
+    var out = (g1.cz + Z0) > cg[1] ? 1 : -1;
+    pinsAt = [
+      ['shops', new THREE.Vector3(g1.cx, GF.base + UH + 0.3, g1.cz + Z0)],
+      ['market', new THREE.Vector3(cg[0], H * 3.4, cg[1])],
+      ['flats', new THREE.Vector3(t1.cx, TOP.base + UH * 0.75, t1.cz + Z0)],
+      ['roof', new THREE.Vector3(ct[0], TOPY + 1.1, ct[1])],
+      ['park', new THREE.Vector3(g1.cx - W * 0.3, H + 0.15, g1.cz + Z0 + out * 1.8)]
+    ];
+  }
+  var pins = $('pins');
+  pins.innerHTML = pinsAt.map(function (p, n) { return '<button type="button" class="pin" data-k="' + p[0] + '"><i></i>' + BY[p[0]].pin + '</button>'; }).join('');
+  pins.onclick = function (e) { var b = e.target.closest('.pin'); if (b) openVW(b.dataset.k, 0); };
+  var pv = new THREE.Vector3(), pinEls = [].slice.call(pins.children);
+  (function loopPins() {
+    requestAnimationFrame(loopPins);
+    var b = document.body, show = live && !focus && !b.classList.contains('touring') && !b.classList.contains('tv') && !b.classList.contains('card-open') && !cur && $('exp').hidden;
+    pins.hidden = !show; if (!show) return;
+    var w = window.innerWidth, h = window.innerHeight;
+    pinsAt.forEach(function (p, n) {
+      pv.copy(p[1]).project(camera); var el = pinEls[n];
+      var off = pv.z > 1 || pv.x < -1.05 || pv.x > 1.05 || pv.y < -1.05 || pv.y > 1.05;
+      el.classList.toggle('off', off); if (off) return;
+      if (!el._w) el._w = el.offsetWidth;
+      el.style.transform = 'translate(' + Math.round(Math.min(w - el._w - 8, Math.max(8, (pv.x + 1) / 2 * w - 14))) + 'px,' + Math.round((1 - pv.y) / 2 * h - 16) + 'px)';
+    });
+  })();
+
+  /* the unit schedule of an open floor: every unit with its size and status, free ones first by default */
+  var usFilter = 'free';
+  function paintUS(fo) {
+    var el = $('us'); if (!fo) { el.hidden = true; el.classList.remove('open'); document.body.classList.remove('us-open'); return; }
+    var list = fo.list.slice().sort(function (a, b) { return String(a.unit_no).localeCompare(String(b.unit_no), 'en', { numeric: true }); });
+    var nFree = list.filter(function (u) { return (GROUP[u.sc] || GROUP.DEAD)[0] === 'free'; }).length;
+    var area = list.reduce(function (s, u) { return s + (Number(u.a) || 0); }, 0);
+    var show = usFilter === 'free' ? list.filter(function (u) { return (GROUP[u.sc] || GROUP.DEAD)[0] === 'free'; }) : list;
+    el.innerHTML = '<div class="us-h"><b>' + NAMES[fo.F.fs] + '</b><div class="m">' + list.length + ' units · ' + Math.round(area).toLocaleString('en-US') + ' sq ft in all · ' + nFree + ' free</div>' +
+      '<div class="us-f"><button type="button" data-f="free" aria-pressed="' + (usFilter === 'free') + '">Free ' + nFree + '</button><button type="button" data-f="all" aria-pressed="' + (usFilter === 'all') + '">All ' + list.length + '</button></div>' +
+      '<button type="button" class="us-x" id="us-x">' + (el.classList.contains('open') ? 'Hide' : 'List') + '</button></div>' +
+      '<div class="us-l">' + (show.length ? show.map(function (u) {
+        var gp = GROUP[u.sc] || GROUP.DEAD, free = gp[0] === 'free', yours = view === 'agent' && u.mine;
+        return '<button type="button" data-u="' + units.indexOf(u) + '"><i style="background:' + (yours ? GOLD : gp[2]) + '"></i><span><b>' + u.unit_no + '</b><small>' + Math.round(Number(u.a) || 0) + ' sq ft</small></span>' +
+          '<em class="' + (free ? 'f' : '') + '">' + (free ? (u.p && u.a ? fmt(u.p / u.a).replace('Rs ', 'Rs ') + '/sqft' : 'Free') : (yours ? 'Yours' : gp[1])) + '</em></button>';
+      }).join('') : '<div style="padding:14px 10px;color:var(--mut);font-size:13px">No free unit on this floor.</div>') + '</div>';
+    el.hidden = false;
+  }
+  $('us').addEventListener('click', function (e) {
+    var f = e.target.closest('button[data-f]'); if (f) { usFilter = f.dataset.f; paintUS(focus); return; }
+    if (e.target.closest('#us-x')) { var o = $('us').classList.toggle('open'); document.body.classList.toggle('us-open', o); paintUS(focus); return; }
+    var b = e.target.closest('button[data-u]'); if (!b) return; var u = units[+b.dataset.u]; if (!u) return;
+    $('us').classList.remove('open'); document.body.classList.remove('us-open'); openCard(u); zoomTo3(u);
+  });
+  var sf0 = setFocus; setFocus = function (fo, keep) { sf0(fo, keep); paintUS(fo); if (nightT > 0.5) { paintAll(); } };
+  var ap0 = window.__apply3d; window.__apply3d = function (pl) { ap0(pl); if (focus) paintUS(focus); };
+  /* night on an open floor lights the free units; the colours change with the switch */
+  var sky0 = $('b-sky').onclick; $('b-sky').onclick = function () { sky0.call(this); paintAll();
+    if (LBLN !== nightT > 0.5) { LBLN = nightT > 0.5; floorObjs.forEach(function (fo) { if (fo.labels) { fo.g.remove(fo.labels); fo.labels = null; } }); } };
+
+  /* the floor list on the outside: pointing at a floor lights it in the building */
+  floorBtns.forEach(function (b) {
+    b.addEventListener('mouseenter', function () { if (focus) return; b._fo.list.forEach(function (u) { paintUnit(u, 0.45); }); });
+    b.addEventListener('mouseleave', function () { b._fo.list.forEach(function (u) { paintUnit(u, u === sel ? 0.3 : 0); }); });
+  });
+})();
 
 /* ── enter ── */
 var en = $('enter'); en.disabled = false; en.innerHTML = 'Enter the building <i>→</i>';
