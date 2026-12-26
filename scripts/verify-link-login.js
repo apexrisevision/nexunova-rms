@@ -140,7 +140,8 @@ function answer(fn, args, sess) {
   await open();
   check(await vis('#app'), 'building shows');
   check(!(await vis('#lk-gate')), 'no gate');
-  check(!(await vis('#lk-note')) && !(await vis('#lk-me')) && !(await vis('#lk-acc-open')), 'no note, no sign-in button, no Access');
+  /* since the dashboard of 26-Dec-2026 these sit in the menu behind the name: their own hidden flag says whether they are offered */
+  check(!(await vis('#lk-note')) && await page.$eval('#lk-me', e => e.hidden) && await page.$eval('#lk-acc-open', e => e.hidden), 'no note, no sign-in button, no Access');
   check(S.calls.some(c => c.fn === 'get_public_availability'), 'building fetched');
 
   const tap = sel => page.$eval(sel, b => b.click());
@@ -199,9 +200,9 @@ function answer(fn, args, sess) {
   const gp = S.calls.filter(c => c.fn === 'get_public_availability');
   check(gp.length && gp.every(c => c.sess === 'sess-new'), 'every building call carried the login');
   check(await page.$eval('#lk-me', e => e.textContent) === 'Log out', 'header offers Log out');
-  check(!(await vis('#lk-acc-open')), 'a dealer gets no Access button');
+  check(await page.$eval('#lk-acc-open', e => e.hidden), 'a dealer gets no Access button');
   check(S.calls.some(c => c.fn === 'get_recovery_list' && c.sess === 'sess-new'), 'Recovery List asked again with the login');
-  check(await vis('#rcl-open'), 'Recovery List button shows once logged in');
+  check(await page.$eval('#rcl-open', e => !e.hidden), 'Recovery List button shows once logged in (in the menu)');
   const ownChip = await page.evaluate(n => { const d = document.createElement('div'); d.innerHTML = chip(findUnit(n).u); return d.textContent; }, S.ownUnit);
   check(ownChip.includes('54,321/') && ownChip.includes('Test Dealer'), 'own sold unit shows the name and the sale rate');
 

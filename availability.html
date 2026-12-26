@@ -2826,6 +2826,180 @@ body.held *{animation-play-state:paused !important}
 }
 
 [hidden]{display:none !important}
+
+/* ══ DASHBOARD, 26-Dec-2026 ════════════════════════════════════════════════
+   Rashid approved the preview ("This is good now ... upload these changes"). Screen one in order of
+   importance: the building's photo with one number on it and the search; today's one thing to act on;
+   the floors; a quiet side column with the tools, the 3D building and the day's mix. One accent, two
+   weights, no bold headings. These rules come last in the sheet so they win over the old screen-one
+   rules without those having to be taken out. */
+body{overflow-x:hidden}
+body.on-home .wrap{padding-top:0;position:relative}
+/* the header sits over the photo on screen one, in white */
+body.on-home .hd{position:absolute;left:0;right:0;top:0;z-index:7;margin:0;padding:16px var(--pad) 0;color:#fff}
+body.on-home .hd-t{color:#fff}
+body.on-home .hd-c{color:rgba(255,255,255,.7)}
+body.on-home .hd-m{background-image:url(/assets/awami-mark-white.png)}
+@media (min-width:760px){ body.on-home .hd{padding:22px 28px 0} }
+
+/* the menu behind the name */
+.hd-r{position:relative}
+.dh-me{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 10px 0 6px;border-radius:12px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13.5px}
+.dh-me:hover{border-color:var(--accent)}
+body.on-home .dh-me{border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+body.on-home .dh-me:hover{background:rgba(255,255,255,.16)}
+.dh-av{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;font-weight:500;display:grid;place-items:center}
+body.on-home .dh-av{background:rgba(255,255,255,.92);color:#16171a}
+.dh-av[hidden]{display:none}
+.dh-me .dh-nm{padding-left:2px}
+.dh-dot{width:8px;height:8px;border-radius:50%;background:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.2)}
+.dh-menu{position:absolute;right:0;top:calc(100% + 8px);width:230px;z-index:30;background:var(--card);color:var(--ink);
+  border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px -16px rgba(0,0,0,.35);padding:6px;display:flex;flex-direction:column;gap:2px}
+.dh-menu[hidden]{display:none}
+.dh-who{padding:9px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:4px;font-size:13.5px}
+.dh-who span{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+#dh-menu .hd-d{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;
+  color:var(--ink);padding:9px 10px;font-size:13.5px;font-weight:400;letter-spacing:0;height:auto;min-height:0;box-shadow:none}
+#dh-menu .hd-d[hidden]{display:none}
+#dh-menu .hd-d:hover{background:var(--sunk);color:var(--ink)}
+#dh-menu .seg-th{margin:4px 6px 4px;align-self:flex-start}
+
+/* 1 · the photo, one number, the search */
+.dh{position:relative;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);color:#fff;overflow:hidden;
+  background:linear-gradient(160deg,#18203a 0%,#0c1020 70%)}
+.dh-img{position:absolute;inset:0;display:none;background:url(/assets/awami/hero-night.jpg) center 40%/cover no-repeat;
+  transform:scale(1.03);animation:dhDrift 30s ease-out both}
+.dh.dh-photo .dh-img{display:block}
+@keyframes dhDrift{to{transform:scale(1.1)}}
+.dh::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(7,9,15,.6) 0%,rgba(7,9,15,.15) 35%,rgba(7,9,15,.55) 70%,rgba(7,9,15,.92) 100%)}
+.dh-in{position:relative;z-index:2;max-width:1120px;margin:0 auto;min-height:440px;display:flex;flex-direction:column;
+  justify-content:flex-end;padding:110px var(--pad) 32px}
+#home .hero{background:none;box-shadow:none;border:0;border-radius:0;padding:0;margin:0;color:#fff;min-height:0}
+#home .hero::before,#home .hero::after{display:none}
+.dh-k{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;color:rgba(255,255,255,.78)}
+.dh-live{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:rgba(255,255,255,.88);background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:4px 10px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.dh-live i{width:6px;height:6px;border-radius:50%;background:#4ade80;animation:dhPing 2s infinite}
+@keyframes dhPing{0%{box-shadow:0 0 0 0 rgba(74,222,128,.6)}70%{box-shadow:0 0 0 7px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+.dh-live .hd-u{color:inherit;font-size:inherit;margin:0;padding:0;background:none;letter-spacing:0;text-transform:none;font-weight:400}
+.dh-live .hd-u:empty::before{content:"Live"}
+.dh-n{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:10px 0 8px}
+.dh-n b{font-size:clamp(46px,6.4vw,66px);font-weight:500;letter-spacing:-.04em;line-height:1;color:#fff}
+.dh-n span{font-size:clamp(19px,2.4vw,26px);color:rgba(255,255,255,.66);letter-spacing:-.02em}
+.dh-l{font-size:15px;color:rgba(255,255,255,.76)}
+.dh-s{display:flex;align-items:center;gap:12px;margin-top:14px;max-width:420px;font-size:12px;color:rgba(255,255,255,.7)}
+.dh-tr{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}
+.dh-tr i{display:block;height:100%;background:#fff;border-radius:3px}
+.dh-act{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;align-items:flex-start}
+#home .dh .sr{flex:1;min-width:220px;max-width:400px;margin:0;position:relative}
+#home .dh .sr input{width:100%;height:48px;border:0;border-radius:12px;background:#fff;color:#16171a;font-size:15px;
+  padding:0 14px 0 46px;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
+#home .dh .sr::before{border-color:#7a7e87} #home .dh .sr::after{background:#7a7e87}
+#home .dh .sr input::placeholder{color:#8b8f99}
+#home .dh #res{color:var(--ink);position:relative;z-index:5}
+.dh-3d{border:0;border-radius:12px;min-height:48px;padding:0 20px;background:var(--accent);color:#fff;font-size:15px;font-weight:500;white-space:nowrap}
+.dh-3d:hover{filter:brightness(1.08)}
+.dh-3d[hidden]{display:none}
+
+/* 2 · today's one thing */
+#home > .al{margin:18px 0 0}
+#home > .hero-f{display:none}
+#home > #name-ask,#home > #lk-note{margin:18px 0 0}
+
+/* 3 · the floors and 4 · the side column */
+.dh-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:24px}
+@media (min-width:1000px){ .dh-cols{grid-template-columns:minmax(0,1fr) 320px;gap:28px} }
+@media (min-width:1080px){
+  #home{display:block}
+  #home .hero,#home .hero-f,#home .sec,#home .sec.sec-r,#home .sr,#home .pair,#home .fl,#home .qa{grid-column:auto;grid-row:auto}
+}
+#home .sec.sec-r{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 12px;font-size:22px;font-weight:500;
+  letter-spacing:-.02em;text-transform:none;color:var(--ink)}
+#home .sec.sec-r > span:not(.dh-leg){display:none}
+.dh-leg{display:flex;gap:14px;font-size:12px;color:var(--mut);letter-spacing:0}
+.dh-leg[hidden]{display:none}
+.dh-leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:#d6d4ce}
+.dh-leg i.f{background:var(--accent)}
+.fl .fmap{display:block;height:34px;margin-top:10px;border-radius:6px;background:var(--sunk);padding:3px;transition:background .25s}
+.fl .fmap svg{display:block;width:100%;height:100%}
+.fl .fmap rect{fill:#d3d1cb}
+.fl .fmap rect.f{fill:var(--accent)}
+@media (hover:hover){ .fl button:hover .fmap{background:var(--accent-soft)} }
+:root[data-theme="dark"] .fl .fmap rect{fill:#3a3e47}
+:root[data-theme="dark"] .dh-leg i{background:#3a3e47}
+:root[data-theme="dark"] .dh-leg i.f{background:var(--accent)}
+
+.dh-side{display:flex;flex-direction:column;gap:22px}
+.dh-box{background:var(--card);border-radius:var(--r-lg);box-shadow:0 1px 2px rgba(20,16,10,.04),0 8px 24px -12px rgba(20,16,10,.12);overflow:hidden}
+.dh-bt{padding:14px 16px 10px;font-size:13px;color:var(--mut)}
+#home .dh-box .pair{display:block;margin:0}
+#home .dh-box #allrow{display:none}
+#home .dh-box #myq[hidden]{display:none}
+#home .dh-box .all-chip{display:flex;align-items:center;gap:12px;width:100%;margin:0;min-height:0;height:auto;padding:12px 16px 12px 58px;
+  border-radius:0;border:0;border-top:1px solid var(--line);background:none !important;box-shadow:none;color:var(--ink);text-align:left;position:relative}
+#home .dh-box .all-chip:hover{background:var(--sunk) !important}
+#home .dh-box .all-chip::before{content:"";position:absolute;left:16px;top:50%;width:30px;height:30px;margin-top:-15px;border-radius:9px;
+  background:var(--sunk) center/16px no-repeat}
+#home .dh-box .ac-w{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex:1;min-width:0;flex-wrap:wrap}
+#home .dh-box .ac-t{font-size:15px;font-weight:400;letter-spacing:-.01em;color:var(--ink)}
+#home .dh-box .ac-m{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#home .dh-box .ac-m b{font-weight:500}
+#home .dh-box .ac-x{flex:none;opacity:.6}
+#home .dh-box #planrow .ac-m{display:none}
+#myq .all-chip::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a7e87' stroke-width='1.8'%3E%3Cpath d='M6 3h12v18l-6-4-6 4z'/%3E%3C/svg%3E") !important}
+#pricerow .all-chip::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a7e87' stroke-width='1.8'%3E%3Cpath d='M20 12 12 20l-8-8V4h8z'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.4'/%3E%3C/svg%3E") !important}
+#planrow [data-pay]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a7e87' stroke-width='1.8'%3E%3Crect x='4' y='3' width='16' height='18' rx='2'/%3E%3Cpath d='M8 7h8M8 11h8M8 15h5'/%3E%3C/svg%3E") !important}
+#planrow [data-rcv]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a7e87' stroke-width='1.8'%3E%3Crect x='3' y='6' width='18' height='12' rx='2'/%3E%3Ccircle cx='12' cy='12' r='2.4'/%3E%3C/svg%3E") !important}
+
+.dh-3dc{display:block;width:100%;border:0;padding:0;text-align:left;border-radius:var(--r-lg);overflow:hidden;background:#0b0d14;color:#fff;
+  box-shadow:0 1px 2px rgba(20,16,10,.04),0 8px 24px -12px rgba(20,16,10,.2)}
+.dh-3dc[hidden]{display:none}
+.dh-3di{display:block;height:150px;background:url(/assets/awami/3d-thumb.jpg) center/cover no-repeat;transition:transform .6s}
+@media (hover:hover){ .dh-3dc:hover .dh-3di{transform:scale(1.04)} }
+.dh-3dt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 16px;font-size:15px}
+.dh-3dt small{display:block;font-size:12px;color:rgba(255,255,255,.62);margin-top:3px}
+
+.dh-mx{display:grid;grid-template-columns:minmax(0,1fr) 72px 44px;gap:12px;align-items:center;width:100%;text-align:left;
+  padding:10px 16px;border-top:1px solid var(--line);font-size:13.5px;color:var(--soft)}
+.dh-mx:hover{background:var(--sunk)}
+.dh-mx b{font-weight:500;color:var(--ink);text-align:right}
+.dh-pb{height:4px;border-radius:4px;background:var(--sunk);overflow:hidden}
+.dh-pb i{display:block;height:100%;background:#cfcdc7;border-radius:4px}
+.dh-mxf .dh-pb i{background:var(--accent)}
+:root[data-theme="dark"] .dh-pb i{background:#3a3e47}
+:root[data-theme="dark"] .dh-mxf .dh-pb i{background:var(--accent)}
+
+/* the floor rows and today's note, in the preview's quieter type: size and colour carry the rank, not weight */
+#home .fl .fcode{background:none;box-shadow:none;color:var(--mut);font-size:15px;font-weight:400;letter-spacing:0;width:40px;min-width:40px;height:auto;padding:0;border-radius:0}
+#home .fl .fn{font-size:15.5px;font-weight:400;letter-spacing:-.01em}
+#home .fl .fp{background:none !important;color:var(--mut) !important;font-size:12px;font-weight:400;padding:0;border:0}
+#home .fl .fv{font-weight:500}
+#home > .al{height:auto;min-height:50px;padding:13px 52px 13px 36px;border-radius:12px;background:var(--card);
+  box-shadow:0 0 0 1px var(--line);color:var(--soft);font-size:14px}
+#home > .al::before{content:"";position:absolute;left:16px;top:20px;width:8px;height:8px;border-radius:50%;background:#dc2626;box-shadow:0 0 0 4px rgba(220,38,38,.12)}
+#home > .al .al-t{display:none}
+#home > .al .al-m b{font-weight:500}
+#home > .al .al-c{top:15px;right:14px}
+:root[data-theme="dark"] #home > .al{background:var(--card);box-shadow:0 0 0 1px var(--line)}
+
+/* the 3D building, over everything */
+#d3{position:fixed;inset:0;z-index:1000;background:#05070d}
+#d3 iframe{display:block;width:100%;height:100%;border:0}
+body.d3-on{overflow:hidden}
+
+@media (max-width:560px){
+  .dh-in{min-height:470px;padding-top:96px}
+  .dh-img{background-image:url(/assets/awami/hero-night-m.jpg);background-position:58% center}
+  .dh-act{flex-direction:column;align-items:stretch}
+  #home .dh .sr{max-width:none;min-width:0}
+  .dh-3d{width:100%}
+  body.on-home .hd-c{display:none}
+}
+@media (prefers-reduced-motion:reduce){ .dh-img{animation:none} .dh-live i{animation:none} }
+
 </style>
 </head>
 <body>
@@ -2915,39 +3089,27 @@ body.held *{animation-play-state:paused !important}
       </div>
     </div>
     <div class="hd-r">
-      <!-- THE CLOCK LEFT THIS CORNER. "Updated 15:44" was a third thing in a
-           header that could not afford two, and it qualifies the count rather
-           than the title — so it now sits on the AVAILABLE NOW line, where it
-           costs no height at all and is beside the number it is about. -->
-      <!-- THE PAGE ALREADY HAD A TWO-WAY SWITCH, on the floor screen: Plan /
-           List, a pill with the chosen half filled. An iPhone toggle was a
-           second vocabulary for the same job on the same page, and Rashid
-           preferred the one already here: "jaisay tum ne plan aur list ka
-           toggle button banaya hai waisa button bana do". So this is that
-           control, with the two things it chooses between named. -->
-      <div class="seg seg-th" id="th-go">
-        <button type="button" data-th="light">Light</button>
-        <button type="button" data-th="dark">Dark</button>
+      <!-- ONE MENU (dashboard, 26-Dec-2026). The light/dark switch, the directors' door, the recovery
+           list, Access and Log out were five things side by side over the building; Rashid approved a
+           cleaner screen with them behind the name. Every control keeps its id, so everything that shows,
+           hides or relabels them still does. -->
+      <button type="button" class="dh-me" id="dh-me" aria-haspopup="true" aria-expanded="false">
+        <span class="dh-av" id="dh-av" aria-hidden="true"></span><span class="dh-nm" id="dh-nm">Menu</span><i class="dh-dot" id="dh-dot" hidden></i>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="dh-menu" id="dh-menu" hidden>
+        <div class="dh-who" id="dh-who" hidden></div>
+        <button class="hd-d" id="dir-open">Director’s Login</button>
+        <button class="hd-d hd-rcl" id="rcl-open" hidden>Recovery List</button>
+        <button class="hd-d hd-acc" id="lk-acc-open" hidden>Access</button>
+        <div class="seg seg-th" id="th-go">
+          <button type="button" data-th="light">Light</button>
+          <button type="button" data-th="dark">Dark</button>
+        </div>
+        <button class="hd-d hd-me" id="lk-me" hidden></button>
       </div>
-      <!-- THE DOOR TO THE OTHER ROOM. It sat here in the dealer's own grey and
-           Rashid could not find it on his own page: "na nazr aaye… koi button
-           banao chota sa k directors ko dashboard dekhnay pe nazar aaye". So it
-           is a button now, in the one colour nothing else on this page uses.
-           Small, because a dealer without the password still has no business
-           in it — but findable, because a director should not have to be told
-           twice where it is. -->
-      <button class="hd-d" id="dir-open">Director’s Login</button>
-      <!-- THE RECOVERY OFFICER'S DOOR, beside the directors' one and behind a
-           password of its own. Shown only on a link whose project has the list. -->
-      <button class="hd-d hd-rcl" id="rcl-open" hidden>Recovery List</button>
-      <!-- SIGN-IN ON THE LINK (20261224a): Rashid's access list, and who is signed in -->
-      <button class="hd-d hd-acc" id="lk-acc-open" hidden>Access</button>
-      <button class="hd-d hd-me" id="lk-me" hidden></button>
     </div>
   </div>
 
-  <div id="lk-note" hidden></div>
-  <div id="name-ask" hidden></div>
 
   <!-- RECOVERY LIST ── a sheet over the page, so no screen underneath changes -->
   <div id="rcl" hidden><div class="rcl-c">
@@ -2970,63 +3132,56 @@ body.held *{animation-play-state:paused !important}
        Search first: most dealers already know the unit. Then the floors.
        No unit is rendered here, ever. -->
   <section id="home">
-    <!-- The single fact this page exists to state, said once and said large.
-         It sits above the search because it is a reading, not an action — the
-         search is still the first thing anyone can touch. -->
-    <div class="hero" id="hero"></div>
-    <!-- the news band. Outside the hero card on purpose: paintHero rewrites
-         that card on every reread, and rebuilding the strip restarts the
-         crawl. -->
+    <!-- DASHBOARD (26-Dec-2026). In order of importance: the building's photo with the one number on it
+         and the search; today's one thing to act on; the floors, which are the work; and a quiet column
+         with the tools, the 3D building and the day's mix. -->
+    <div class="dh" id="dh">
+      <div class="dh-img" aria-hidden="true"></div>
+      <div class="dh-in">
+        <div class="hero" id="hero"></div>
+        <div class="dh-act">
+          <div class="sr">
+            <input id="q" type="search" inputmode="search" autocomplete="off"
+                   autocapitalize="characters" spellcheck="false"
+                   placeholder="Find a unit, e.g. GF-12" aria-label="Search unit">
+            <div id="res" hidden></div>
+          </div>
+          <button type="button" class="dh-3d" id="dh-3d" hidden>View in 3D</button>
+        </div>
+      </div>
+    </div>
+    <!-- the old news band: its numbers are all on the photo now, so it stays hidden -->
     <div class="hero-f" id="hero-f" hidden></div>
-    <!-- SAID OUT LOUD. The field carried its own instruction in grey inside
-         itself, which disappears the moment somebody types and is the first
-         thing to be missed by anybody scanning rather than reading. Rashid:
-         "search bar ko theek karo aur ooper liko b k search unit here". -->
-    <div class="sec">Search unit here</div>
-    <div class="sr">
-      <input id="q" type="search" inputmode="search" autocomplete="off"
-             autocapitalize="characters" spellcheck="false"
-             placeholder="Search unit — e.g. LG-12" aria-label="Search unit">
-      <div id="res" hidden></div>
+    <div class="al" id="al" hidden aria-live="polite"></div>
+    <!-- the sign-in notice and the name card sit under the photo now, not over the header -->
+    <div id="lk-note" hidden></div>
+    <div id="name-ask" hidden></div>
+    <div class="dh-cols">
+      <div class="dh-main">
+        <div class="sec sec-r">Floors <span class="dh-leg" id="dh-leg" hidden><span><i class="f"></i>Free</span><span><i></i>Taken</span></span></div>
+        <div class="fl" id="floors"></div>
+      </div>
+      <aside class="dh-side">
+        <div class="dh-box">
+          <div class="dh-bt">Your tools</div>
+          <div class="pair pair-3">
+            <div id="myq" hidden></div>
+            <div id="allrow"></div>
+            <div id="pricerow"></div>
+          </div>
+          <div id="planrow"></div>
+        </div>
+        <button type="button" class="dh-3dc" id="dh-3dc" hidden>
+          <span class="dh-3di" aria-hidden="true"></span>
+          <span class="dh-3dt"><span>Walk the building in 3D<small>Street, BRT, every floor lifted out</small></span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </button>
+        <div class="dh-box">
+          <div class="dh-bt">The building today</div>
+          <div id="mix"></div>
+        </div>
+      </aside>
     </div>
-    <!-- THE TWO DOORWAYS, SIDE BY SIDE. They used to sit at the two ends of
-         the screen — My Reservations above everything, All units below it —
-         which is the one arrangement where a reader can only ever see one of
-         them. Rashid: "in ki positions change karo". -->
-    <div class="pair pair-3">
-      <div id="myq" hidden></div>
-      <!-- Deliberately its own element: it is not a floor, and every check
-           that counts floors would have counted it. -->
-      <div id="allrow"></div>
-      <!-- WHAT THE BUILDING COSTS. Rashid asked for it beside the other two
-           and the same size: "aik price list ka page banao ooper my
-           reservation aur all units k sath same isi button k size ka". -->
-      <div id="pricerow"></div>
-    </div>
-    <!-- THE PAYMENT PLAN. Rashid: "reservation link mai aik report bana k do
-         … ham select karain unit … discount … downpayment percentage, phir
-         tenure … total amount - downpayment / 36 month to ye aa jaiga per
-         month". A calculator, not a booking: it reads the units already on
-         this page and sends nothing anywhere. -->
-    <div id="planrow"></div>
-    <!-- THE REGISTER. Seven separate white cards were the first cut and Rashid
-         threw them out: "us ka style muje … bohat bura lagta hai". A picker
-         with one panel was the second, and he threw that out too, for the
-         opposite reason: "i want k by default har aik ki info show hoti rahay
-         … aur click karnay pe wo floor open ho". So: every floor stating
-         itself, all seven at once, one tap to walk in — drawn as one sheet
-         with seven ruled lines rather than seven cards, and each floor wearing
-         the code its own units carry. -->
-    <!-- WHAT THE LIST IS FOR. Seven floors with counts on them say what is
-         left; they do not say that this is where a dealer asks for a unit.
-         Rashid: "floor list k ooper hona chahiye kuch aisa text jis se pata
-         chale k yahan se unit reserve karna hai". -->
-    <div class="sec sec-r">Reserve your unit here <span>— open a floor</span></div>
-    <div class="fl" id="floors"></div>
-    <!-- THE ONE PERSON ON THIS PAGE. Everything above is the building
-         answering for itself; this is the way to somebody who can answer for
-         it. The message is written for the dealer so the tap is the whole
-         errand. -->
     <div class="qa">
       <span class="qa-t">In case of any query</span>
       <a class="qa-b" id="qa-go" target="_blank" rel="noopener"
@@ -4017,6 +4172,13 @@ function confirmName(v, sg, done) {
    are given. */
 function paintNameAsk() {
   var box = $('name-ask');
+  /* SIGNED IN, NOTHING TO ASK (26-Dec-2026). The link's own sign-in already holds the name and the
+     mobile; requests carry those. A link without sign-in (KBH, FMH) still asks, as before. */
+  if (AUTH && AUTH.signed_in && AUTH.name && AUTH.phone) {
+    var ph0 = normPhone(AUTH.phone);
+    if (NAME !== AUTH.name) { NAME = String(AUTH.name).trim(); writeName(NAME); }
+    if (ph0 && PHONE !== ph0) { PHONE = ph0; writePhone(ph0); }
+  }
   if (NAME && PHONE) { box.hidden = true; box.innerHTML = ''; return; }
   box.hidden = false;
   box.className = 'nm';
@@ -4701,6 +4863,73 @@ function playScr(el, cls) {
   el.classList.add(cls);
 }
 
+/* ── DASHBOARD 26-Dec-2026: helpers ──────────────────────────────────────
+   MINI: each floor's units as small boxes from the office drawing (plans/<project>/mini.json, unit
+   number and box only). Coloured here from the live payload: free in the accent, everything else grey. */
+var MINI = null, MINI_ASKED = false;
+function loadMini() {
+  if (MINI_ASKED) return; MINI_ASKED = true;
+  planIndex().then(function (ix) {
+    if (!ix[slug(P.project)]) return null;
+    return fetch('/plans/' + slug(P.project) + '/mini.json').then(function (r) { return r.ok ? r.json() : null; });
+  }).then(function (m) { if (!m) return; MINI = m; if (!$('home').hidden) renderHome(); }).catch(function () {});
+}
+function miniPlan(f) {
+  var m = MINI && MINI[floorCode(f)]; if (!m) return '';
+  var st = {}; (f.units || []).forEach(function (u) { st[norm(u.n)] = u.s === 'available'; });
+  return '<span class="fmap"><svg viewBox="0 0 1000 ' + m.h + '" preserveAspectRatio="none" aria-hidden="true">' +
+    m.u.map(function (b) { return '<rect x="' + b[1] + '" y="' + b[2] + '" width="' + b[3] + '" height="' + b[4] + '" rx="2"' + (st[norm(b[0])] ? ' class="f"' : '') + '/>'; }).join('') +
+    '</svg></span>';
+}
+function isAwami() { return slug(P && P.project) === 'awami-market'; }
+/* the menu behind the name */
+(function () {
+  var b = $('dh-me'), m = $('dh-menu');
+  b.addEventListener('click', function (e) { e.stopPropagation(); m.hidden = !m.hidden; b.setAttribute('aria-expanded', String(!m.hidden)); });
+  m.addEventListener('click', function (e) { if (e.target.closest('button:not([data-th])')) { m.hidden = true; b.setAttribute('aria-expanded', 'false'); } });
+  document.addEventListener('click', function (e) { if (!e.target.closest('#dh-menu') && !e.target.closest('#dh-me')) { m.hidden = true; b.setAttribute('aria-expanded', 'false'); } });
+})();
+function paintMe() {
+  var nm = (AUTH && AUTH.signed_in && AUTH.name) ? String(AUTH.name).trim() : '';
+  var w = nm.split(/\s+/).filter(Boolean);
+  $('dh-av').textContent = nm ? (w[0][0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase() : '';
+  $('dh-av').hidden = !nm;
+  $('dh-nm').textContent = nm ? w[0] : 'Menu';
+  $('dh-dot').hidden = !(AUTH && AUTH.approver && AUTH.pending);
+  var who = $('dh-who'); who.hidden = !nm;
+  who.innerHTML = nm ? esc(nm) + '<span>' + (AUTH.approver ? 'Approver' : 'Signed in on this phone') + '</span>' : '';
+}
+/* the photo and the header over it belong to screen one only */
+(function () {
+  var h = $('home');
+  function sync() { document.body.classList.toggle('on-home', !h.hidden); }
+  new MutationObserver(sync).observe(h, { attributes: true, attributeFilter: ['hidden'] }); sync();
+})();
+/* THE 3D BUILDING, opened over the page in a frame of its own (link3d.html). It is handed the payload
+   this page already holds, and hands back a unit number when one is tapped, which opens here the way
+   the search does. */
+function open3D() {
+  if ($('d3')) return;
+  var w = document.createElement('div'); w.id = 'd3';
+  w.innerHTML = '<iframe src="/link3d.html" title="Awami Market in 3D" allow="fullscreen"></iframe>';
+  document.body.appendChild(w); document.body.classList.add('d3-on');
+}
+function close3D() { var w = $('d3'); if (w) w.remove(); document.body.classList.remove('d3-on'); }
+window.addEventListener('message', function (e) {
+  if (e.origin !== location.origin || !e.data || !$('d3')) return;
+  var fr = $('d3').querySelector('iframe');
+  if (e.data.type === 'awami3d-ready' && fr) fr.contentWindow.postMessage({ type: 'awami3d', payload: P, approver: !!(AUTH && AUTH.approver), name: AUTH && AUTH.name || '' }, location.origin);
+  if (e.data.type === 'awami3d-close') close3D();
+  if (e.data.type === 'awami3d-open') {
+    close3D();
+    var h = findUnit(String(e.data.unit || '')); if (!h) return;
+    /* a free unit opens its sheet the way a search hit does; a taken one opens its floor */
+    if (h.u.s === 'available') openSheet(h.u.n, h.fi); else openFloor(h.fi);
+  }
+});
+$('dh-3d').addEventListener('click', open3D);
+$('dh-3dc').addEventListener('click', open3D);
+
 function renderHome() {
   $('floor').hidden = true;
   $('all').hidden = true;
@@ -4765,7 +4994,7 @@ function renderHome() {
                  '<span class="fc">of ' + t + '</span>') +
           '</span>' +
         '</span>' +
-        '<span class="fb-r">' + bar +
+        (miniPlan(f) || ('<span class="fb-r">' + bar +
           '<span class="fk">' + (kinds.length
             ? kinds.map(function (k) {
                 return '<span class="fk-i" style="--t:' + k.tint + '" title="' + esc(k.label) + '">' +
@@ -4774,7 +5003,7 @@ function renderHome() {
             /* A FLOOR WITH NOTHING TAKEN SAYS SO. Left blank it reads as a
                floor whose numbers have not loaded. */
             : '<span class="fk-n">all free</span>') + '</span>' +
-        '</span>' +
+        '</span>')) +
       '</span>' +
       '</button>';
   /* TOP FLOOR AT THE TOP. The register hands the floors up from the ground,
@@ -4836,6 +5065,12 @@ function renderHome() {
     '</button>';
 
   paintHero(av, tot);
+  var aw = isAwami();
+  $('dh').classList.toggle('dh-photo', aw);
+  $('dh-3d').hidden = !aw; $('dh-3dc').hidden = !aw;
+  $('dh-leg').hidden = !MINI;
+  loadMini();
+  paintMe();
 
   /* ONCE. The entrance belongs to the first time these chips exist, not to
      every two-minute refetch — a grid that re-animates itself while somebody
@@ -5441,36 +5676,23 @@ function paintHero(av, tot) {
     return el;
   }).join('');
 
+  /* DASHBOARD (26-Dec-2026): one number on the photo, said once and large. The ring's legend still
+     opens the whole building filtered to a kind; it lives in the side column now (#mix). */
+  var hr = new Date().getHours(), first = (AUTH && AUTH.signed_in && AUTH.name) ? String(AUTH.name).trim().split(/\s+/)[0] : '';
   $('hero').innerHTML =
-    '<div class="hero-l"><span>The building today</span>' +
-      '<span class="hd-u" id="upd"></span></div>' +
-    '<div class="chart">' +
-      '<div class="chart-r">' +
-        '<svg viewBox="0 0 112 112" aria-hidden="true">' + ring + '</svg>' +
-        '<div class="chart-c">' +
-          '<div class="hero-n">' + av + '</div>' +
-          '<div class="hero-p">of ' + num0(tot) + '</div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="chart-k">' +
-        /* AND EVERY LINE OF IT IS A DOOR. A legend that says 341 Pagri and
-           cannot show you which 341 is a caption; tapping one opens the whole
-           building filtered to exactly that kind. */
-        segs.map(function (s, i) {
-          var p = tot ? Math.round(s.n * 1000 / tot) / 10 : 0;
-          return '<button class="ck" style="--i:' + i + '" data-seg="' +
-              (s.free ? 'free' : 'kind:' + esc(s.label)) + '">' +
-            '<i class="ck-d' + (s.free ? ' ck-f' : '') + '"' +
-              (s.free ? '' : ' style="background:' + s.tint + '"') + '></i>' +
-            '<b class="num">' + num0(s.n) + '</b>' +
-            '<span class="ck-l">' + esc(s.label) + '</span>' +
-            '<span class="ck-p">' + p + '%</span>' +
-            '<i class="ck-x"></i>' +
-          '</button>';
-        }).join('') +
-      '</div>' +
-    '</div>' +
-    '<div class="al" id="al" hidden aria-live="polite"></div>';
+    '<div class="dh-k"><span>' + (hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening') +
+      (first ? ', ' + esc(first) : '') + '</span><span class="dh-live"><i></i><span class="hd-u" id="upd"></span></span></div>' +
+    '<div class="dh-n"><b class="num hero-n">' + num0(av) + '</b><span>units available</span></div>' +
+    '<div class="dh-l">of ' + num0(tot) + ' in the building</div>' +
+    '<div class="dh-s"><span>' + pct + '% open</span><span class="dh-tr"><i style="width:' + fw.toFixed(1) + '%"></i></span>' +
+      '<span>' + (Math.round((100 - pct) * 10) / 10) + '% booked</span></div>';
+  $('mix').innerHTML = segs.map(function (s, i) {
+    var w = av ? Math.max(2, Math.min(100, s.n * 100 / Math.max(av, 1))) : 0;
+    return '<button class="dh-mx' + (s.free ? ' dh-mxf' : '') + '" data-seg="' + (s.free ? 'free' : 'kind:' + esc(s.label)) + '">' +
+      '<span>' + esc(s.label) + '</span><span class="dh-pb"><i style="width:' + w.toFixed(1) + '%"></i></span>' +
+      '<b class="num">' + num0(s.n) + '</b></button>';
+  }).join('');
+  void ring;
   void fw; void held; void pct;
   /* the entrance is a class, not a timer: the stylesheet holds the timing and
      the page only says when it is the first time */
@@ -6788,6 +7010,13 @@ function openFloor(i) {
 
 /* the chart lives on screen one and is redrawn on every reread, so the
    listener is on the block that survives rather than on the rows that do not */
+$('mix').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-seg]'); if (!b) return;
+  ALLF = b.getAttribute('data-seg');
+  ALLV = true; MINEV = false; PRICEV = false; FLOOR = null;
+  $('price').hidden = true;
+  renderAll(); window.scrollTo(0, 0);
+});
 $('hero').addEventListener('click', function (e) {
   var b = e.target.closest('[data-seg]'); if (!b) return;
   ALLF = b.getAttribute('data-seg');
@@ -10509,6 +10738,7 @@ function paintAuthBar() {
     me.textContent = 'Log out';
     me.title = 'Logged in as ' + (AUTH.name || '');
     me.onclick = linkSignOut;
+    paintNameAsk(); paintMe();
     if (AUTH.approver) {
       acc.hidden = false;
       acc.textContent = AUTH.pending ? 'Access (' + AUTH.pending + ')' : 'Access';
