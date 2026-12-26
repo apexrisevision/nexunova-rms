@@ -3045,72 +3045,38 @@ body.on-home .dh-av{background:rgba(255,255,255,.92);color:#16171a}
 #home .dh-box .ac-t{font-size:15.5px;font-weight:500}
 @media (prefers-reduced-motion:reduce){ #home .fl .fcode{animation:none} #home .fl .fmap rect.f{animation:none} .dh-tr i{animation:none} .dh-pulse,.dh-ev.dh-evw i{animation:none} }
 
-/* ── THE BUILDING TONIGHT (26-Dec-2026, fourth pass) ─────────────────────
-   The Living Building in Noir's dark and gold, with the Live Board's running strip. One accent on the band: gold. */
-.dh.dh-night{background:linear-gradient(180deg,#060918 0%,#0f1838 46%,#231f44 76%,#3d2738 100%)}
-.dh.dh-night::before{z-index:0;opacity:.85;animation:btSky 5s ease-in-out infinite;
-  background:radial-gradient(1px 1px at 8% 14%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 22% 30%,#fff 50%,transparent 51%),
-  radial-gradient(1.5px 1.5px at 36% 9%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 48% 24%,#fff 50%,transparent 51%),
-  radial-gradient(1px 1px at 61% 12%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 74% 32%,#fff 50%,transparent 51%),
-  radial-gradient(1px 1px at 86% 8%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 93% 26%,#fff 50%,transparent 51%),
-  radial-gradient(1px 1px at 15% 44%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 55% 40%,#fff 50%,transparent 51%)}
-@keyframes btSky{50%{opacity:.45}}
-.dh.dh-night::after{z-index:1;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22120%22%20viewBox%3D%220%200%20600%20120%22%3E%3Cg%20fill%3D%22%23090c1c%22%3E%3Crect%20x%3D%220%22%20y%3D%2250%22%20width%3D%2244%22%20height%3D%2270%22%2F%3E%3Crect%20x%3D%2240%22%20y%3D%2268%22%20width%3D%2230%22%20height%3D%2252%22%2F%3E%3Crect%20x%3D%2266%22%20y%3D%2236%22%20width%3D%2250%22%20height%3D%2284%22%2F%3E%3Crect%20x%3D%22112%22%20y%3D%2260%22%20width%3D%2226%22%20height%3D%2260%22%2F%3E%3Crect%20x%3D%22134%22%20y%3D%2280%22%20width%3D%2240%22%20height%3D%2240%22%2F%3E%3Crect%20x%3D%22170%22%20y%3D%2244%22%20width%3D%2234%22%20height%3D%2276%22%2F%3E%3Crect%20x%3D%22200%22%20y%3D%2262%22%20width%3D%2246%22%20height%3D%2258%22%2F%3E%3Crect%20x%3D%22242%22%20y%3D%2230%22%20width%3D%2228%22%20height%3D%2290%22%2F%3E%3Crect%20x%3D%22266%22%20y%3D%2272%22%20width%3D%2252%22%20height%3D%2248%22%2F%3E%3Crect%20x%3D%22314%22%20y%3D%2248%22%20width%3D%2230%22%20height%3D%2272%22%2F%3E%3Crect%20x%3D%22340%22%20y%3D%2264%22%20width%3D%2238%22%20height%3D%2256%22%2F%3E%3Crect%20x%3D%22374%22%20y%3D%2234%22%20width%3D%2244%22%20height%3D%2286%22%2F%3E%3Crect%20x%3D%22414%22%20y%3D%2258%22%20width%3D%2230%22%20height%3D%2262%22%2F%3E%3Crect%20x%3D%22440%22%20y%3D%2276%22%20width%3D%2246%22%20height%3D%2244%22%2F%3E%3Crect%20x%3D%22482%22%20y%3D%2240%22%20width%3D%2230%22%20height%3D%2280%22%2F%3E%3Crect%20x%3D%22508%22%20y%3D%2262%22%20width%3D%2240%22%20height%3D%2258%22%2F%3E%3Crect%20x%3D%22544%22%20y%3D%2250%22%20width%3D%2256%22%20height%3D%2270%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23f6c76a%22%20opacity%3D%22.55%22%3E%3Crect%20x%3D%2210%22%20y%3D%2260%22%20width%3D%223%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2250%22%20y%3D%2276%22%20width%3D%223%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2280%22%20y%3D%2246%22%20width%3D%223%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2296%22%20y%3D%2262%22%20width%3D%223%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%22146%22%20y%3D%2290%22%20width%3D%223%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%22184%22%20y%3D%2252%22%20width%3D%223%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%22214%22%20y%3D%2270%22%20width%3D%223%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%22280%22%20y%3D%2280%22%20width%3D%223%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%22292%22%20y%3D%2296%22%20width%3D%223%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%22350%22%20y%3D%2270%22%20width%3D%223%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%22386%22%20y%3D%2242%22%20width%3D%223%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%22398%22%20y%3D%2258%22%20width%3D%223%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%22452%22%20y%3D%2286%22%20width%3D%223%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%22492%22%20y%3D%2250%22%20width%3D%223%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%22520%22%20y%3D%2272%22%20width%3D%223%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%22560%22%20y%3D%2258%22%20width%3D%223%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%22578%22%20y%3D%2276%22%20width%3D%223%22%20height%3D%224%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") left bottom/600px 120px repeat-x}
-.dh-night .dh-in{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;align-items:end;padding-top:100px;padding-bottom:0;min-height:0}
-@media (min-width:1000px){ .dh-night .dh-in{grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:48px;padding-top:110px} .dh-night .dh-txt{padding-bottom:120px} }
-.dh-night .dh-k,.dh-night .dh-n,.dh-night .dh-l,.dh-night .dh-s{text-shadow:none}
-.dh-night .dh-n b{background:linear-gradient(180deg,#fff4d6 10%,#e0ad52 95%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 24px rgba(224,173,82,.35))}
-.dh-night .dh-tr i{background:linear-gradient(90deg,#b8862f,#ffe2a1)}
-.dh-night .dh-3d{background:linear-gradient(180deg,#f3d99c,#c9963c);color:#1d1406}
-.dh-night .dh-3d:hover{filter:brightness(1.06)}
-/* the building */
-.dh-bld{position:relative;display:flex;flex-direction:column;align-items:center;padding-top:10px}
-.dh-bld[hidden]{display:none}
-.dh-bld::before{content:"";position:absolute;left:50%;top:18%;width:120%;height:70%;transform:translateX(-50%);pointer-events:none;
-  background:radial-gradient(closest-side,rgba(255,190,100,.22),transparent)}
-.bt-sign{position:relative;font-size:12.5px;letter-spacing:.34em;padding-left:.34em;color:#fff1cf;margin-bottom:8px;
-  text-shadow:0 0 8px rgba(255,205,120,.95),0 0 22px rgba(255,170,60,.65);animation:btSign 6s infinite}
-@keyframes btSign{0%,90%,100%{opacity:1}92%{opacity:.5}94%{opacity:1}95%{opacity:.7}}
-.bt-roof{position:relative;height:9px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#6cc47c,#2e7a44)}
-.bt-f{position:relative;display:grid;grid-template-columns:30px minmax(0,1fr) 58px;align-items:center;gap:10px;min-height:52px;padding:6px 12px;
-  border:0;border-bottom:2px solid #a89e8a;border-radius:0;background:linear-gradient(180deg,#f4efe5,#d9d1c1);color:#1a1c22;text-align:left;cursor:pointer;
-  font:inherit;transition:transform .25s,box-shadow .25s}
-.bt-f:hover,.bt-f:focus-visible{transform:scale(1.025);z-index:2;outline:0;box-shadow:0 0 0 2px #e0ad52,0 14px 34px -10px rgba(224,173,82,.7)}
-.bt-c{font-size:13px;font-weight:600;letter-spacing:.02em}
-.bt-w{display:flex;flex-wrap:wrap;gap:2px;align-content:center;min-width:0}
-.bt-w i{width:4px;height:6px;border-radius:1px;background:#5a6170}
-.bt-w i.o{background:#ffc65a}
-.bt-w i.o:nth-child(13n){animation:btTw 3.4s ease-in-out infinite}
-.bt-w i.o:nth-child(17n+5){animation:btTw 4.3s ease-in-out infinite 1.4s}
-@keyframes btTw{50%{opacity:.3}}
-.bt-n{text-align:right;font-size:11px;color:#5d6371;line-height:1.15}
-.bt-n b{display:block;font-size:19px;font-weight:600;color:#14171c;letter-spacing:-.02em}
-.bt-f.bt-u{background:linear-gradient(180deg,#d3cbba,#bdb39f);border-bottom-color:#968c78}
-.bt-road{position:relative;width:100%;height:34px;margin:0;background:#1a1d24;overflow:hidden;box-shadow:inset 0 3px 0 #2c3039}
-.bt-road::before{content:"";position:absolute;left:0;right:0;top:20px;height:2px;background:repeating-linear-gradient(90deg,#e8c862 0 14px,transparent 14px 28px)}
-.bt-brt{position:absolute;left:0;right:0;top:6px;height:3px;background:#8a919b}
-.bt-bus{position:absolute;top:-8px;left:-70px;width:58px;height:11px;border-radius:3px;background:linear-gradient(180deg,#26b864,#15803d);
-  box-shadow:inset 0 -3px 0 rgba(255,255,255,.85);animation:btBus 12s linear infinite}
-@keyframes btBus{to{left:105%}}
-.bt-car{position:absolute;top:23px;right:-30px;width:22px;height:7px;border-radius:3px;background:#d6dbe3;box-shadow:-3px 0 6px rgba(255,80,80,.7);animation:btCar 7s linear infinite}
-.bt-car2{background:#c0392b;animation-duration:9.5s;animation-delay:-4s}
-@keyframes btCar{to{right:105%}}
-.bt-hint{margin:12px 0 18px;font-size:12px;color:rgba(255,255,255,.66);text-align:center}
-.dh-bld.bt-in .bt-f{animation:btRise .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--k) * 90ms)}
-@keyframes btRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-/* the running strip under the band */
-.dh-tk{position:relative;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);overflow:hidden;white-space:nowrap;
-  background:#0b0d16;color:rgba(255,255,255,.78);font-size:13px;border-top:1px solid rgba(224,173,82,.35)}
-.dh-tk[hidden]{display:none}
-.dh-tkr{display:flex;width:max-content;animation:btTick var(--d,40s) linear infinite}
-.dh-tkr div{display:flex}
-.dh-tkr span{display:inline-flex;align-items:center;gap:6px;padding:10px 22px 10px 0}
-.dh-tkr span::before{content:"";width:6px;height:6px;border-radius:50%;background:#e0ad52;margin-right:6px}
-.dh-tkr b{font-weight:500;color:#ffe2a1}
-@keyframes btTick{to{transform:translateX(-50%)}}
-@media (max-width:560px){ .dh-night .dh-in{padding-top:88px} .bt-f{grid-template-columns:26px minmax(0,1fr) 50px;gap:8px;padding:5px 9px;min-height:46px}
-  .bt-w{gap:1.5px} .bt-w i{width:3px;height:5px} .bt-n b{font-size:17px} }
-@media (prefers-reduced-motion:reduce){ .dh.dh-night::before,.bt-sign,.bt-w i.o,.bt-bus,.bt-car,.dh-tkr,.dh-bld.bt-in .bt-f{animation:none} }
+/* ── THE FILM (26-Dec-2026, third pass) ─────────────────────────────── */
+.dh-film{position:absolute;inset:0;z-index:0}
+.dh-film i{position:absolute;inset:-3%;background-size:cover;background-repeat:no-repeat;opacity:0;transition:opacity 1.8s ease}
+.dh-film i.on{opacity:1;animation:dhKen 9s ease-out both}
+.dh-film i:nth-child(2).on{animation-name:dhKen2} .dh-film i:nth-child(3).on{animation-name:dhKen3} .dh-film i:nth-child(4).on{animation-name:dhKen4}
+@keyframes dhKen{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.12) translate(-2%,-1.5%)}}
+@keyframes dhKen2{from{transform:scale(1.12) translate(-2%,0)}to{transform:scale(1.03) translate(1%,-1%)}}
+@keyframes dhKen3{from{transform:scale(1.04) translate(2%,1%)}to{transform:scale(1.13) translate(-1%,-1%)}}
+@keyframes dhKen4{from{transform:scale(1.1) translate(0,-2%)}to{transform:scale(1.02) translate(0,1%)}}
+.dh.dh-filmon .dh-img{display:none}
+/* a soft light passing across the picture now and then */
+.dh-shine{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;display:none}
+.dh.dh-filmon .dh-shine{display:block}
+.dh-shine::before{content:"";position:absolute;top:-20%;bottom:-20%;width:28%;left:-40%;transform:skewX(-18deg);
+  background:linear-gradient(90deg,transparent,rgba(255,236,200,.13),transparent);animation:dhShine 9s ease-in-out infinite 2s}
+@keyframes dhShine{0%{left:-40%}35%,100%{left:120%}}
+/* the floating live chips, over the right of the picture */
+.dh-chips{position:absolute;z-index:3;right:max(24px, calc(50% - 560px));top:120px;display:flex;flex-direction:column;align-items:flex-end;gap:12px;pointer-events:none}
+.dh-chip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:999px;font-size:13.5px;color:#fff;
+  background:rgba(12,16,28,.5);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  box-shadow:0 12px 30px -12px rgba(0,0,0,.6);animation:dhFloat 6s ease-in-out infinite, dhChipIn .8s cubic-bezier(.2,.7,.2,1) both}
+.dh-chip b{display:grid;place-items:center;min-width:30px;height:30px;padding:0 6px;border-radius:999px;background:#fff;color:#14171C;font-size:12px;font-weight:700}
+.dh-chip.c1{animation-delay:-1.5s, .15s;margin-right:40px} .dh-chip.c2{animation-delay:-3s, .3s;margin-right:10px} .dh-chip.c3{animation-delay:-4.5s, .45s;margin-right:54px}
+@keyframes dhFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes dhChipIn{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:none}}
+/* which picture is on */
+.dh-dots{position:absolute;z-index:4;right:max(24px, calc(50% - 560px));bottom:30px;display:flex;gap:8px}
+.dh-dots button{width:8px;height:8px;border-radius:999px;border:0;padding:0;background:rgba(255,255,255,.45);transition:width .4s, background .4s}
+.dh-dots button.on{width:26px;background:#fff}
+@media (max-width:999px){ .dh-chips{top:96px} .dh-chip.c2,.dh-chip.c3{display:none} }
+@media (max-width:560px){ .dh-chips{display:none} .dh-dots{bottom:auto;top:78px;right:16px} }
+@media (prefers-reduced-motion:reduce){ .dh-film i.on{animation:none} .dh-shine::before{animation:none} .dh-chip{animation:none} }
 
 /* the bar that offers a newer copy of the page */
 #newpg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-50%);z-index:900;display:flex;align-items:center;gap:12px;
@@ -3269,8 +3235,11 @@ body.d3-on{overflow:hidden}
          with the tools, the 3D building and the day's mix. -->
     <div class="dh" id="dh">
       <div class="dh-img" aria-hidden="true"></div>
+      <div class="dh-film" id="dh-film" aria-hidden="true"></div>
+      <div class="dh-shine" aria-hidden="true"></div>
+      <div class="dh-chips" id="dh-chips" aria-hidden="true"></div>
+      <div class="dh-dots" id="dh-dots"></div>
       <div class="dh-in">
-        <div class="dh-txt">
         <div class="hero" id="hero"></div>
         <div class="dh-act">
           <div class="sr">
@@ -3281,12 +3250,8 @@ body.d3-on{overflow:hidden}
           </div>
           <button type="button" class="dh-3d" id="dh-3d" hidden>View in 3D</button>
         </div>
-        </div>
-        <!-- THE BUILDING TONIGHT: every floor a band, every unit a window, lit while it is free. A tap walks in. -->
-        <div class="dh-bld" id="dh-bld" hidden></div>
       </div>
     </div>
-    <div class="dh-tk" id="dh-tk" hidden aria-hidden="true"><div class="dh-tkr" id="dh-tkr"></div></div>
     <!-- the old news band: its numbers are all on the photo now, so it stays hidden -->
     <div class="hero-f" id="hero-f" hidden></div>
     <div class="al" id="al" hidden aria-live="polite"></div>
@@ -5070,50 +5035,40 @@ setInterval(function () {
   var r = $('dh-ring'); if (r && NEXT_AT) { var left = Math.max(0, NEXT_AT - Date.now()); r.style.setProperty('--k', (1 - left / 120000).toFixed(3)); r.title = 'Next reading in ' + Math.ceil(left / 1000) + 's'; }
   paintActivity();
 }, 1000);
-/* THE BUILDING TONIGHT. The floors drawn as the building stands: the top floor at the top, each band as wide as
-   its floor is big, the lower ground under the street. One window per unit in register order, lit while the unit
-   is free, so a floor's light is its stock. Redrawn only when a unit changes, and the rise-up entrance plays once. */
-var BLD_SIG = '', BLD_ONCE = false;
-function paintBuilding() {
-  var host = $('dh-bld'); if (!host) return;
-  var fl = (P.floors || []).map(function (f, i) { return { f: f, i: i }; });
-  var sig = fl.map(function (x) { return (x.f.units || []).map(function (u) { return u.s === 'available' ? 1 : 0; }).join(''); }).join('|');
-  paintStrip();
-  if (sig === BLD_SIG) return; BLD_SIG = sig;
-  var maxT = Math.max.apply(null, fl.map(function (x) { return Number(x.f.total || 0); }).concat([1]));
-  var under = function (x) { return floorCode(x.f) === 'LG' || /lower|basement/i.test(x.f.floor_label || ''); };
-  function band(x, k) {
-    var f = x.f, t = Number(f.total || 0), n = Number(f.available || 0);
-    var win = (f.units || []).map(function (u) { return u.s === 'available' ? '<i class="o"></i>' : '<i></i>'; }).join('');
-    return '<button type="button" class="bt-f' + (under(x) ? ' bt-u' : '') + '" data-f="' + x.i + '" style="width:' + (60 + 40 * t / maxT).toFixed(1) + '%;--k:' + k + '"' +
-      ' aria-label="' + esc(f.floor_label) + ', ' + n + ' of ' + t + ' free">' +
-      '<span class="bt-c">' + esc(floorCode(f)) + '</span><span class="bt-w" aria-hidden="true">' + win + '</span>' +
-      '<span class="bt-n"><b class="num">' + num0(n) + '</b>' + (n ? 'free' : 'none free') + '</span></button>';
+/* THE FILM. The renders play one after another, each drifting slowly while it is on, and melt into the next.
+   The first is in the page from the start; the rest are asked for once it is on screen, so a phone on a slow
+   line sees a picture at once and the film gathers behind it. */
+var FILM = [['r1', '40% 38%'], ['r3', '55% 45%'], ['r4', '30% 45%'], ['r2', '50% 30%']], FILM_I = 0, FILM_T = null;
+function startFilm() {
+  var host = $('dh-film'); if (!host || host.children.length) return;
+  var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  host.innerHTML = FILM.map(function (f, i) { return '<i data-i="' + i + '" style="background-position:' + f[1] + '"></i>'; }).join('');
+  $('dh-dots').innerHTML = FILM.map(function (f, i) { return '<button type="button" data-i="' + i + '" aria-label="Picture ' + (i + 1) + '"></button>'; }).join('');
+  var slides = host.children;
+  slides[0].style.backgroundImage = 'url(/assets/awami/' + FILM[0][0] + '.jpg)';
+  setTimeout(function () { for (var k = 1; k < slides.length; k++) slides[k].style.backgroundImage = 'url(/assets/awami/' + FILM[k][0] + '.jpg)'; }, 1500);
+  function show(i) {
+    FILM_I = i;
+    [].forEach.call(slides, function (e, k) { e.classList.toggle('on', k === i); });
+    [].forEach.call($('dh-dots').children, function (e, k) { e.classList.toggle('on', k === i); });
   }
-  var up = fl.filter(function (x) { return !under(x); }).reverse(), down = fl.filter(under), k = 0;
-  host.innerHTML = '<div class="bt-sign">AWAMI MARKET</div><div class="bt-roof" style="width:' + (up.length ? (60 + 40 * Number(up[0].f.total || 0) / maxT) * .9 : 60).toFixed(1) + '%"></div>' +
-    up.map(function (x) { return band(x, k++); }).join('') +
-    '<div class="bt-road" aria-hidden="true"><span class="bt-brt"><i class="bt-bus"></i></span><i class="bt-car"></i><i class="bt-car bt-car2"></i></div>' +
-    down.map(function (x) { return band(x, k++); }).join('') +
-    '<div class="bt-hint">Every light is a free unit · tap a floor to walk in</div>';
-  if (!BLD_ONCE) { BLD_ONCE = true; host.classList.add('bt-in'); setTimeout(function () { host.classList.remove('bt-in'); }, 2600); }
+  show(0);
+  if (!rm) FILM_T = setInterval(function () { show((FILM_I + 1) % slides.length); }, 7000);
+  $('dh-dots').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    clearInterval(FILM_T); show(Number(b.dataset.i));
+    if (!rm) FILM_T = setInterval(function () { show((FILM_I + 1) % slides.length); }, 7000);
+  });
+  $('dh').classList.add('dh-filmon');
 }
-/* THE RUNNING STRIP: what just changed, then each floor's free count, from the same reading as the rest */
-function paintStrip() {
-  var el = $('dh-tkr'); if (!el) return;
-  var items = RECENT.map(function (r) { return '<b>' + esc(r.n) + '</b> ' + (r.to === 'free' ? 'is free again' : 'is now ' + esc(r.to)); })
-    .concat((P.floors || []).slice().reverse().map(function (f) {
-      var n = Number(f.available || 0), t = Number(f.total || 0);
-      return esc(f.floor_label) + ' <b>' + (n === t && t ? 'all ' + num0(t) + ' free' : num0(n) + ' of ' + num0(t) + ' free') + '</b>';
-    }));
-  var one = '<span>' + items.join('</span><span>') + '</span>';
-  var html = '<div>' + one + '</div><div>' + one + '</div>';
-  if (el.__h !== html) { el.innerHTML = html; el.__h = html; el.style.setProperty('--d', Math.max(30, items.length * 5) + 's'); }
+/* THE LIVE CHIPS: a few floors' free counts floating over the picture, from the same payload as everything else */
+function paintChips() {
+  var host = $('dh-chips'); if (!host) return;
+  var fl = (P.floors || []).slice().sort(function (a, b) { return Number(b.available || 0) - Number(a.available || 0); }).slice(0, 4);
+  host.innerHTML = fl.map(function (f, i) {
+    return '<span class="dh-chip c' + i + '"><b>' + esc(floorCode(f)) + '</b>' + num0(Number(f.available || 0)) + ' free</span>';
+  }).join('');
 }
-$('dh-bld').addEventListener('click', function (e) {
-  var b = e.target.closest('button[data-f]'); if (!b) return;
-  openFloor(Number(b.getAttribute('data-f')));
-});
 function isAwami() { return slug(P && P.project) === 'awami-market'; }
 /* the menu behind the name */
 (function () {
@@ -5324,9 +5279,8 @@ function renderHome() {
   countUp($('dh-cnt'), LAST_AV == null ? 0 : LAST_AV, av); LAST_AV = av;
   paintActivity();
   var aw = isAwami();
-  $('dh').classList.toggle('dh-night', aw);
-  $('dh-bld').hidden = !aw; $('dh-tk').hidden = !aw;
-  if (aw) paintBuilding();
+  $('dh').classList.toggle('dh-photo', aw);
+  if (aw) { startFilm(); paintChips(); }
   $('dh-3d').hidden = !aw; $('dh-3dc').hidden = !aw;
   $('dh-leg').hidden = !MINI;
   loadMini();
