@@ -4919,6 +4919,7 @@ window.addEventListener('message', function (e) {
   if (e.origin !== location.origin || !e.data || !$('d3')) return;
   var fr = $('d3').querySelector('iframe');
   if (e.data.type === 'awami3d-ready' && fr) fr.contentWindow.postMessage({ type: 'awami3d', payload: P, approver: !!(AUTH && AUTH.approver), name: AUTH && AUTH.name || '' }, location.origin);
+  if (e.data.type === 'awami3d-poll' && fr) fr.contentWindow.postMessage({ type: 'awami3d-update', payload: P }, location.origin);
   if (e.data.type === 'awami3d-close') close3D();
   if (e.data.type === 'awami3d-open') {
     close3D();

@@ -154,6 +154,47 @@ body.tv #stats{padding:20px 26px} body.tv .num b{font-size:46px}
 #tvt span{display:block;font-family:var(--f-body);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--brass);font-weight:500}
 .chrome{opacity:0;transition:opacity .9s .6s} body.live .chrome{opacity:1}
 
+/* THE DOCUMENTARY: letterbox bars, a caption with chapter marks, the working panels out of the way */
+.lb{position:fixed;left:0;right:0;height:0;background:#000;z-index:4;transition:height .9s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+#lb1{top:0} #lb2{bottom:0}
+body.touring #lb1,body.touring #lb2{height:7vh}
+body.touring #rail,body.touring #stats,body.touring #card,body.touring #fh{opacity:0;pointer-events:none}
+/* HOW TO HANDLE IT: an animated hand, three gestures, the first two times the building is opened */
+#hint3{position:fixed;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;background:rgba(5,7,13,.42);
+  backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);opacity:0;transition:opacity .4s;pointer-events:none}
+#hint3.on{opacity:1;pointer-events:auto}
+#hint3 .hc{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:0 24px}
+#hint3 .stage{position:relative;width:160px;height:120px}
+#hint3 .hand{position:absolute;left:58px;top:34px;width:44px;height:56px}
+#hint3 .hand2{display:none}
+#hint3 .trail{position:absolute;left:30px;right:30px;top:52px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(240,215,156,.8),transparent);opacity:.7}
+#hint3[data-g="turn"] .hand{animation:hTurn 1.6s ease-in-out infinite}
+#hint3[data-g="zoom"] .trail,#hint3[data-g="move"] .trail{display:none}
+#hint3[data-g="zoom"] .hand{animation:hZoomA 1.6s ease-in-out infinite} #hint3[data-g="zoom"] .hand2{display:block;animation:hZoomB 1.6s ease-in-out infinite}
+#hint3[data-g="move"] .hand{animation:hMove 1.6s ease-in-out infinite} #hint3[data-g="move"] .hand2{display:block;animation:hMove2 1.6s ease-in-out infinite}
+@keyframes hTurn{0%,100%{transform:translateX(-42px) rotate(-8deg)}50%{transform:translateX(42px) rotate(8deg)}}
+@keyframes hZoomA{0%,100%{transform:translate(-8px,6px) rotate(-20deg)}50%{transform:translate(-40px,-18px) rotate(-30deg)}}
+@keyframes hZoomB{0%,100%{transform:translate(8px,6px) rotate(20deg)}50%{transform:translate(40px,-18px) rotate(30deg)}}
+@keyframes hMove{0%,100%{transform:translate(-14px,24px)}50%{transform:translate(-14px,-24px)}}
+@keyframes hMove2{0%,100%{transform:translate(14px,24px)}50%{transform:translate(14px,-24px)}}
+#hint3 .ht{font-family:var(--f-disp);font-size:22px;font-weight:600;letter-spacing:-.01em;color:#fff}
+#hint3 .hs{font-size:14px;color:#d7dbe3;max-width:30ch;line-height:1.45}
+#hint3 .dots{display:flex;gap:6px} #hint3 .dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3)} #hint3 .dots i.on{background:var(--brass)}
+#hint3 button{margin-top:4px;border:0;border-radius:999px;padding:11px 22px;font-size:14px;font-weight:600;color:#1b1407;background:linear-gradient(180deg,#f0d698,#d0a655)}
+@media (prefers-reduced-motion:reduce){ #hint3 .hand,#hint3 .hand2{animation:none!important} }
+#cap{left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 8vh + 10px);transform:translate(-50%,12px);opacity:0;transition:opacity .5s,transform .5s;
+  width:min(640px, calc(100% - 32px));padding:14px 18px 12px;pointer-events:auto}
+#cap.on{opacity:1;transform:translate(-50%,0)}
+#cap .ck{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--brass)}
+#cap .ct{font-family:var(--f-disp);font-size:clamp(20px,3.4vw,28px);font-weight:600;letter-spacing:-.02em;margin:3px 0 2px;line-height:1.15}
+#cap .cl{font-size:14px;color:#d7dbe3;line-height:1.45}
+#cap .cr{display:flex;align-items:center;gap:10px;margin-top:10px}
+#cap .pg{flex:1;display:flex;gap:3px}
+#cap .pg i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden;position:relative}
+#cap .pg i b{position:absolute;inset:0;width:0;background:var(--brass)}
+#cap .pg i.done b{width:100%}
+#cap button{border:1px solid var(--line2);background:rgba(255,255,255,.06);border-radius:9px;padding:5px 10px;font-size:12px;color:var(--ink)}
+#cap button:hover{border-color:var(--brass)}
 @media (max-width:760px){
   /* phone, portrait: one scrolling row of controls on top, the floor strip and a compact count at the bottom */
   #top{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:7px 8px 7px 12px;left:max(10px, env(safe-area-inset-left,0px));right:max(10px, env(safe-area-inset-right,0px));scrollbar-width:none;border-radius:14px}
@@ -230,12 +271,21 @@ body.tv #stats{padding:20px 26px} body.tv .num b{font-size:46px}
     <button type="button" id="v-agent" aria-pressed="true">Agent</button>
     <button type="button" id="v-dir" aria-pressed="false">Rashid</button>
   </div>
-  <button type="button" class="tb gold" id="b-sky">☾ Night</button>
+  <button type="button" class="tb" id="b-sky">☾ Night</button>
+  <button type="button" class="tb gold" id="b-tour">▶ Tour</button>
+  <button type="button" class="tb" id="b-help" aria-label="How to move around">?</button>
   <button type="button" class="tb" id="b-gal">Renders</button>
   <button type="button" class="tb" id="b-tv">TV mode</button>
 </header>
 
 <div class="ui glass" id="tick" role="status" aria-live="polite"></div>
+<div id="hint3" aria-live="polite"><div class="hc">
+  <div class="stage"><span class="trail"></span><span class="hand"><svg viewBox="0 0 44 56" fill="none"><circle cx="22" cy="10" r="9" fill="rgba(240,215,156,.35)"/><path d="M18 30V9a4 4 0 0 1 8 0v15l9 2.6a4 4 0 0 1 2.8 4.6L35.5 46a6 6 0 0 1-5.9 5H21a6 6 0 0 1-4.6-2.2L8.6 39a3.6 3.6 0 0 1 5.3-4.8z" fill="#fff" stroke="#1b1f29" stroke-width="1.6" stroke-linejoin="round"/></svg></span><span class="hand hand2"><svg viewBox="0 0 44 56" fill="none"><circle cx="22" cy="10" r="9" fill="rgba(240,215,156,.35)"/><path d="M18 30V9a4 4 0 0 1 8 0v15l9 2.6a4 4 0 0 1 2.8 4.6L35.5 46a6 6 0 0 1-5.9 5H21a6 6 0 0 1-4.6-2.2L8.6 39a3.6 3.6 0 0 1 5.3-4.8z" fill="#fff" stroke="#1b1f29" stroke-width="1.6" stroke-linejoin="round"/></svg></span></div>
+  <div class="ht" id="h3t"></div><div class="hs" id="h3s"></div><div class="dots" id="h3d"><i></i><i></i><i></i></div>
+  <button type="button" id="h3ok">Got it</button></div></div>
+<div class="lb" id="lb1"></div><div class="lb" id="lb2"></div>
+<div class="ui glass" id="cap" aria-live="polite"><div class="ck" id="cap-k"></div><div class="ct" id="cap-t"></div><div class="cl" id="cap-l"></div>
+  <div class="cr"><span class="pg" id="cap-pg"></span><button type="button" id="cap-p">Pause</button><button type="button" id="cap-x">Explore myself</button></div></div>
 <div class="ui glass" id="wait" style="left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 18px;font-size:14px;z-index:25">Loading the building…</div>
 <nav class="ui glass chrome" id="rail" aria-label="Floors"><div class="rail-h eyebrow">Floors</div></nav>
 <div class="ui glass" id="fh" aria-live="polite"></div>
@@ -352,14 +402,17 @@ var HOME = new THREE.Vector3(-LEN * 0.3, LEN * 0.24, Z0 - LEN * 0.5), HOME_T = n
 var HOME_IN = new THREE.Vector3(-LEN * 0.46, LEN * 0.62, Z0 - LEN * 0.3), HOME_IN_T = new THREE.Vector3(0, H * 4.5, Z0 + LEN * 0.36);
 function fitHomes() {
   var a = window.innerWidth / window.innerHeight;
-  if (a < 0.8) { HOME.set(-LEN * 0.3, LEN * 0.46, Z0 - LEN * 0.95); HOME_T.set(0, H * 3.2, Z0 + LEN * 0.12); HOME_IN.set(-LEN * 0.3, LEN * 1.05, Z0 - LEN * 0.55); HOME_IN_T.set(0, H * 4.5, Z0 + LEN * 0.3); }
+  if (a < 0.8) { HOME.set(-LEN * 0.2, LEN * 0.3, Z0 - LEN * 0.52); HOME_T.set(0, H * 3.4, Z0 + LEN * 0.04); HOME_IN.set(-LEN * 0.22, LEN * 0.62, Z0 - LEN * 0.34); HOME_IN_T.set(0, H * 5, Z0 + LEN * 0.12); }
   else { HOME.set(-LEN * 0.3, LEN * 0.24, Z0 - LEN * 0.5); HOME_T.set(0, H * 2.2, Z0 + LEN * 0.14); HOME_IN.set(-LEN * 0.46, LEN * 0.62, Z0 - LEN * 0.3); HOME_IN_T.set(0, H * 4.5, Z0 + LEN * 0.36); }
 }
 fitHomes();
 camera.position.set(-LEN * 0.2, LEN * 0.12, Z0 - LEN * 0.7);
 var controls = new THREE.OrbitControls(camera, cv);
 controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxPolarAngle = Math.PI * 0.48;
-controls.minDistance = 3; controls.maxDistance = LEN * 3; controls.autoRotateSpeed = 0.35; controls.target.copy(HOME_T); controls.enabled = false;
+controls.minDistance = 2.5; controls.maxDistance = LEN * 3;
+controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+controls.screenSpacePanning = true; controls.enablePan = true;
+if (SMALL) { controls.rotateSpeed = 0.9; controls.zoomSpeed = 1.2; controls.panSpeed = 1.1; controls.dampingFactor = 0.12; } controls.autoRotateSpeed = 0.35; controls.target.copy(HOME_T); controls.enabled = false;
 
 /* sky dome with sun glow and stars */
 var skyU = { top: { value: SC('#2f6fd0') }, mid: { value: SC('#8cc0ee') }, bot: { value: SC('#e6eef5') }, sunDir: { value: new THREE.Vector3(0.5, 0.35, 0.8).normalize() }, glow: { value: 0 }, stars: { value: 0 } };
@@ -1063,7 +1116,7 @@ cv.addEventListener('pointermove', function (e) {
 });
 cv.addEventListener('pointerleave', function () { setHov(null); $('tip').hidden = true; });
 cv.addEventListener('pointerup', function (e) {
-  if (!live || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+  if (!live || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > (e.pointerType === 'touch' ? 14 : 6)) return;
   var u = pick(e);
   if (u) { if (focus !== floorObjs[u.floor]) setFocus(floorObjs[u.floor], true); openCard(u); return; }   // camera goes to that floor and stays
   if (!inside && !focus) { setInside(true, true); return; }
@@ -1120,7 +1173,7 @@ function applyEnv(k) {
 }
 
 /* ── loop ── */
-function resize() { fitHomes(); var w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < 700 ? 50 : 36; camera.updateProjectionMatrix(); if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); } if (focus) setFocus(focus, true); else if (live && !camGoal) { camGoal = (inside ? HOME_IN : HOME).clone(); tgtGoal.copy(inside ? HOME_IN_T : HOME_T); } }
+function resize() { fitHomes(); var w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < 700 ? 44 : 36; camera.updateProjectionMatrix(); if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); } if (focus) setFocus(focus, true); else if (live && !camGoal) { camGoal = (inside ? HOME_IN : HOME).clone(); tgtGoal.copy(inside ? HOME_IN_T : HOME_T); } }
 window.addEventListener('resize', resize); resize();
 var clock = new THREE.Clock(), since = 0, ledT0 = 0;
 controls.addEventListener('start', function () { camGoal = null; if (!document.body.classList.contains('tv')) controls.autoRotate = false; });
@@ -1159,8 +1212,11 @@ function frame() {
   });
   if (t - ledT0 > 0.06) { drawLED(t); ledT0 = t; }
   driveCars(dt); walkPeople(dt, t);
-  if (camGoal) { camera.position.lerp(camGoal, since < 5 ? ez(1) : ez(3)); if (camera.position.distanceTo(camGoal) < 0.2) camGoal = null; }
-  controls.target.lerp(tgtGoal, ez(3));
+  if (tourStep(dt)) { camGoal = null; camera.position.lerp(TP, ez(1.8)); controls.target.lerp(TT, ez(1.8)); }
+  else {
+    if (camGoal) { camera.position.lerp(camGoal, since < 5 ? ez(1) : ez(3)); if (camera.position.distanceTo(camGoal) < 0.2) camGoal = null; }
+    controls.target.lerp(tgtGoal, ez(3));
+  }
   flushColors(); controls.update();
   if (composer) composer.render(); else renderer.render(scene, camera);
   requestAnimationFrame(frame);
@@ -1169,17 +1225,130 @@ paintAll(); counts(); drawLegend(); frame();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fontsOk = true; counts(); });
 setTimeout(function () { fontsOk = true; }, 4000);
 
+/* ══ THE DOCUMENTARY ═════════════════════════════════════════════════════
+   Chapters, each with its own camera: round the building by day, into the night, along the BRT to the
+   station, the building opened, then every floor lifted out with its own numbers, and the close. Every
+   number is read from the live data at the moment the chapter starts. A touch pauses it; Explore
+   myself ends it. */
+var TP = new THREE.Vector3(), TT = new THREE.Vector3(), TOUR = null, CEN = new THREE.Vector3(0, H * 2.6, 0);
+function tallyOf(list) { var n = { free: 0, hold: 0, sold: 0 }; list.forEach(function (u) { var g = (GROUP[u.sc] || GROUP.DEAD)[0]; if (n[g] != null) n[g]++; }); return n; }
+function kfmt(v) { return v >= 1000 ? Math.round(v / 1000) + 'k' : String(Math.round(v)); }
+function orbit(a, r, h) { TP.set(Math.sin(a) * r, h, Math.cos(a) * r - LEN * 0.05); TT.copy(CEN); }
+var CH = [
+  { d: 16, k: 'Awami Market', t: function () { return 'Awami Market'; }, l: function () { return NF + ' floors · ' + units.length.toLocaleString('en-US') + ' shops, offices and flats · on the main road, with the BRT at its door'; },
+    start: function () { nightT = 0; setInside(false); }, step: function (t) { orbit(Math.PI + 0.9 - t * 0.36, LEN * 0.78, LEN * 0.3); }, direct: true },
+  { d: 9, k: 'Evening', t: function () { return 'When the lights come on'; }, l: function () { return 'The glass towers, the shopfronts and the street, by night.'; },
+    start: function () { nightT = 1; }, step: function (t) { orbit(Math.PI + 0.9 - 16 * 0.36 - t * 0.16, LEN * 0.7, LEN * 0.26); }, direct: true },
+  { d: 11, k: 'BRT', t: function () { return 'The BRT stops at the door'; }, l: function () { return 'Awami Market Station — its platform faces the front entrance.'; },
+    start: function () { var b = buses[0]; b.s = -b.dir * LEN * 0.5; b.stopped = false; b.wait = 0; this.b = b; },
+    step: function () { var b = this.b, side = b.z < ROADZ ? -1 : 1; TP.set(b.s - b.dir * 7, DECKY + 2.3, b.z + side * 4.5); TT.set(b.s + b.dir * 5, DECKY + 0.7, b.z); }, direct: true },
+  { d: 8, k: 'Live', t: function () { return 'Every unit, live'; }, l: function () { var n = tallyOf(units); return n.free.toLocaleString('en-US') + ' free · ' + n.hold + ' on hold · ' + n.sold.toLocaleString('en-US') + ' sold — updated as the desk works.'; },
+    start: function () { setInside(true, true); } }
+];
+floorObjs.forEach(function (fo) {
+  CH.push({ d: 8, k: fo.F.k, t: function () { return NAMES[fo.F.fs].replace(' (flats)', ''); },
+    l: function () { var n = tallyOf(fo.list), r = fo.list.filter(function (u) { return u.sc === 'AVAILABLE' && u.p && u.a; }).map(function (u) { return u.p / u.a; });
+      var lo = r.length ? Math.min.apply(null, r) : 0, hi = r.length ? Math.max.apply(null, r) : 0;
+      return n.free + ' of ' + fo.list.length + ' free · ' + n.hold + ' on hold · ' + n.sold + ' sold' + (r.length ? ' · Rs ' + kfmt(lo) + (hi - lo > 500 ? '–' + kfmt(hi) : '') + ' per sq ft' : ''); },
+    start: function () { setFocus(fo); } });
+});
+CH.push({ d: 10, k: 'Today', t: function () { return tallyOf(units).free.toLocaleString('en-US') + ' units available now'; }, l: function () { return 'Explore it yourself, or open any unit from the dashboard.'; },
+  start: function () { setFocus(null); setInside(false); }, step: function (t) { orbit(Math.PI + 0.5 - t * 0.12, LEN * 0.82, LEN * 0.34); }, direct: true });
+$('cap-pg').innerHTML = CH.map(function () { return '<i><b></b></i>'; }).join('');
+function capPaint() {
+  var c = CH[TOUR.i];
+  $('cap-k').textContent = c.k; $('cap-t').textContent = c.t(); $('cap-l').textContent = c.l();
+  [].forEach.call($('cap-pg').children, function (e, i) { e.classList.toggle('done', i < TOUR.i); e.firstChild.style.width = i < TOUR.i ? '100%' : '0'; });
+  $('cap').classList.add('on');
+}
+function tourNext() {
+  TOUR.i++; TOUR.t = 0;
+  if (TOUR.i >= CH.length) return tourEnd(true);
+  var c = CH[TOUR.i]; if (c.start) c.start.call(c);
+  if (c.direct) { c.step.call(c, 0); }
+  capPaint();
+}
+function tourStart() {
+  closeCard(); setFocus(null); controls.autoRotate = false;
+  TOUR = { i: -1, t: 0, paused: false }; document.body.classList.add('touring');
+  $('b-tour').textContent = 'Exit tour'; $('cap-p').textContent = 'Pause'; tourNext();
+}
+function tourEnd(finished) {
+  TOUR = null; document.body.classList.remove('touring'); $('cap').classList.remove('on');
+  $('b-tour').textContent = finished ? '↺ Replay tour' : '▶ Tour';
+  setFocus(null); setInside(false); camGoal = HOME.clone(); tgtGoal.copy(HOME_T);
+}
+function tourStep(dt) {
+  if (!TOUR || TOUR.paused) return false;
+  var c = CH[TOUR.i]; TOUR.t += dt;
+  if (c.direct && c.step) c.step.call(c, TOUR.t);
+  var bar = $('cap-pg').children[TOUR.i]; if (bar) bar.firstChild.style.width = Math.min(100, TOUR.t / c.d * 100) + '%';
+  if (TOUR.t >= c.d) { tourNext(); c = TOUR && CH[TOUR.i]; }
+  return !!(TOUR && c && c.direct);
+}
+function tourPause(p) { if (!TOUR) return; TOUR.paused = p; $('cap-p').textContent = p ? 'Play' : 'Pause'; }
+$('b-help').onclick = function () { showHints(true); };
+$('b-tour').onclick = function () { if (TOUR) tourEnd(false); else tourStart(); };
+$('cap-p').onclick = function () { tourPause(!TOUR.paused); };
+$('cap-x').onclick = function () { tourEnd(false); };
+cv.addEventListener('pointerdown', function () { if (TOUR && !TOUR.paused) tourPause(true); });
+
+/* ══ LIVE: the statuses follow the desk ══════════════════════════════════
+   The link page refreshes its own data every couple of minutes; this page asks it for the latest every
+   half minute and repaints any unit whose status has changed, with a ripple and a line saying so. */
+var LBL = { AVAILABLE: 'free again', HOLD: 'on V.Hold', RESERVED: 'reserved', SOLD: 'sold', SOLD_ENTRY_PENDING: 'sold', PAGRI: 'sold (P)', LANDOWNER: 'landowner', DEAD: 'not for sale' };
+window.__apply3d = function (pl) {
+  var by = {}; (pl.floors || []).forEach(function (f) { (f.units || []).forEach(function (r) { by[String(r.n).toUpperCase()] = r; }); });
+  var ch = [];
+  units.forEach(function (u) {
+    var r = by[String(u.unit_no).toUpperCase()]; if (!r) return;
+    var free = r.s === 'available', sc = free ? 'AVAILABLE' : (KIND[r.k] || 'DEAD');
+    u.p = free && r.v ? Number(r.v) : null; u.mine = !OPT.approver && !!r.w;
+    if (sc !== u.sc) { u.sc = sc; ch.push(u); }
+  });
+  if (!ch.length) return;
+  counts(); if (focus) floorHUD(focus); if (sel) openCard(sel);
+  ch.forEach(function (u) { paintUnit(u, 0.85); if (u.vn) ripple(u); setTimeout(function () { paintUnit(u, u === sel ? 0.3 : 0); }, 1400); });
+  var el = $('tick');
+  el.innerHTML = '<span class="u">' + ch[0].unit_no + '</span><span>is now ' + (LBL[ch[0].sc] || 'updated') + '</span>' + (ch.length > 1 ? '<small>+' + (ch.length - 1) + ' more</small>' : '<small>live</small>');
+  el.classList.add('on'); clearTimeout(el.__t); el.__t = setTimeout(function () { el.classList.remove('on'); }, 4500);
+};
+setInterval(function () { post({ type: 'awami3d-poll' }); }, 30000);
+
+/* THE HANDS. Shown the first two times this phone opens the building, then never unless asked: one
+   finger turns it, two pinch to come closer, two drag to move along it. Any touch ends it. */
+var HINTS = [['turn', 'Drag to turn it', 'One finger, left or right, to walk round the building.'],
+             ['zoom', 'Pinch to come closer', 'Two fingers apart to zoom in on a floor, together to step back.'],
+             ['move', 'Two fingers to move', 'Slide two fingers to travel along the building and the street.']];
+var HINTS_DESK = [['turn', 'Drag to turn it', 'Hold and drag to walk round the building.'], ['zoom', 'Scroll to come closer', 'The mouse wheel zooms in and out.'], ['move', 'Right-drag to move', 'Hold the right button and drag to travel along it.']];
+var hintT = null;
+function showHints(force) {
+  var seen = 0; try { seen = Number(localStorage.getItem('aw3d.hints') || 0); } catch (e) {}
+  if (!force && seen >= 2) return;
+  try { localStorage.setItem('aw3d.hints', String(seen + 1)); } catch (e) {}
+  var list = matchMedia('(pointer: coarse)').matches ? HINTS : HINTS_DESK, i = 0, el = $('hint3');
+  function show() { var h = list[i]; el.dataset.g = h[0]; $('h3t').textContent = h[1]; $('h3s').textContent = h[2];
+    [].forEach.call($('h3d').children, function (d, k) { d.classList.toggle('on', k === i); }); }
+  show(); el.classList.add('on');
+  clearInterval(hintT); hintT = setInterval(function () { i = (i + 1) % list.length; show(); }, 2400);
+}
+function hideHints() { clearInterval(hintT); $('hint3').classList.remove('on'); }
+$('h3ok').onclick = hideHints;
+$('hint3').addEventListener('pointerdown', function (e) { if (e.target.id !== 'h3ok') hideHints(); });
+
 /* ── enter ── */
 var en = $('enter'); en.disabled = false; en.innerHTML = 'Enter the building <i>→</i>';
 en.onclick = function () {
   $('intro').classList.add('gone'); document.body.classList.add('live');
   live = true; controls.enabled = true; camGoal = HOME.clone(); tgtGoal.copy(HOME_T);
+  setTimeout(showHints, RM ? 0 : 900);
 };
 }
 /* BOOT: the link page posts its payload once this page says it is ready. Opened on its own, it says so. */
 function post(msg) { try { if (window.parent && window.parent !== window) window.parent.postMessage(msg, location.origin); } catch (e) {} }
 var started = false;
 window.addEventListener('message', function (e) {
+  if (e.origin === location.origin && e.data && e.data.type === 'awami3d-update' && window.__apply3d) { window.__apply3d(e.data.payload || {}); return; }
   if (e.origin !== location.origin || !e.data || e.data.type !== 'awami3d' || started) return;
   started = true;
   var opt = { approver: !!e.data.approver, name: e.data.name || '' };
