@@ -944,7 +944,8 @@ function buildLabels(fo) {
       var no = u.unit_no, sq = Number(u.a).toLocaleString('en-US') + ' sq ft';
       var f1 = Math.min(w / (no.length * 0.62), h / 2.5, 26), two = f1 >= 7.5; if (!two) f1 = Math.min(w / (no.length * 0.62), h / 1.3, 26); if (f1 < 5) return;
       var f2 = Math.min(f1 * 0.78, w / (sq.length * 0.55));
-      g.save(); g.translate(X, Y); if (rot) g.rotate(-Math.PI / 2);
+      /* the plan came in turned half round, so its labels turn with it and read upright from the front */
+      g.save(); g.translate(X, Y); g.rotate(Math.PI); if (rot) g.rotate(-Math.PI / 2);
       g.font = '600 ' + f1.toFixed(1) + 'px "IBM Plex Mono", Consolas, monospace'; g.lineWidth = Math.max(2, f1 * 0.22); g.strokeStyle = 'rgba(8,10,16,.82)'; g.fillStyle = '#fff';
       var y1 = two ? -f1 * 0.42 : 0; g.strokeText(no, 0, y1); g.fillText(no, 0, y1);
       if (two && f2 >= 5) { g.font = '500 ' + f2.toFixed(1) + 'px "IBM Plex Sans", "Segoe UI", sans-serif'; g.lineWidth = Math.max(1.6, f2 * 0.22); g.fillStyle = '#f3f5f8'; g.strokeText(sq, 0, f1 * 0.55); g.fillText(sq, 0, f1 * 0.55); }
@@ -1021,6 +1022,7 @@ function floorHUD(fo) {
   el.classList.add('on');
 }
 /* where the camera must be to see the whole floor from above, filling the screen */
+var FV = null, FOLLOW = true;   // FV: how far an open floor may be scrolled; FOLLOW: the view is being steered, not held by a hand
 function topView(fo) {
   var F = fo.F, c = new THREE.Vector3(PULLX, LIFTY, Z0 + F.len / 2), vf = THREE.MathUtils.degToRad(camera.fov) / 2, asp = camera.aspect;
   var wide = asp >= 0.9, long_ = F.len + 3, short_ = F.w + 3;
@@ -1031,10 +1033,16 @@ function topView(fo) {
   [railV ? null : rr, sr, $('fh').classList.contains('on') && fr.top >= ih / 2 ? fr : null].forEach(function (r) { if (r && r.height) padB = Math.max(padB, ih - r.top + 8); });
   if (!wide) padL = 0;
   var aw = Math.max(0.45, 1 - padL / iw), ah = Math.max(0.4, 1 - (padB + padT) / ih);
-  var d = Math.max((hz / 2) / (Math.tan(vf) * asp * aw), (vt / 2) / (Math.tan(vf) * ah)) * 1.04 + 1, tilt = 0.2;
+  /* ZOOMED IN AT THE FRONT, LIKE THE DRAWING. Only the floor's width is fitted to the screen; its length runs
+     on past the edge and is reached by scrolling with a finger, front (unit 01, on the road) first. */
+  var d = (wide ? (vt / 2) / (Math.tan(vf) * ah) : (hz / 2) / (Math.tan(vf) * asp * aw)) * 1.05 + 1, tilt = 0.12;
   var visW = 2 * d * Math.tan(vf) * asp, visH = 2 * d * Math.tan(vf);
+  var visLen = wide ? visW * aw : visH * ah, span = Math.max(0, long_ - visLen);
+  c.z = Z0 - 1.5 + Math.min(visLen, long_) / 2;
   if (wide) { c.z -= (padL / 2 / iw) * visW; c.x += ((padT - padB) / 2 / ih) * visH; }
   else { c.z += ((padT - padB) / 2 / ih) * visH; }
+  if (span <= 0) c.z += (long_ - visLen) / 2;
+  FV = { x: c.x, zmin: c.z, zmax: c.z + span };
   var off = wide ? new THREE.Vector3(-Math.sin(tilt) * d, Math.cos(tilt) * d, 0) : new THREE.Vector3(0, Math.cos(tilt) * d, -Math.sin(tilt) * d);
   return { t: c, p: c.clone().add(off) };
 }
@@ -1043,7 +1051,7 @@ function fingers(mapLike) {
   controls.mouseButtons = mapLike ? { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE } : { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
 }
 function setFocus(fo, keepCard) {
-  fingers(!!fo);
+  fingers(!!fo); FOLLOW = true; if (!fo) FV = null;
   focus = fo; controls.autoRotate = false;
   allBtn.setAttribute('aria-pressed', fo ? 'false' : 'true'); floorBtns.forEach(function (b) { b.setAttribute('aria-pressed', b._fo === fo ? 'true' : 'false'); });
   if (!keepCard) closeCard(); floorHUD(fo);
@@ -1051,6 +1059,7 @@ function setFocus(fo, keepCard) {
   else { tgtGoal.copy(inside ? HOME_IN_T : HOME_T); camGoal = (inside ? HOME_IN : HOME).clone(); }
 }
 function setInside(on, sweep) {
+  FOLLOW = true;
   if (on !== inside && !focus && live) { camGoal = (on ? HOME_IN : HOME).clone(); tgtGoal.copy(on ? HOME_IN_T : HOME_T); }
   inside = on; $('m-in').setAttribute('aria-pressed', on); $('m-out').setAttribute('aria-pressed', !on);
   floorObjs.forEach(function (fo, i) { fo.shellDelay = sweep ? i * 0.2 : 0; });
@@ -1183,7 +1192,7 @@ function applyEnv(k) {
 function resize() { fitHomes(); var w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < 700 ? 44 : 36; camera.updateProjectionMatrix(); if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); } if (focus) setFocus(focus, true); else if (live && !camGoal) { camGoal = (inside ? HOME_IN : HOME).clone(); tgtGoal.copy(inside ? HOME_IN_T : HOME_T); } }
 window.addEventListener('resize', resize); resize();
 var clock = new THREE.Clock(), since = 0, ledT0 = 0;
-controls.addEventListener('start', function () { camGoal = null; if (!document.body.classList.contains('tv')) controls.autoRotate = false; });
+controls.addEventListener('start', function () { camGoal = null; FOLLOW = false; if (!document.body.classList.contains('tv')) controls.autoRotate = false; });
 var TGT = new THREE.Vector3();
 function frame() {
   var dt = Math.min(clock.getDelta(), 0.25), t = clock.elapsedTime, ez = function (r) { return RM ? 1 : 1 - Math.exp(-dt * r); };
@@ -1222,7 +1231,12 @@ function frame() {
   if (tourStep(dt)) { camGoal = null; camera.position.lerp(TP, ez(1.8)); controls.target.lerp(TT, ez(1.8)); }
   else {
     if (camGoal) { camera.position.lerp(camGoal, since < 5 ? ez(1) : ez(3)); if (camera.position.distanceTo(camGoal) < 0.2) camGoal = null; }
-    controls.target.lerp(tgtGoal, ez(3));
+    if (FOLLOW) controls.target.lerp(tgtGoal, ez(3));
+    /* an open floor scrolls only along its own length: the view is held between its front and its back */
+    if (focus && FV && !FOLLOW) {
+      var tz = Math.min(FV.zmax, Math.max(FV.zmin, controls.target.z)) - controls.target.z, tx = Math.min(FV.x + 2.5, Math.max(FV.x - 2.5, controls.target.x)) - controls.target.x;
+      if (tz || tx) { controls.target.x += tx; controls.target.z += tz; camera.position.x += tx; camera.position.z += tz; }
+    }
   }
   flushColors(); controls.update();
   if (composer) composer.render(); else renderer.render(scene, camera);
