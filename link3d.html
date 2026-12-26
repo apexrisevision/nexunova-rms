@@ -180,6 +180,32 @@ body.card-open #us, body.touring #us, body.tv #us{display:none}
 }
 @media (prefers-reduced-motion:reduce){ .exp-g button{animation:none;opacity:1;transform:none} .pin i::after{animation:none} }
 
+/* ── SUN STUDY, WALK, 2D PLAN (26-Dec-2026) ── */
+#sunp{right:max(16px, env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 84px);width:300px;padding:14px 16px 16px;z-index:7}
+.sp-h{display:flex;justify-content:space-between;align-items:center}
+.sp-x{border:0;background:none;font-size:20px;color:var(--mut);padding:0 4px}
+.sp-t{display:flex;align-items:center;justify-content:space-between;margin:6px 0 8px}
+.sp-t b{font-family:var(--f-mono);font-size:26px;font-weight:600;color:var(--brass2)}
+.sp-play{width:40px;height:40px;border-radius:50%;border:0;background:var(--brass);color:#1d1406;font-size:15px}
+#sp-r{width:100%;accent-color:var(--brass)}
+.sp-ticks{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut);margin:2px 0 10px}
+.sp-seg{display:flex;width:100%} .sp-seg button{flex:1}
+.sp-r{font-size:12px;color:var(--mut);margin-top:10px}
+.sp-q{display:flex;gap:6px;margin-top:10px} .sp-q button{flex:1;border:1px solid var(--line2);background:rgba(255,255,255,.04);border-radius:9px;padding:6px 0;font-size:12px}
+#walkui[hidden]{display:none}
+.wk-h{left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 14px);display:flex;align-items:center;gap:14px;padding:8px 8px 8px 16px;font-size:13px;color:var(--mut);white-space:nowrap;z-index:9}
+.wk-joy{position:fixed;z-index:9;left:max(24px, env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 28px);width:120px;height:120px;border-radius:50%;
+  background:rgba(16,18,26,.5);border:1px solid rgba(240,215,156,.45);backdrop-filter:blur(8px);touch-action:none;display:none}
+.wk-joy i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff3cf,#d8b46a);box-shadow:0 6px 16px rgba(0,0,0,.5)}
+body.walking #top, body.walking #rail, body.walking #stats, body.walking #fh, body.walking #card, body.walking #us, body.walking #pins, body.walking #tick{display:none!important}
+@media (pointer:coarse){ .wk-joy{display:block} }
+@media (max-width:760px){
+  #b-walk{order:7} #b-plan{order:3}
+  #sunp{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);left:max(10px, env(safe-area-inset-left,0px));right:max(10px, env(safe-area-inset-right,0px));width:auto}
+  body.sun-open #rail, body.sun-open #stats{opacity:0;pointer-events:none}
+  .wk-h{left:max(10px, env(safe-area-inset-left,0px));right:max(10px, env(safe-area-inset-right,0px));transform:none;font-size:12px;white-space:normal}
+}
+
 /* intro */
 #intro{position:fixed;inset:0;z-index:20;overflow:hidden;background:#000;transition:opacity 1.6s ease, visibility 1.6s}
 #intro.gone{opacity:0;visibility:hidden}
@@ -421,7 +447,9 @@ body.touring #rail,body.touring #stats,body.touring #card,body.touring #fh{opaci
     <button type="button" id="v-agent" aria-pressed="true">Agent</button>
     <button type="button" id="v-dir" aria-pressed="false">Rashid</button>
   </div>
-  <button type="button" class="tb" id="b-sky">☾ Night</button>
+  <button type="button" class="tb" id="b-sky">☀ Sun</button>
+  <button type="button" class="tb" id="b-walk">Walk</button>
+  <button type="button" class="tb gold" id="b-plan" hidden>2D plan</button>
   <button type="button" class="tb gold" id="b-tour">▶ Tour</button>
   <button type="button" class="tb" id="b-help" aria-label="How to move around">?</button>
   <button type="button" class="tb gold" id="b-gal">Explore</button>
@@ -476,6 +504,19 @@ body.touring #rail,body.touring #stats,body.touring #card,body.touring #fh{opaci
   <button type="button" class="vw-a vw-pv" id="vw-pv" aria-label="Previous">‹</button><button type="button" class="vw-a vw-nx" id="vw-nx" aria-label="Next">›</button>
   <div class="vw-s" id="vw-s"></div></section>
 <div id="pins" aria-label="Places inside"></div>
+<section class="ui glass" id="sunp" hidden aria-label="Sun study">
+  <div class="sp-h"><span class="eyebrow">Sun study</span><button type="button" class="sp-x" id="sp-x" aria-label="Close">×</button></div>
+  <div class="sp-t"><b id="sp-time">4:30 PM</b><button type="button" class="sp-play" id="sp-play" aria-label="Play the day">▶</button></div>
+  <input type="range" id="sp-r" min="5" max="23" step="0.05" value="16.5" aria-label="Time of day">
+  <div class="sp-ticks"><span>5 am</span><span>noon</span><span>6 pm</span><span>11 pm</span></div>
+  <div class="seg sp-seg" role="group" aria-label="Season"><button type="button" data-s="summer" aria-pressed="false">Summer</button><button type="button" data-s="spring" aria-pressed="true">Spring</button><button type="button" data-s="winter" aria-pressed="false">Winter</button></div>
+  <div class="sp-r" id="sp-rs"></div>
+  <div class="sp-q"><button type="button" data-h="12">Noon</button><button type="button" data-h="18.1">Dusk</button><button type="button" data-h="21">Night</button></div>
+</section>
+<div id="walkui" hidden>
+  <div class="ui glass wk-h"><span>Walking · <span id="wk-help">drag to look · W A S D to walk · Shift to hurry</span></span><button type="button" class="tb gold" id="wk-x">Stop walking</button></div>
+  <div class="wk-joy" id="wk-joy" aria-label="Walk"><i id="wk-knob"></i></div>
+</div>
 <aside class="ui glass" id="us" hidden aria-label="Units on this floor"></aside>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -1745,14 +1786,142 @@ $('hint3').addEventListener('pointerdown', function (e) { if (e.target.id !== 'h
   var sf0 = setFocus; setFocus = function (fo, keep) { sf0(fo, keep); paintUS(fo); if (nightT > 0.5) { paintAll(); } };
   var ap0 = window.__apply3d; window.__apply3d = function (pl) { ap0(pl); if (focus) paintUS(focus); };
   /* night on an open floor lights the free units; the colours change with the switch */
-  var sky0 = $('b-sky').onclick; $('b-sky').onclick = function () { sky0.call(this); paintAll();
-    if (LBLN !== nightT > 0.5) { LBLN = nightT > 0.5; floorObjs.forEach(function (fo) { if (fo.labels) { fo.g.remove(fo.labels); fo.labels = null; } }); } };
+  /* the plates' night look follows the dark, whoever sets it (the sun panel, the tour) */
+  var lblWas = false; setInterval(function () { var n = nightT > 0.5; if (n !== lblWas) { lblWas = n; LBLN = n; floorObjs.forEach(function (fo) { if (fo.labels) { fo.g.remove(fo.labels); fo.labels = null; } }); paintAll(); } }, 400);
 
   /* the floor list on the outside: pointing at a floor lights it in the building */
   floorBtns.forEach(function (b) {
     b.addEventListener('mouseenter', function () { if (focus) return; b._fo.list.forEach(function (u) { paintUnit(u, 0.45); }); });
     b.addEventListener('mouseleave', function () { b._fo.list.forEach(function (u) { paintUnit(u, u === sel ? 0.3 : 0); }); });
   });
+})();
+
+/* ══ SUN STUDY ══════════════════════════════════════════════════════════════════════════════════════════
+   The sun for Peshawar (about 34° N): up and down at each season's real hours, highest at noon (80° in summer,
+   56° in spring, 32° in winter), across from east to west. Dawn and dusk warm the sky; the lights follow the dark. */
+(function () {
+  var SEAS = { summer: [5.0, 19.3, 80], spring: [6.2, 18.3, 56], winter: [7.1, 17.2, 32] }, season = 'spring', hour = 16.5, sunOn = false, playT = null;
+  var fmtH = function (h) { var hh = Math.floor(h), mm = Math.round((h - hh) * 60); if (mm === 60) { hh++; mm = 0; } var ap = hh >= 12 && hh < 24 ? 'PM' : 'AM', h12 = hh % 12 || 12; return h12 + ':' + (mm < 10 ? '0' : '') + mm + ' ' + ap; };
+  function sunAt(h) { var S = SEAS[season], k = (h - S[0]) / (S[1] - S[0]); return { k: k, el: Math.sin(Math.PI * Math.max(0, Math.min(1, k))) * S[2] * Math.PI / 180, up: k > 0 && k < 1 }; }
+  function darkAt(h) { var S = SEAS[season]; var a = Math.min(Math.max((S[0] + 0.5 - h) / 1.0, 0), 1), b = Math.min(Math.max((h - (S[1] - 0.4)) / 1.0, 0), 1); return Math.max(a, b); }
+  function paint() {
+    $('sp-time').textContent = fmtH(hour); $('sp-r').value = hour;
+    var S = SEAS[season]; $('sp-rs').textContent = 'Sunrise ' + fmtH(S[0]) + ' · sunset ' + fmtH(S[1]);
+    nightT = darkAt(hour); LBLN = nightT > 0.5;
+    $('b-sky').textContent = nightT > 0.5 ? '☾ ' + fmtH(hour).replace(':00', '') : '☀ ' + fmtH(hour).replace(':00', '');
+    paintAll();
+  }
+  var env0 = applyEnv;
+  applyEnv = function (k) {
+    env0(k); if (!sunOn) return;
+    var p = sunAt(hour), az = Math.PI * (1 - Math.max(0, Math.min(1, p.k))), el = Math.max(0.03, p.el), R = LEN * 1.2;
+    sun.position.set(Math.cos(az) * Math.cos(el) * R, Math.sin(el) * R, -Math.sin(az) * Math.cos(el) * R * 0.6 - R * 0.3);
+    var low = p.up ? Math.max(0, 1 - p.el / 0.45) : 0;   // 1 near the horizon, 0 high up
+    if (low > 0 && k < 0.95) {
+      sun.color.copy(lerpHex('#fff4e0', '#ffb468', low));
+      skyU.bot.value.lerp(SC('#f4a25e'), low * 0.75 * (1 - k)); skyU.mid.value.lerp(SC('#e7b48c'), low * 0.45 * (1 - k));
+      hemi.color.lerp(SC('#ffd9b0'), low * 0.4);
+    }
+  };
+  function open() { sunOn = true; $('sunp').hidden = false; document.body.classList.add('sun-open'); paint(); }
+  function close() { $('sunp').hidden = true; document.body.classList.remove('sun-open'); stop(); }
+  function stop() { clearInterval(playT); playT = null; $('sp-play').textContent = '▶'; }
+  $('b-sky').onclick = function () { if ($('sunp').hidden) open(); else close(); };
+  $('sp-x').onclick = close;
+  $('sp-r').oninput = function () { stop(); hour = +this.value; paint(); };
+  $('sunp').querySelector('.sp-seg').onclick = function (e) { var b = e.target.closest('button[data-s]'); if (!b) return; season = b.dataset.s;
+    [].forEach.call(this.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); paint(); };
+  $('sunp').querySelector('.sp-q').onclick = function (e) { var b = e.target.closest('button[data-h]'); if (!b) return; stop(); hour = +b.dataset.h; paint(); };
+  $('sp-play').onclick = function () {
+    if (playT) return stop();
+    if (hour >= 22.9) hour = 5;
+    this.textContent = '❚❚';
+    playT = setInterval(function () { hour += 0.06; if (hour >= 23) { hour = 23; stop(); } paint(); }, 50);
+  };
+  /* the tour and other callers still set nightT; the panel follows when it is open */
+  window.__sunHour = function (h) { hour = h; if (sunOn) paint(); };
+})();
+
+/* ══ WALK ═════════════════════════════════════════════════════════════════════════════════════════════════
+   At eye height on the forecourt, facing the building. Drag to look; W A S D or the arrows to walk (Shift to
+   hurry); on a phone the joystick walks and a drag on the rest of the screen looks. The building and the
+   neighbours' walls stop you; the street and the lanes are open. Tapping a shop leaves the walk and opens it. */
+(function () {
+  var WALK = false, yaw = 0, pitch = 0, pos = new THREE.Vector3(), keys = {}, joy = { x: 0, y: 0 }, look = null, saved = null;
+  var EYE = GY + 0.58, XMAX = HW + ALLEY - 0.6, ZMIN = ROADZ - ROADW / 2 + 0.6, ZMAX = HL + 2.2;
+  var bx0 = -HW - 0.25, bx1 = HW + 0.25, bz0 = Z0 - 0.95, bz1 = HL + 0.25;
+  function dir() { return new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)); }
+  function place() { var d = dir(); camera.position.copy(pos); controls.target.copy(pos).addScaledVector(d, 3); }
+  function start() {
+    if (!live) return;
+    if (TOUR) tourEnd();
+    setFocus(null); closeCard(); if (inside) setInside(false);
+    saved = { minD: controls.minDistance, maxP: controls.maxPolarAngle, minP: controls.minPolarAngle, rot: controls.autoRotate };
+    controls.enabled = false; controls.autoRotate = false; controls.minDistance = 0.01; controls.maxPolarAngle = Math.PI; controls.minPolarAngle = 0;
+    camGoal = null; FOLLOW = false;
+    /* on the forecourt, between the corner palms and clear of the BRT deck, looking up at the front */
+    /* of a few spots on the forecourt, the one with the clearest line to the front: three rays each, the nearest hit counts */
+    var best = null, rc = new THREE.Raycaster(), tgt = new THREE.Vector3(0, H * 2.4, Z0 + 1);
+    [-0.42, -0.3, -0.18, -0.06, 0.06, 0.18, 0.3].forEach(function (fx) { [FOOT0 - 0.5, FOOT0 - 1.1].forEach(function (z) {
+      var p = new THREE.Vector3(W * fx, EYE, z), worst = Infinity;
+      [-0.18, 0, 0.18].forEach(function (da) { var d = tgt.clone().sub(p); d.applyAxisAngle(new THREE.Vector3(0, 1, 0), da).normalize(); rc.set(p, d); rc.far = 40;
+        var face = (Z0 - 0.7 - p.z) / Math.max(0.05, d.z), hit = rc.intersectObjects(scene.children, true).filter(function (h) { return h.object.visible && !h.object.isSprite; })[0];
+        worst = Math.min(worst, Math.min(1, (hit ? hit.distance : 40) / face)); });
+      worst += (FOOT0 - z) * 0.01;   /* a little credit for standing further back */
+      if (!best || worst > best.d) best = { p: p, d: worst }; }); });
+    pos.copy(best.p); var tx = tgt.x - pos.x, tz = tgt.z - pos.z, th = tgt.y - EYE;
+    yaw = Math.atan2(tx, tz); pitch = Math.atan2(th, Math.hypot(tx, tz)) * 0.8; place();
+    /* a wide lens while walking, as a phone's camera would see the street */
+    saved.fov = camera.fov; camera.fov = window.innerWidth < 700 ? 72 : 62; camera.updateProjectionMatrix();
+    WALK = true; document.body.classList.add('walking'); $('walkui').hidden = false;
+    if (matchMedia('(pointer:coarse)').matches) $('wk-help').textContent = 'left: walk · right: look';
+  }
+  function stop(keepView) {
+    if (!WALK) return; WALK = false; document.body.classList.remove('walking'); $('walkui').hidden = true;
+    camera.fov = saved.fov; camera.updateProjectionMatrix();
+    controls.enabled = true; controls.minDistance = saved.minD; controls.maxPolarAngle = saved.maxP; controls.minPolarAngle = saved.minP;
+    if (!keepView) { tgtGoal.copy(HOME_T); camGoal = HOME.clone(); FOLLOW = true; }
+  }
+  var sf2 = setFocus; setFocus = function (fo, keep) { if (WALK && fo) stop(true); sf2(fo, keep); };
+  window.__walking = function () { return WALK; };
+  $('b-walk').onclick = function () { WALK ? stop() : start(); };
+  $('wk-x').onclick = function () { stop(); };
+  window.addEventListener('keydown', function (e) { if (!WALK) return; if (e.key === 'Escape') { stop(); return; } keys[e.key.toLowerCase()] = true; if (/^arrow/i.test(e.key)) e.preventDefault(); });
+  window.addEventListener('keyup', function (e) { keys[e.key.toLowerCase()] = false; });
+  /* looking: a drag on the scene */
+  cv.addEventListener('pointerdown', function (e) { if (!WALK) return; look = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
+  window.addEventListener('pointermove', function (e) { if (!WALK || !look || e.pointerId !== look.id) return;
+    yaw -= (e.clientX - look.x) * 0.005; pitch = Math.max(-0.6, Math.min(0.9, pitch - (e.clientY - look.y) * 0.004)); look.x = e.clientX; look.y = e.clientY; });
+  window.addEventListener('pointerup', function (e) { if (look && e.pointerId === look.id) look = null; });
+  /* the joystick */
+  var jw = $('wk-joy'), knob = $('wk-knob'), jid = null;
+  jw.addEventListener('pointerdown', function (e) { jid = e.pointerId; jw.setPointerCapture(e.pointerId); mv(e); e.stopPropagation(); });
+  jw.addEventListener('pointermove', function (e) { if (e.pointerId === jid) mv(e); });
+  var jend = function (e) { if (e.pointerId !== jid) return; jid = null; joy.x = joy.y = 0; knob.style.transform = ''; };
+  jw.addEventListener('pointerup', jend); jw.addEventListener('pointercancel', jend);
+  function mv(e) { var r = jw.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), m = Math.min(1, Math.hypot(dx, dy) / 45) / (Math.hypot(dx, dy) || 1);
+    joy.x = dx * m; joy.y = dy * m; knob.style.transform = 'translate(' + (joy.x * 35) + 'px,' + (joy.y * 35) + 'px)'; }
+  var last = performance.now();
+  (function loop() {
+    requestAnimationFrame(loop);
+    var now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!WALK) return;
+    var f = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0) - joy.y, r = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0) + joy.x;
+    var sp = (keys.shift ? 6 : 3) * dt, fw = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)), rt = new THREE.Vector3(-Math.cos(yaw), 0, Math.sin(yaw));
+    var nx = pos.x + (fw.x * f + rt.x * r) * sp, nz = pos.z + (fw.z * f + rt.z * r) * sp;
+    nx = Math.max(-XMAX, Math.min(XMAX, nx)); nz = Math.max(ZMIN, Math.min(ZMAX, nz));
+    if (nx > bx0 && nx < bx1 && nz > bz0 && nz < bz1) {   // inside the building's footprint: slide along its face
+      if (!(pos.x > bx0 && pos.x < bx1)) nx = pos.x; else nz = pos.z;
+    }
+    pos.x = nx; pos.z = nz; pos.y = EYE + (f || r ? Math.sin(now / 160) * 0.012 : 0);
+    place();
+  })();
+})();
+
+/* ══ 2D PLAN: from an open floor straight to its drawing on the link, where a unit is reserved ══ */
+(function () {
+  var sf1 = setFocus; setFocus = function (fo, keep) { sf1(fo, keep); $('b-plan').hidden = !fo; };
+  $('b-plan').onclick = function () { if (focus) post({ type: 'awami3d-plan', floor: focus.F.k }); };
 })();
 
 /* ── enter ── */

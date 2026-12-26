@@ -3135,12 +3135,22 @@ body.on-home .dh-av{background:rgba(255,255,255,.92);color:#16171a}
 #home .fl .fb .free{background:var(--accent);opacity:1}
 #home .fl .fb i:not(.free){background:#cfcbc2 !important}
 #home .fl .fk{display:none}
+/* the floor map in the row: labelled, blue available, white not available, on a light ground */
+#home .fl .fm-w{display:block;margin-top:7px}
+#home .fl .fm-k{display:block;font-size:10.5px;color:var(--mut);margin-bottom:3px}
+#home .fl .fmap{height:44px;margin:0;padding:4px;border-radius:8px;background:#e4e2dc}
+#home .fl .fmap rect{fill:#fff;stroke:#c9c5bb;stroke-width:.6}
+#home .fl .fmap rect.f{fill:var(--accent);stroke:none}
+#home .dh-leg i{background:#fff;box-shadow:inset 0 0 0 1px #b9b4a9}
+#home .dh-leg i.f{background:var(--accent);box-shadow:none}
+:root[data-theme="dark"] #home .fl .fmap{background:#22262d} :root[data-theme="dark"] #home .fl .fmap rect{fill:#e8e6e1;stroke:#9aa0a8}
 .fgo{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:10px;background:var(--accent);color:#fff;font-size:14px;font-weight:500;white-space:nowrap}
 .fgo i{font-style:normal;font-size:18px;line-height:1;margin-top:-2px;transition:transform .25s}
 #home .fl button:hover .fgo i{transform:translateX(3px)}
 #home .fl button.empty .fgo{background:var(--sunk);color:var(--mut)}
 @media (max-width:560px){
   .dh-rt b{font-size:21px} .dh-rt small{font-size:12.5px}
+  #home .sec.dh-rh{flex-wrap:wrap;row-gap:8px} #home .dh-rh .dh-leg{flex:1 1 100%;white-space:nowrap}
   #home .fl button{gap:10px;padding:10px 10px 10px 12px}
   #home .fl .fcode{width:40px;height:40px;min-width:40px}
   /* a phone: the name and rate on one line, the count under it, then the bar; nothing cut */
@@ -3333,7 +3343,7 @@ body.d3-on{overflow:hidden}
     <div id="name-ask" hidden></div>
     <div class="dh-cols">
       <div class="dh-main">
-        <div class="sec sec-r dh-rh"><span class="dh-rt"><b>Reserve your unit</b><small>Pick a floor, see what is free and hold it</small></span><span class="dh-leg" id="dh-leg" hidden><span><i class="f"></i>Free</span><span><i></i>Taken</span></span></div>
+        <div class="sec sec-r dh-rh"><span class="dh-rt"><b>Reserve your unit</b><small>Pick a floor, see what is free and hold it</small></span><span class="dh-leg" id="dh-leg" hidden><span><i class="f"></i>Available</span><span><i></i>Not available</span></span></div>
         <div class="fl" id="floors"></div>
       </div>
       <aside class="dh-side">
@@ -5073,11 +5083,14 @@ function loadMini() {
     return fetch('/plans/' + slug(P.project) + '/mini.json').then(function (r) { return r.ok ? r.json() : null; });
   }).then(function (m) { if (!m) return; MINI = m; if (!$('home').hidden) renderHome(); }).catch(function () {});
 }
+/* THE FLOOR MAP, SAID FOR WHAT IT IS (26-Dec-2026): Rashid, "floor k name k sath us ka sample map hai" so it says
+   Floor map, and the colours are the legend's: blue available, white not available. */
+function floorMap(f) { var m = miniPlan(f); return m ? '<span class="fm-w"><span class="fm-k">Floor map</span>' + m + '</span>' : ''; }
 function miniPlan(f) {
   var m = MINI && MINI[floorCode(f)]; if (!m) return '';
   var st = {}; (f.units || []).forEach(function (u) { st[norm(u.n)] = u.s === 'available'; });
   return '<span class="fmap"><svg viewBox="0 0 1000 ' + m.h + '" preserveAspectRatio="none" aria-hidden="true">' +
-    m.u.map(function (b) { return '<rect x="' + b[1] + '" y="' + b[2] + '" width="' + b[3] + '" height="' + b[4] + '" rx="2"' + (st[norm(b[0])] ? ' class="f"' : '') + '/>'; }).join('') +
+    m.u.map(function (b) { return '<rect x="' + b[1] + '" y="' + b[2] + '" width="' + b[3] + '" height="' + b[4] + '" rx="2" vector-effect="non-scaling-stroke"' + (st[norm(b[0])] ? ' class="f"' : '') + '/>'; }).join('') +
     '</svg></span>';
 }
 /* A NEWER COPY OF THIS PAGE. A page left open on a phone (or kept by an in-app browser) carries on showing the
@@ -5251,6 +5264,13 @@ window.addEventListener('message', function (e) {
     else if (!e.data.on && D3F) { D3F = false; if (history.state && history.state.fl) { try { history.back(); } catch (x) {} } }
   }
   if (e.data.type === 'awami3d-close') leave3D();
+  /* 2D PLAN from the 3D page: that floor's drawing, straight away, with no view question */
+  if (e.data.type === 'awami3d-plan') {
+    leave3D();
+    var fi = (P.floors || []).map(floorCode).indexOf(String(e.data.floor || '')); if (fi < 0) return;
+    FLOOR = fi; VIEWASK = false; PLANV = true; SHOWALL = false; $('q').value = ''; runSearch();
+    renderFloor(); window.scrollTo(0, 0);
+  }
   if (e.data.type === 'awami3d-open') {
     leave3D();
     var h = findUnit(String(e.data.unit || '')); if (!h) return;
@@ -5325,7 +5345,7 @@ function renderHome() {
                  '<span class="fc">of ' + t + '</span>') +
           '</span>' +
         '</span>' +
-        (('<span class="fb-r">' + bar +
+        (floorMap(f) || ('<span class="fb-r">' + bar +
           '<span class="fk">' + (kinds.length
             ? kinds.map(function (k) {
                 return '<span class="fk-i" style="--t:' + k.tint + '" title="' + esc(k.label) + '">' +
