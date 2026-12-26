@@ -334,6 +334,8 @@ var IMGS = [['r1', 'Aerial at dusk'], ['r2', 'Front at night'], ['r3', 'Corner a
    link page already holds gives its status, area and (for free units) its list price. Each floor is
    scaled so its width matches the Ground Floor's real width (the upper sheets are drawn at another
    scale), centred across and aligned at the front. 1 world unit = 10 ft. */
+/* THE FRONT IS THE BOTTOM OF EACH SHEET: unit 01 is drawn there (GF-01 at y 0.99) and faces the road. So the
+   drawing is turned half round as it comes in: its bottom edge lands on the road side, at the front. */
 var PLAN_KEYS = [['LG', 10], ['GF', 20], ['FF', 40], ['SF', 50], ['TF', 60], ['4F', 70], ['5F', 80]];
 var KIND = { 'Sold': 'SOLD', 'Sold (P)': 'PAGRI', 'V.Hold': 'HOLD', 'Reserve': 'RESERVED', 'Reserved': 'RESERVED', 'Landowner': 'LANDOWNER' };
 function buildData(payload, plans, opt) {
@@ -350,12 +352,12 @@ function buildData(payload, plans, opt) {
     Object.keys(m.units).forEach(function (no) {
       var r = byNo[no.toUpperCase()]; if (!r) return;
       var pts = [];
-      m.units[no].p.forEach(function (q) { var X = +(((q[0] * m.w) - (b.x0 + b.x1) / 2) * sc).toFixed(2), Z = +(((q[1] * m.h) - b.y0) * sc).toFixed(2), l = pts.length;
+      m.units[no].p.forEach(function (q) { var X = +(((b.x0 + b.x1) / 2 - (q[0] * m.w)) * sc).toFixed(2), Z = +((b.y1 - (q[1] * m.h)) * sc).toFixed(2), l = pts.length;
         if (l >= 2 && Math.abs(pts[l - 2] - X) < 0.03 && Math.abs(pts[l - 1] - Z) < 0.03) return; pts.push(X, Z); });
       if (pts.length < 6) return;
       var c = m.units[no].c, free = r.s === 'available';
       units.push({ fs: pk[1], unit_no: r.n, a: Math.round(r.a || 0), sc: free ? 'AVAILABLE' : (KIND[r.k] || 'DEAD'), p: free && r.v ? Number(r.v) : null,
-        mine: !opt.approver && !!r.w, cx: +(((c[0] * m.w) - (b.x0 + b.x1) / 2) * sc).toFixed(2), cz: +(((c[1] * m.h) - b.y0) * sc).toFixed(2) });
+        mine: !opt.approver && !!r.w, cx: +(((b.x0 + b.x1) / 2 - (c[0] * m.w)) * sc).toFixed(2), cz: +((b.y1 - (c[1] * m.h)) * sc).toFixed(2) });
       shapes.push([units.length - 1, pts]);
     });
     floors.push({ k: pk[0], fs: pk[1], w: +(W_FT / 10).toFixed(2), len: +len.toFixed(2), shapes: shapes });
@@ -1036,7 +1038,12 @@ function topView(fo) {
   var off = wide ? new THREE.Vector3(-Math.sin(tilt) * d, Math.cos(tilt) * d, 0) : new THREE.Vector3(0, Math.cos(tilt) * d, -Math.sin(tilt) * d);
   return { t: c, p: c.clone().add(off) };
 }
+function fingers(mapLike) {
+  controls.touches = mapLike ? { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE } : { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+  controls.mouseButtons = mapLike ? { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE } : { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+}
 function setFocus(fo, keepCard) {
+  fingers(!!fo);
   focus = fo; controls.autoRotate = false;
   allBtn.setAttribute('aria-pressed', fo ? 'false' : 'true'); floorBtns.forEach(function (b) { b.setAttribute('aria-pressed', b._fo === fo ? 'true' : 'false'); });
   if (!keepCard) closeCard(); floorHUD(fo);
