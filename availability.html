@@ -3045,6 +3045,11 @@ body.on-home .dh-av{background:rgba(255,255,255,.92);color:#16171a}
 #home .dh-box .ac-t{font-size:15.5px;font-weight:500}
 @media (prefers-reduced-motion:reduce){ #home .fl .fcode{animation:none} #home .fl .fmap rect.f{animation:none} .dh-tr i{animation:none} .dh-pulse,.dh-ev.dh-evw i{animation:none} }
 
+/* the bar that offers a newer copy of the page */
+#newpg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-50%);z-index:900;display:flex;align-items:center;gap:12px;
+  background:#14171C;color:#fff;border-radius:14px;padding:10px 10px 10px 16px;font-size:14px;box-shadow:0 18px 40px -12px rgba(0,0,0,.5);max-width:calc(100% - 32px)}
+#newpg button{border:0;border-radius:10px;background:var(--accent);color:#fff;padding:8px 14px;font-weight:600;font-size:13.5px;white-space:nowrap}
+
 /* the 3D building, over everything */
 #d3{position:fixed;inset:0;z-index:1000;background:#05070d}
 #d3 iframe{display:block;width:100%;height:100%;border:0}
@@ -4802,6 +4807,7 @@ function schedule() {
   if (document.hidden) return;
   TIMER = setTimeout(function () { load(false).then(schedule); }, 120000);
   NEXT_AT = Date.now() + 120000;
+  checkPage();
 }
 document.addEventListener('visibilitychange', function () {
   if (document.hidden) { clearTimeout(TIMER); return; }
@@ -4946,6 +4952,24 @@ function miniPlan(f) {
     m.u.map(function (b) { return '<rect x="' + b[1] + '" y="' + b[2] + '" width="' + b[3] + '" height="' + b[4] + '" rx="2"' + (st[norm(b[0])] ? ' class="f"' : '') + '/>'; }).join('') +
     '</svg></span>';
 }
+/* A NEWER COPY OF THIS PAGE. A page left open on a phone (or kept by an in-app browser) carries on showing the
+   copy it was opened with. Every reading also asks the server for this page's fingerprint; when it differs
+   from the one the page was opened with, a small bar offers the new copy. */
+var PAGE_TAG = null;
+function checkPage() {
+  fetch('/availability.html', { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+    var tag = r.headers.get('etag') || r.headers.get('last-modified'); if (!tag) return;
+    if (PAGE_TAG == null) { PAGE_TAG = tag; return; }
+    if (tag !== PAGE_TAG && !$('newpg')) {
+      var b = document.createElement('div'); b.id = 'newpg';
+      b.innerHTML = '<span>A new version of this page is ready</span><button type="button">Refresh</button>';
+      b.querySelector('button').onclick = function () { location.reload(); };
+      document.body.appendChild(b);
+    }
+  }).catch(function () {});
+}
+checkPage();
+
 /* ── LIVE ON SCREEN ONE (26-Dec-2026) ─────────────────────────────────────
    The count runs up to its new value whenever it changes; the pill counts down to the next reading; units
    that changed since the page was opened are listed with how long ago; free shops in the floor plans breathe. */

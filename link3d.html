@@ -943,21 +943,34 @@ function shortVal(v) {   // the way a dealer says a price: 1.74 Cr, 85 Lac
   if (v >= 1e7) return (Math.round(v / 1e5) / 100).toFixed(2).replace(/\.?0+$/, '') + ' Cr';
   return Math.round(v / 1e5) + ' Lac';
 }
+var SYS = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif';
+var STLBL = { HOLD: 'V.HOLD', RESERVED: 'RESERVE', SOLD: 'SOLD', SOLD_ENTRY_PENDING: 'SOLD', PAGRI: 'SOLD (P)', LANDOWNER: 'LANDOWNER', DEAD: 'NOT FOR SALE' };
+/* THE DRAWING'S MANNER: a pale plate on the shop, dark ink, the number heavy and the lines under it lighter.
+   Lines as the drawing has them: the number, the size, then the value while free or the status once taken.
+   Fitted to the shop, width and height both, as the draughtsman did. */
 function unitText(g, u, w, h, rot) {
-  var no = u.unit_no, l2 = Math.round(Number(u.a) || 0) + ' sqft' + (u.p ? ' · ' + shortVal(u.p) : '');
   g.rotate(Math.PI); if (rot) g.rotate(-Math.PI / 2);
-  /* a condensed face, so the number can be as tall as the shop allows; the second line only where it reads */
-  var f1 = Math.min(w / (no.length * 0.5), h * 0.52, 64);
-  if (f1 < 6) return;
-  var f2 = Math.min(f1 * 0.58, w / (l2.length * 0.44)), two = f2 >= 7 && h >= f1 * 1.75;
-  var bh = two ? f1 * 0.98 + f2 * 1.15 : f1 * 1.02, bw = Math.min(w, Math.max(no.length * f1 * 0.5, two ? l2.length * f2 * 0.44 : 0) + f1 * 0.5);
-  g.fillStyle = 'rgba(8,10,16,.62)';
-  g.beginPath(); if (g.roundRect) g.roundRect(-bw / 2, -bh / 2, bw, bh, Math.min(10, f1 * 0.25)); else g.rect(-bw / 2, -bh / 2, bw, bh); g.fill();
+  var free = u.sc === 'AVAILABLE', lines = [u.unit_no, Math.round(Number(u.a) || 0) + ' sqft'];
+  lines.push(free ? (u.p ? Math.round(u.p).toLocaleString('en-US') : '') : (STLBL[u.sc] || ''));
+  if (!lines[2]) lines.pop();
+  /* the plate: most of the shop's roof, the status colour left showing round it */
+  var pw = w * 0.94, ph = h * 0.9;
+  g.fillStyle = 'rgba(255,255,255,.93)';
+  g.beginPath(); if (g.roundRect) g.roundRect(-pw / 2, -ph / 2, pw, ph, Math.min(8, ph * 0.12)); else g.rect(-pw / 2, -ph / 2, pw, ph); g.fill();
+  /* one size for the block, as large as the plate allows: the number at full size, the rest at 0.8 */
+  var longest = 0; lines.forEach(function (t, i) { longest = Math.max(longest, t.length * (i ? 0.8 : 1)); });
+  var fs = Math.min(pw * 0.92 / (longest * 0.58), ph * 0.9 / (1 + (lines.length - 1) * 0.92), 60);
+  while (lines.length > 1 && fs < 9) { lines.pop(); longest = 0; lines.forEach(function (t, i) { longest = Math.max(longest, t.length * (i ? 0.8 : 1)); }); fs = Math.min(pw * 0.92 / (longest * 0.58), ph * 0.9 / (1 + (lines.length - 1) * 0.92), 60); }
+  if (fs < 5) return;
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  var y1 = two ? -bh / 2 + f1 * 0.52 : 0;
-  g.font = '700 ' + f1.toFixed(1) + 'px "Barlow Condensed", "Arial Narrow", sans-serif'; g.fillStyle = '#ffffff';
-  g.fillText(no, 0, y1);
-  if (two) { g.font = '600 ' + f2.toFixed(1) + 'px "Barlow Condensed", "Arial Narrow", sans-serif'; g.fillStyle = u.p ? '#ffe39a' : '#dfe3ea'; g.fillText(l2, 0, bh / 2 - f2 * 0.62); }
+  var step = fs * 0.92, top = -((lines.length - 1) * step) / 2;
+  lines.forEach(function (t, i) {
+    g.font = (i ? '600 ' + (fs * 0.8).toFixed(1) : '800 ' + fs.toFixed(1)) + 'px ' + SYS;
+    g.fillStyle = i === 0 ? '#14171C' : (i === 2 && !free ? (GROUP[u.sc] ? GROUP[u.sc][2] : '#4A515B') : '#3d434d');
+    if (i === 2 && !free) g.fillStyle = '#8a1c2b';
+    if (i === 2 && free) g.fillStyle = '#1b4fb8';
+    g.fillText(t, 0, top + i * step);
+  });
 }
 function buildLabels(fo) {
   if (fo.labels) return; fo.labels = new THREE.Group(); fo.g.add(fo.labels);
