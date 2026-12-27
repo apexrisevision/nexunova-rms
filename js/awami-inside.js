@@ -42,12 +42,11 @@
     '#awv .st{position:absolute;inset:0}' +
     '#awv .st>*{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1s ease}' +
     '#awv .st>.on{opacity:1}' +
-    '#awv .st>video{object-fit:contain}' +
-    '@media (min-aspect-ratio:4/3){#awv .st>video{object-fit:cover}}' +
+    /* the film and the picture fill the screen on every device: no bands round them (27-Dec-2026) */
+    '#awv .st>video{object-fit:cover}' +
     "#awv .st>div{opacity:1;transition:none;overflow:hidden}" +
     "#awv .st>div:not(.on){opacity:0}" +
     "#awv .st>div>i{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat;will-change:transform,filter}" +
-    "@media (max-aspect-ratio:4/3){#awv .st>div>i{background-size:contain}}" +
     "#awv .st>div.on.fx-dolly{animation:awDolly 1.6s cubic-bezier(.2,.7,.2,1) both}" +
     "#awv .st>div.on.fx-focus{animation:awFocus 1.8s cubic-bezier(.3,.6,.2,1) both}" +
     "#awv .st>div.on.fx-tilt{animation:awTilt 1.6s cubic-bezier(.2,.7,.2,1) both}" +
@@ -79,9 +78,9 @@
     "@keyframes awMTrackL{from{transform:scale(1.1) translateX(3%)}to{transform:scale(1.1) translateX(-3%)}}" +
     "@keyframes awMTrackR{from{transform:scale(1.1) translateX(-3%)}to{transform:scale(1.1) translateX(3%)}}" +
     "@keyframes awMSink{from{transform:scale(1.14) translateY(-3%)}to{transform:scale(1.05) translateY(1%)}}" +
-    "@media (max-aspect-ratio:3/4){#awv .st>div>i{background-size:auto 66%;background-position:50% 44%;transform:none}#awv .st>div.on>i{animation:awPanR 6.5s ease-in-out both!important}#awv .st>div.on.fx-sweep>i,#awv .st>div.on.fx-crane>i,#awv .st>div.on.fx-leak>i{animation-name:awPanL!important}}" +
-    "@keyframes awPanR{from{background-position:38% 44%}to{background-position:62% 44%}}" +
-    "@keyframes awPanL{from{background-position:62% 44%}to{background-position:38% 44%}}" +
+    "@media (max-aspect-ratio:3/4){#awv .st>div>i{background-size:cover;background-position:50% 50%;transform:none}#awv .st>div.on>i{animation:awPanR 6.5s ease-in-out both!important}#awv .st>div.on.fx-sweep>i,#awv .st>div.on.fx-crane>i,#awv .st>div.on.fx-leak>i{animation-name:awPanL!important}}" +
+    "@keyframes awPanR{from{background-position:30% 50%}to{background-position:70% 50%}}" +
+    "@keyframes awPanL{from{background-position:70% 50%}to{background-position:30% 50%}}" +
     "@media (prefers-reduced-motion:reduce){#awv .st>div.on,#awv .st>div.on>i,#awv .st>div.out,#awv .st>div.on::after{animation:none!important}}" +
     '#awv .ld{position:absolute;z-index:3;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:#f0d79c;opacity:0;transition:opacity .3s;animation:awSpin .9s linear infinite;pointer-events:none}' +
     '#awv .ld.on{opacity:1}@keyframes awSpin{to{transform:rotate(360deg)}}' +
