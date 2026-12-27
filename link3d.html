@@ -94,10 +94,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--brass);outline-
 @keyframes vwMTrackL{from{transform:scale(1.1) translateX(3%)}to{transform:scale(1.1) translateX(-3%)}}
 @keyframes vwMTrackR{from{transform:scale(1.1) translateX(-3%)}to{transform:scale(1.1) translateX(3%)}}
 @keyframes vwMSink{from{transform:scale(1.14) translateY(-3%)}to{transform:scale(1.05) translateY(1%)}}
-@media (max-aspect-ratio:3/4){.vw-st>div>i{background-size:auto 66%;background-position:0% 44%;transform:none}.vw-st>div.on>i{animation:vwPanR 6.5s ease-in-out both!important}.vw-st>div.on.fx-sweep>i,.vw-st>div.on.fx-crane>i,.vw-st>div.on.fx-leak>i{animation-name:vwPanL!important}}
-@keyframes vwPanR{from{background-position:0% 44%}to{background-position:100% 44%}}
-@keyframes vwPanL{from{background-position:100% 44%}to{background-position:0% 44%}}
+@media (max-aspect-ratio:3/4){.vw-st>div>i{background-size:auto 66%;background-position:50% 44%;transform:none}.vw-st>div.on>i{animation:vwPanR 6.5s ease-in-out both!important}.vw-st>div.on.fx-sweep>i,.vw-st>div.on.fx-crane>i,.vw-st>div.on.fx-leak>i{animation-name:vwPanL!important}}
+@keyframes vwPanR{from{background-position:38% 44%}to{background-position:62% 44%}}
+@keyframes vwPanL{from{background-position:62% 44%}to{background-position:38% 44%}}
 @media (prefers-reduced-motion:reduce){.vw-st>div.on,.vw-st>div.on>i,.vw-st>div.out,.vw-st>div.on::after{animation:none!important}}
+.vw-ld{position:absolute;z-index:3;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:var(--brass2);opacity:0;transition:opacity .3s;animation:vwSpin .9s linear infinite;pointer-events:none}
+.vw-ld.on{opacity:1} @keyframes vwSpin{to{transform:rotate(360deg)}}
 .vw-sh{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 58%,rgba(0,0,0,.78) 100%)}
 .vw-top{position:absolute;z-index:2;top:calc(env(safe-area-inset-top,0px) + 14px);left:max(16px, env(safe-area-inset-left,0px));right:max(16px, env(safe-area-inset-right,0px));display:flex;justify-content:space-between;align-items:center}
 .vw-c{font-family:var(--f-mono);font-size:12px;color:rgba(255,255,255,.8)}
@@ -489,7 +491,7 @@ body.touring #rail,body.touring #stats,body.touring #card,body.touring #fh{opaci
   <div class="exp-h"><div><div class="eyebrow">Awami Market · Karkhano, Peshawar</div><b>Step inside</b></div><button type="button" class="tb" id="exp-x">Close</button></div>
   <div class="exp-g" id="exp-g"></div></div></section>
 <section id="vw" hidden aria-label="Inside view">
-  <div class="vw-bg" id="vw-bg"></div><div class="vw-st" id="vw-st"></div><div class="vw-sh"></div>
+  <div class="vw-bg" id="vw-bg"></div><div class="vw-st" id="vw-st"></div><div class="vw-sh"></div><div class="vw-ld" id="vw-ld" aria-hidden="true"></div>
   <div class="vw-top"><button type="button" class="tb" id="vw-x">← 3D building</button><span class="vw-c" id="vw-c"></span></div>
   <div class="vw-cap"><div class="eyebrow" id="vw-k"></div><div class="vw-t" id="vw-t"></div><div class="vw-pg" id="vw-pg"><i></i></div></div>
   <button type="button" class="vw-a vw-pv" id="vw-pv" aria-label="Previous">‹</button><button type="button" class="vw-a vw-nx" id="vw-nx" aria-label="Next">›</button>
@@ -1674,10 +1676,20 @@ $('hint3').addEventListener('pointerdown', function (e) { if (e.target.id !== 'h
   function next(d) { if (!cur) return; show((idx + d + cur.i.length) % cur.i.length); }
   function show(n) {
     clearTimeout(tmr); idx = n; var x = cur.i[n], st = $('vw-st'), el;
-    if (x.v) { el = document.createElement('video'); el.src = x.v; el.muted = true; el.playsInline = true; el.setAttribute('playsinline', ''); el.autoplay = true; el.poster = x.th;
-      el.onended = function () { if (st.lastChild === el) next(1); }; el.onerror = function () { if (st.lastChild === el) tmr = setTimeout(function () { next(1); }, 600); }; }
-    else { el = document.createElement('div'); el.className = 'fx-' + fxPick(); var pic = document.createElement('i'); pic.style.backgroundImage = 'url(' + x.src + ')'; el.appendChild(pic); }
-    st.appendChild(el); requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('on'); }); });
+    var ld = $('vw-ld'); ld.classList.add('on');
+    if (x.v) { el = document.createElement('video'); el.preload = 'auto'; el.src = x.v; el.muted = true; el.playsInline = true; el.setAttribute('playsinline', ''); el.autoplay = true; el.poster = x.th;
+      el.onended = function () { if (st.lastChild === el) next(1); }; el.onerror = function () { if (st.lastChild === el) { ld.classList.remove('on'); tmr = setTimeout(function () { next(1); }, 600); } };
+      el.addEventListener('playing', function () { if (st.lastChild === el) ld.classList.remove('on'); });
+      el.addEventListener('waiting', function () { if (st.lastChild === el) ld.classList.add('on'); });
+      /* a film that has not started after six seconds (a slow line) gives way to the pictures */
+      tmr = setTimeout(function () { if (st.lastChild === el && (el.paused || el.readyState < 3) && el.currentTime < 0.2) { ld.classList.remove('on'); next(1); } }, 6000);
+      st.appendChild(el); requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('on'); }); }); }
+    else { el = document.createElement('div'); el.className = 'fx-' + fxPick(); var pic = document.createElement('i'); el.appendChild(pic); st.appendChild(el);
+      /* the picture comes in only once it has arrived, so it never animates in half-drawn or empty */
+      var go = function () { if (el._in) return; el._in = true; if (st.lastChild === el) ld.classList.remove('on'); pic.style.backgroundImage = 'url(' + x.src + ')'; requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('on'); }); }); };
+      var pre = new Image(); pre.onload = go; pre.onerror = go; pre.src = x.src; if (pre.complete) go(); setTimeout(go, 8000);
+      /* and the next picture is fetched while this one is on */
+      var nx = cur.i[(n + 1) % cur.i.length]; if (nx && nx.src) { var p2 = new Image(); p2.src = nx.src; } }
     var old = [].slice.call(st.children, 0, -1); old.forEach(function (o) { if (o.tagName === 'DIV') { o.classList.remove('on'); o.classList.add('out'); } }); setTimeout(function () { old.forEach(function (o) { if (o.pause) o.pause(); o.remove(); }); }, 1100);
     if (x.v) { var pr = el.play && el.play(); if (pr && pr.catch) pr.catch(function () {}); }
     $('vw-bg').style.backgroundImage = 'url(' + (x.src || x.th) + ')';

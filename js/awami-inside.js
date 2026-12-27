@@ -79,10 +79,12 @@
     "@keyframes awMTrackL{from{transform:scale(1.1) translateX(3%)}to{transform:scale(1.1) translateX(-3%)}}" +
     "@keyframes awMTrackR{from{transform:scale(1.1) translateX(-3%)}to{transform:scale(1.1) translateX(3%)}}" +
     "@keyframes awMSink{from{transform:scale(1.14) translateY(-3%)}to{transform:scale(1.05) translateY(1%)}}" +
-    "@media (max-aspect-ratio:3/4){#awv .st>div>i{background-size:auto 66%;background-position:0% 44%;transform:none}#awv .st>div.on>i{animation:awPanR 6.5s ease-in-out both!important}#awv .st>div.on.fx-sweep>i,#awv .st>div.on.fx-crane>i,#awv .st>div.on.fx-leak>i{animation-name:awPanL!important}}" +
-    "@keyframes awPanR{from{background-position:0% 44%}to{background-position:100% 44%}}" +
-    "@keyframes awPanL{from{background-position:100% 44%}to{background-position:0% 44%}}" +
+    "@media (max-aspect-ratio:3/4){#awv .st>div>i{background-size:auto 66%;background-position:50% 44%;transform:none}#awv .st>div.on>i{animation:awPanR 6.5s ease-in-out both!important}#awv .st>div.on.fx-sweep>i,#awv .st>div.on.fx-crane>i,#awv .st>div.on.fx-leak>i{animation-name:awPanL!important}}" +
+    "@keyframes awPanR{from{background-position:38% 44%}to{background-position:62% 44%}}" +
+    "@keyframes awPanL{from{background-position:62% 44%}to{background-position:38% 44%}}" +
     "@media (prefers-reduced-motion:reduce){#awv .st>div.on,#awv .st>div.on>i,#awv .st>div.out,#awv .st>div.on::after{animation:none!important}}" +
+    '#awv .ld{position:absolute;z-index:3;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:#f0d79c;opacity:0;transition:opacity .3s;animation:awSpin .9s linear infinite;pointer-events:none}' +
+    '#awv .ld.on{opacity:1}@keyframes awSpin{to{transform:rotate(360deg)}}' +
     '#awv .sh{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 58%,rgba(0,0,0,.8) 100%)}' +
     '#awv .tp{position:absolute;z-index:2;top:calc(env(safe-area-inset-top,0px) + 14px);left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));display:flex;justify-content:space-between;align-items:center}' +
     '#awv .x{border:1px solid rgba(255,255,255,.25);background:rgba(10,12,18,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;border-radius:12px;padding:9px 14px;font:inherit;font-size:14px;cursor:pointer}' +
@@ -108,7 +110,7 @@
     if (root) return;
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     root = document.createElement('section'); root.id = 'awv'; root.hidden = true; root.setAttribute('aria-label', 'Inside Awami Market');
-    root.innerHTML = '<div class="bg"></div><div class="st"></div><div class="sh"></div>' +
+    root.innerHTML = '<div class="bg"></div><div class="st"></div><div class="sh"></div><div class="ld" aria-hidden="true"></div>' +
       '<div class="tp"><button type="button" class="x">← Back</button><span class="c"></span></div>' +
       '<div class="cap"><div class="ck"></div><div class="ct"></div><div class="pg"><i></i></div></div>' +
       '<button type="button" class="ar pv" aria-label="Previous">‹</button><button type="button" class="ar nx" aria-label="Next">›</button><div class="s"></div>';
@@ -130,10 +132,20 @@
   function step(d) { if (cur) show((idx + d + cur.i.length) % cur.i.length); }
   function show(n) {
     clearTimeout(tmr); idx = n; var x = cur.i[n], st = q('.st'), el;
-    if (x.v) { el = document.createElement('video'); el.src = x.v; el.muted = true; el.playsInline = true; el.setAttribute('playsinline', ''); el.autoplay = true; el.poster = x.th;
-      el.onended = function () { if (st.lastChild === el) step(1); }; el.onerror = function () { if (st.lastChild === el) tmr = setTimeout(function () { step(1); }, 600); }; }
-    else { el = document.createElement('div'); el.className = 'fx-' + fxPick(); var pic = document.createElement('i'); pic.style.backgroundImage = 'url(' + x.src + ')'; el.appendChild(pic); }
-    st.appendChild(el); requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('on'); }); });
+    var ld = q('.ld'); ld.classList.add('on');
+    if (x.v) { el = document.createElement('video'); el.preload = 'auto'; el.src = x.v; el.muted = true; el.playsInline = true; el.setAttribute('playsinline', ''); el.autoplay = true; el.poster = x.th;
+      el.onended = function () { if (st.lastChild === el) step(1); }; el.onerror = function () { if (st.lastChild === el) { ld.classList.remove('on'); tmr = setTimeout(function () { step(1); }, 600); } };
+      el.addEventListener('playing', function () { if (st.lastChild === el) ld.classList.remove('on'); });
+      el.addEventListener('waiting', function () { if (st.lastChild === el) ld.classList.add('on'); });
+      /* a film that has not started after six seconds (a slow line) gives way to the pictures */
+      tmr = setTimeout(function () { if (st.lastChild === el && (el.paused || el.readyState < 3) && el.currentTime < 0.2) { ld.classList.remove('on'); step(1); } }, 6000);
+      st.appendChild(el); requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('on'); }); }); }
+    else { el = document.createElement('div'); el.className = 'fx-' + fxPick(); var pic = document.createElement('i'); el.appendChild(pic); st.appendChild(el);
+      /* the picture comes in only once it has arrived, so it never animates in half-drawn or empty */
+      var go = function () { if (el._in) return; el._in = true; if (st.lastChild === el) ld.classList.remove('on'); pic.style.backgroundImage = 'url(' + x.src + ')'; requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('on'); }); }); };
+      var pre = new Image(); pre.onload = go; pre.onerror = go; pre.src = x.src; if (pre.complete) go(); setTimeout(go, 8000);
+      /* and the next picture is fetched while this one is on */
+      var nx = cur.i[(n + 1) % cur.i.length]; if (nx && nx.src) { var p2 = new Image(); p2.src = nx.src; } }
     var old = [].slice.call(st.children, 0, -1); old.forEach(function (o) { if (o.tagName === 'DIV') { o.classList.remove('on'); o.classList.add('out'); } }); setTimeout(function () { old.forEach(function (o) { if (o.pause) o.pause(); o.remove(); }); }, 1100);
     if (x.v) { var pr = el.play && el.play(); if (pr && pr.catch) pr.catch(function () {}); }
     q('.bg').style.backgroundImage = 'url(' + (x.src || x.th) + ')';
