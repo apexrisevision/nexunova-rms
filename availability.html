@@ -3689,13 +3689,25 @@ body.art-on{overflow:hidden}
 .art-cmh span{font-size:12px;color:rgb(var(--tl-c) / .5)}
 .art-cmh button{margin-left:auto;font-size:12px;color:rgb(var(--tl-c) / .45)}
 .art-cmh button.arm{color:#fca5a5}
+/* @mentions: the list over the box, the tag in blue */
+.art-f{position:relative}
+.men{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:5;max-height:280px;overflow-y:auto;padding:6px;border-radius:12px;background:var(--tl-panel);border:1px solid rgb(var(--tl-c) / .12);box-shadow:0 12px 32px rgba(0,0,0,.28)}
+.men-o{display:flex;align-items:center;gap:10px;width:100%;height:auto;padding:7px 8px;border-radius:8px;text-align:left;color:var(--tl-fg);background:none}
+.men-o.on,.men-o:hover{background:rgb(var(--tl-c) / .08)}
+.men-o .nf-av{width:36px;height:36px;font-size:12px;flex:none}
+.nf-av.men-all{background:#1877f2;color:#fff;font-size:17px}
+.men-n{display:flex;flex-direction:column;gap:1px;min-width:0}
+.men-n b{font-weight:500;font-size:14.5px}
+.men-n small{font-size:12px;color:rgb(var(--tl-c) / .55)}
+.men-t{color:#4b9bff;font-weight:500}
+:root:not([data-theme="dark"]) body.tl .men-t{color:#1877f2}
 .art-cm p{margin:3px 0 0;font-size:14.5px;line-height:1.5;color:rgb(var(--tl-c) / .88);overflow-wrap:anywhere}
 .art-nc{padding:20px 10px;color:rgb(var(--tl-c) / .5);font-size:14px;text-align:center}
 .art-f{display:flex;gap:8px;align-items:flex-end;padding:12px 14px calc(env(safe-area-inset-bottom,0px) + 14px);border-top:1px solid rgb(var(--tl-c) / .1)}
 .art-f textarea{flex:1;min-height:44px;max-height:160px;resize:none;padding:11px 16px;border-radius:22px;border:1px solid rgb(var(--tl-c) / .2);background:rgb(var(--tl-c) / .05);color:var(--tl-fg);font:14.5px/1.4 Inter,system-ui,sans-serif}
 .art-f textarea:focus{outline:none;border-color:var(--tl-acc)}
-.art-f button{flex:none;height:44px;padding:0 18px;border-radius:999px;background:var(--tl-acc);color:var(--tl-bg);font-weight:500}
-.art-f button:disabled{opacity:.6}
+.art-f > button{flex:none;height:44px;padding:0 18px;border-radius:999px;background:var(--tl-acc);color:var(--tl-bg);font-weight:500}
+.art-f > button:disabled{opacity:.6}
 .art-c .upd-err{margin:0 14px 12px}
 .upd-read{align-self:flex-start;margin-top:12px;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;border:1px solid rgb(var(--tl-ac) / .45);color:var(--tl-acc);font-size:13px}
 .upd-read i{font-style:normal;font-size:16px}
@@ -3766,6 +3778,87 @@ body.tl .dh-3dc{color:var(--tl-fg)} body.tl .dh-3dt small{color:var(--tl-dim)}
 .unw-s.us-free i{background:#1877f2}.unw-s.us-sold i{background:#e0405a}
 .unw-d dt{color:var(--tl-dim)}
 .unw-go{background:var(--tl-fg);color:var(--tl-panel)}
+/* ── WHAT'S HAPPENING, the turning frame (29-Dec-2026) ── */
+body.tl #home .nws{margin-top:40px}
+.nws-h{display:flex;align-items:flex-end;flex-wrap:wrap;gap:6px 16px;margin:0 2px 18px}
+.nws-k{flex:1 1 100%;display:inline-flex;align-items:center;gap:9px;font:500 11px/1 Inter,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--tl-acc)}
+.nws-live{width:8px;height:8px;border-radius:50%;background:#ef4444;animation:ribPing 1.6s infinite}
+.nws-h > b{flex:1;font-weight:300;font-size:clamp(30px,3.2vw,44px);letter-spacing:-.035em;line-height:1;color:var(--tl-fg)}
+.nws-all{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 16px;border-radius:999px;border:1px solid rgb(var(--tl-c) / .3);color:var(--tl-fg);font-size:14px}
+.nws-all:hover{border-color:var(--tl-acc)}
+.nws-all em{font-style:normal;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--tl-acc);color:var(--tl-panel);font-size:12px;font-weight:600;display:inline-grid;place-items:center}
+.nws-all i{font-style:normal;font-size:18px;line-height:1;margin-top:-2px}
+.nws-g{display:block}
+#nws{position:relative}
+body.tl #home #nws.multi:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto 1fr;column-gap:14px}
+#nws.multi > .nws-h{grid-column:1/-1}
+/* the frame: a slowly turning gold edge, the slides inside */
+.nws-f{position:relative;min-height:330px;border-radius:20px;overflow:hidden;isolation:isolate;background:#0b0c0e;width:100%}
+.nws-f::before{content:"";position:absolute;inset:-60%;z-index:-2;background:conic-gradient(from 0deg,transparent 0 62%,rgba(233,184,114,.95) 72%,transparent 82% 100%);animation:nwsTurn 7s linear infinite}
+.nws-f::after{content:"";position:absolute;inset:1.5px;z-index:-1;border-radius:19px;background:#0b0c0e}
+@keyframes nwsTurn{to{transform:rotate(1turn)}}
+.nws-st{position:absolute;inset:1.5px;border-radius:19px;overflow:hidden}
+.nws-s{position:absolute;inset:0;display:flex;align-items:flex-end;cursor:pointer;opacity:0;visibility:hidden;transform:translateX(30px);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.7,.2,1),visibility 0s .9s;
+  --tl-c:244 241 234;--tl-fg:#f4f1ea;--tl-dim:rgb(244 241 234 / .68);--tl-acc:#e9b872;--tl-ac:233 184 114;--tl-ink:#0b0c0e;--tl-panel:#141518}
+.nws-s.on{opacity:1;visibility:visible;transform:none;transition:opacity .8s ease,transform .9s cubic-bezier(.2,.7,.2,1),visibility 0s}
+.nws-im{position:absolute;inset:-4%;background:center 40%/cover no-repeat}
+.nws-s.on .nws-im{animation:nwsKen 9s ease-out both}
+@keyframes nwsKen{from{transform:scale(1.02)}to{transform:scale(1.12) translate(-1.5%,-1%)}}
+.nws-s::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,12,14,.94) 0%,rgba(11,12,14,.72) 50%,rgba(11,12,14,.25)),linear-gradient(0deg,rgba(11,12,14,.75),transparent 55%)}
+.nws-c{position:relative;z-index:1;display:flex;align-items:flex-end;gap:22px;padding:30px 30px 40px;color:var(--tl-fg);max-width:780px}
+.nws-s.on .nws-c > *{animation:nwsUp .9s cubic-bezier(.2,.7,.2,1) both}
+.nws-s.on .nws-w{animation-delay:.12s}
+@keyframes nwsUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.nws-w{display:flex;flex-direction:column;gap:8px;min-width:0}
+.nws-tag{display:inline-flex;align-items:center;gap:8px;font:600 10.5px/1 Inter,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--tl-acc)}
+.nws-w h3{margin:0;font-weight:300;font-size:clamp(26px,2.8vw,40px);letter-spacing:-.03em;line-height:1.08;text-wrap:balance}
+.nws-w small{font-size:14px;color:var(--tl-dim)}
+.nws-a{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.nws-a .upd-cd{margin:0}
+.nws-read{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 18px;border-radius:999px;background:#f4f1ea;color:#0b0c0e;font-size:14px;font-weight:500}
+.nws-read i{font-style:normal;font-size:18px;line-height:1;margin-top:-2px;transition:transform .25s}
+.nws-read:hover i{transform:translateX(3px)}
+/* the bars: one per post, the running one fills */
+.nws-bars{position:absolute;z-index:3;left:30px;right:30px;top:20px;display:flex;gap:6px}
+.nws-bars button{flex:1;height:14px;padding:5px 0;background:none}
+.nws-bars i{display:block;height:3px;border-radius:3px;background:rgba(244,241,234,.28);overflow:hidden;position:relative}
+.nws-bars i::after{content:"";position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:#f4f1ea;border-radius:3px}
+.nws-bars .done i::after{transform:scaleX(1)}
+.nws-bars .run i::after{animation:nwsBar 6s linear forwards}
+@keyframes nwsBar{to{transform:scaleX(1)}}
+#nws.hold .nws-bars .run i::after,#nws.hold .nws-li.on .nws-lp{animation-play-state:paused}
+.nws-ar{position:absolute;z-index:3;top:50%;width:40px;height:40px;margin-top:-20px;border-radius:50%;background:rgba(11,12,14,.5);border:1px solid rgba(244,241,234,.25);color:#f4f1ea;font-size:24px;line-height:1;
+  opacity:0;transition:opacity .25s;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.nws-ar.p{left:14px}.nws-ar.n{right:14px}
+.nws-f:hover .nws-ar{opacity:1}
+/* the headlines beside it */
+.nws-l{display:flex;flex-direction:column;gap:8px;min-width:0;max-height:360px;overflow-y:auto;scrollbar-width:thin}
+.nws-li{position:relative;display:flex;flex-direction:column;gap:3px;width:100%;padding:12px 16px 14px;border-radius:14px;border:1px solid var(--tl-faint);background:rgb(var(--tl-c) / .03);text-align:left;color:var(--tl-fg);overflow:hidden;transition:background .3s,border-color .3s}
+.nws-li:hover{background:rgb(var(--tl-c) / .06)}
+.nws-li.on{border-color:rgb(var(--tl-ac) / .6);background:rgb(var(--tl-ac) / .08)}
+.nws-lk{display:flex;align-items:center;gap:8px;font:500 10px/1 Inter,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--tl-acc)}
+.nws-li b{font-weight:400;font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nws-li small{font-size:12px;color:var(--tl-dim)}
+.nws-lp{position:absolute;left:0;bottom:0;height:2px;width:100%;transform:scaleX(0);transform-origin:left;background:var(--tl-acc)}
+.nws-li.on .nws-lp{animation:nwsBar 6s linear forwards}
+:root:not([data-theme="dark"]) body.tl .nws-li{background:#fff}
+:root:not([data-theme="dark"]) body.tl .nws-li.on{background:#fffaf0}
+@media (max-width:999px){
+  body.tl #home #nws.multi:not([hidden]){grid-template-columns:minmax(0,1fr)}
+  .nws-l{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:10px;padding-bottom:4px}
+  .nws-li{flex:0 0 72%;scroll-snap-align:start}
+}
+@media (max-width:560px){
+  body.tl #home .nws{margin-top:28px}
+  .nws-f{min-height:380px;border-radius:18px}
+  .nws-c{flex-direction:column;align-items:flex-start;gap:14px;padding:22px 20px 26px}
+  .nws-c .upd-tile.big{flex-direction:row;gap:8px;width:auto;height:auto;padding:9px 13px}
+  .nws-c .upd-tile.big b{font-size:28px;margin:0}
+  .nws-bars{left:20px;right:20px;top:16px}
+  .nws-ar{display:none}
+  .nws-h .nws-all{height:36px;padding:0 13px;font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){ .nws-f::before,.nws-s.on .nws-im,.nws-s.on .nws-c > *,.nws-live{animation:none} .nws-s{transition:opacity .3s} }
 @media (prefers-reduced-motion:reduce){ .dh-img{animation:none} .dh-live i{animation:none} }
 
 </style>
@@ -3935,6 +4028,8 @@ body.tl .dh-3dc{color:var(--tl-fg)} body.tl .dh-3dt small{color:var(--tl-dim)}
     <!-- the sign-in notice and the name card sit under the photo now, not over the header -->
     <div id="lk-note" hidden></div>
     <div id="name-ask" hidden></div>
+    <!-- NEWS & EVENTS: a turning frame right after the photo and its Reserve door, before the floors (Rashid, 29-Dec-2026) -->
+    <section class="nws" id="nws" hidden aria-label="News and events"></section>
     <div class="dh-cols">
       <div class="dh-main">
         <div class="sec sec-r dh-rh"><span class="dh-rt"><b>Reserve your unit</b><small>Pick a floor, see what is free and hold it</small></span><span class="dh-leg" id="dh-leg" hidden><span><i class="f"></i>Available</span><span><i></i>Not available</span></span></div>
@@ -3977,8 +4072,6 @@ body.tl .dh-3dc{color:var(--tl-fg)} body.tl .dh-3dt small{color:var(--tl-dim)}
         </div>
       </aside>
     </div>
-    <!-- NEWS & EVENTS (20261228b): what Rashid posts from his link login; under the floors so reserving stays first -->
-    <section class="nws" id="nws" hidden aria-label="News and events"></section>
     <!-- STEP INSIDE: the places as the architect rendered them, each opening a film-like viewer -->
     <div class="ins" id="ins" hidden>
       <div class="sec sec-r">Step inside <span class="ins-s">Renders and films of Awami Market</span></div>
@@ -5905,48 +5998,101 @@ function updRow(u) {
     '<small>' + (u.kind === 'event' ? esc(updLeft(u.event_at).t) + (u.place ? ' \u00b7 ' + esc(u.place) : '') : esc(updAgo(u.created_at))) + '</small></span>' +
     '<span class="upd-go" aria-hidden="true">\u203a</span></button>';
 }
-/* the news band is back where Rashid liked it (29-Dec-2026: "jo event aur news wala style is se pehle banaya tha wohi best
-   tha"), under the floors so reserving stays first; the ribbon is gone. A row opens the post as an article. */
+/* WHAT'S HAPPENING, A FRAME THAT TURNS (29-Dec-2026). Rashid: "isay ooper lao ... agar multiple news hoi to kia hoga ...
+   Like yahoo pe jaisay aik frame mai alag alag news aati jati hai ... whats happening walay section ko right after the
+   reservation le aao ... prominent ho koi animation ho". It sits right under the photo with its Reserve door, before the
+   floors. One large slide at a time, each post in turn every 6 seconds with a bar filling to the next; the headlines
+   beside it (a tap shows that one); Read opens the post; See all news opens the whole list. It holds still while a
+   finger or the pointer is on it. */
+var NWS = { i: 0, t: null, sig: '', hold: false };
+var NWS_IMG = ['/assets/awami/r3.jpg', '/assets/awami/r2.jpg', '/assets/awami/r5.jpg', '/assets/awami/r1.jpg', '/assets/awami/r4.jpg', '/assets/awami/r6.jpg'];
+var NWS_MS = 6000;
+function nwsSlides() {
+  var up = updUpcoming(), ids = up.map(function (u) { return u.id; });
+  return up.concat(UPD.items.filter(function (u) { return ids.indexOf(u.id) < 0 && !(u.kind === 'event' && updLeft(u.event_at).past); })).slice(0, 8);
+}
+function nwsMeta(u) {
+  if (u.kind === 'event') { var d = new Date(u.event_at); return UPD_DAY[d.getDay()] + ', ' + d.getDate() + ' ' + UPD_MON[d.getMonth()] + ' \u00b7 ' + updTime(d) + (u.place ? ' \u00b7 ' + u.place : ''); }
+  return updAgo(u.created_at) + (u.by ? ' \u00b7 ' + u.by : '');
+}
 function paintUpdates() {
   var box = $('nws'), rib = $('rib');
   if (rib) { rib.hidden = true; document.body.classList.remove('has-rib'); }
   if (!box) return;
-  var any = UPD.items.length > 0;
-  if (!any && !UPD.can) { box.hidden = true; return; }
+  var sl = nwsSlides();
+  if (!sl.length && !UPD.can) { box.hidden = true; clearTimeout(NWS.t); return; }
   box.hidden = false;
-  var next = updUpcoming()[0];
-  var rest = UPD.items.filter(function (u) { return !next || u.id !== next.id; }).slice(0, next ? 3 : 4);
-  var lead = next || null;
-  var head = '<div class="upd-h"><span class="upd-hk">News &amp; events</span><b>What\u2019s happening</b>' +
-    '<button type="button" class="upd-all" id="upd-all">' + (UPD.can ? 'Post or see all' : 'See all') + ' <i>\u203a</i></button></div>';
-  if (!any) {
-    box.innerHTML = head + '<button type="button" class="upd-empty" id="upd-first"><b>Nothing posted yet</b><small>Post the first news or event. Everyone signed in to this link will see it here and under the bell.</small><span>Post an update</span></button>';
-    $('upd-all').onclick = function () { openUpdSheet(); };
-    $('upd-first').onclick = function () { openUpdSheet(true); };
-    return;
+  var sig = sl.map(function (u) { return u.id + (u.new ? 'n' : '') + u.title; }).join('|') + UPD.items.length;
+  if (sig !== NWS.sig) {
+    NWS.sig = sig;
+    if (NWS.i >= sl.length) NWS.i = 0;
+    var head = '<div class="nws-h"><span class="nws-k"><i class="nws-live"></i>News &amp; events</span><b>What\u2019s happening</b>' +
+      '<button type="button" class="nws-all" id="nws-all">See all news' + (UPD.items.length ? ' <em>' + UPD.items.length + '</em>' : '') + ' <i>\u203a</i></button></div>';
+    if (!sl.length) {
+      box.innerHTML = head + '<button type="button" class="upd-empty" id="upd-first"><b>Nothing posted yet</b><small>Post the first news or event. Everyone signed in to this link will see it here and under the bell.</small><span>Post an update</span></button>';
+      $('nws-all').onclick = function () { openUpdSheet(); };
+      $('upd-first').onclick = function () { openUpdSheet(true); };
+      return;
+    }
+    box.innerHTML = head + '<div class="nws-f' + (sl.length > 1 ? '' : ' one') + '" id="nws-f">' +
+      '<div class="nws-st">' + sl.map(function (u, k) {
+        var lf = u.kind === 'event' ? updLeft(u.event_at) : null;
+        return '<article class="nws-s' + (k === NWS.i ? ' on' : '') + '" data-k="' + k + '">' +
+          '<i class="nws-im" style="background-image:url(' + NWS_IMG[k % NWS_IMG.length] + ')"></i>' +
+          '<div class="nws-c">' + (u.kind === 'event' ? updTile(u, true) : '') +
+          '<div class="nws-w"><span class="nws-tag">' + (u.kind === 'event' ? 'Upcoming event' : updKick(u)) + (u.new ? '<i class="upd-new">New</i>' : '') + '</span>' +
+          '<h3>' + esc(u.title) + '</h3><small>' + esc(nwsMeta(u)) + '</small>' +
+          '<span class="nws-a">' + (lf ? '<span class="upd-cd' + (lf.soon || lf.now ? ' soon' : '') + '" data-cd="' + u.id + '"><i></i>' + esc(lf.t) + '</span>' : '') +
+          '<button type="button" class="nws-read" data-art="' + u.id + '">Read' + (u.kind === 'event' ? ' and reply' : '') + ' <i>\u203a</i></button></span></div></div></article>';
+      }).join('') + '</div>' +
+      (sl.length > 1 ? '<div class="nws-bars">' + sl.map(function (u, k) { return '<button type="button" data-go="' + k + '" aria-label="Show ' + esc(u.title) + '"><i></i></button>'; }).join('') + '</div>' +
+        '<button type="button" class="nws-ar p" id="nws-p" aria-label="Previous">\u2039</button><button type="button" class="nws-ar n" id="nws-n" aria-label="Next">\u203a</button>' : '') +
+      '</div>' +
+      (sl.length > 1 ? '<div class="nws-l">' + sl.map(function (u, k) {
+        return '<button type="button" class="nws-li' + (k === NWS.i ? ' on' : '') + '" data-go="' + k + '"><span class="nws-lk">' + (u.kind === 'event' ? 'Event' : updKick(u)) + (u.new ? '<i class="upd-new">New</i>' : '') + '</span><b>' + esc(u.title) + '</b><small>' + esc(u.kind === 'event' ? updLeft(u.event_at).t : updAgo(u.created_at)) + '</small><i class="nws-lp"></i></button>';
+      }).join('') + '</div>' : '');
+    box.classList.toggle('multi', sl.length > 1);
+    $('nws-all').onclick = function () { openUpdSheet(); };
+    [].forEach.call(box.querySelectorAll('[data-art]'), function (b) { b.onclick = function (e) { e.stopPropagation(); openArticle(b.getAttribute('data-art')); }; });
+    [].forEach.call(box.querySelectorAll('.nws-s'), function (s) { s.onclick = function () { var u = sl[+s.getAttribute('data-k')]; if (u) openArticle(u.id); }; });
+    [].forEach.call(box.querySelectorAll('[data-go]'), function (b) { b.onclick = function (e) { e.stopPropagation(); nwsGo(+b.getAttribute('data-go')); }; });
+    if ($('nws-p')) $('nws-p').onclick = function (e) { e.stopPropagation(); nwsGo(NWS.i - 1); };
+    if ($('nws-n')) $('nws-n').onclick = function (e) { e.stopPropagation(); nwsGo(NWS.i + 1); };
+    var f = $('nws-f'), stop = function () { NWS.hold = true; box.classList.add('hold'); }, go = function () { NWS.hold = false; box.classList.remove('hold'); };
+    box.onmouseenter = stop; box.onmouseleave = go; box.addEventListener('touchstart', stop, { passive: true }); box.addEventListener('touchend', function () { setTimeout(go, 2500); }, { passive: true });
+    /* a swipe on the frame turns it */
+    var x0 = null;
+    f.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    f.addEventListener('touchend', function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) nwsGo(NWS.i + (dx < 0 ? 1 : -1)); }, { passive: true });
+    nwsGo(NWS.i, true);
+  } else {
+    /* same posts: only the countdowns move */
+    sl.forEach(function (u) { var c = box.querySelector('[data-cd="' + u.id + '"]'); if (c && u.kind === 'event') c.lastChild.textContent = updLeft(u.event_at).t; });
   }
-  var leadHTML = '';
-  if (lead) {
-    var lf = updLeft(lead.event_at), d = new Date(lead.event_at);
-    leadHTML = '<button type="button" class="upd-ev" data-upd="' + lead.id + '">' +
-      '<span class="upd-evi" aria-hidden="true"></span>' + updTile(lead, true) +
-      '<span class="upd-evw"><span class="upd-rk">Next event' + (lead.new ? '<i class="upd-new">New</i>' : '') + '</span>' +
-      '<b>' + esc(lead.title) + '</b>' +
-      '<small>' + UPD_DAY[d.getDay()] + ', ' + updTime(d) + (lead.place ? ' \u00b7 ' + esc(lead.place) : '') + '</small>' +
-      '<span class="upd-cd' + (lf.soon || lf.now ? ' soon' : '') + '"><i></i>' + esc(lf.t) + '</span></span></button>';
-  }
-  box.innerHTML = head + '<div class="upd-g' + (lead ? '' : ' nolead') + '">' + leadHTML +
-    '<div class="upd-l">' + rest.map(updRow).join('') + '</div></div>';
-  $('upd-all').onclick = function () { openUpdSheet(); };
-  [].forEach.call(box.querySelectorAll('[data-upd]'), function (b) {
-    b.onclick = function () { openArticle(b.getAttribute('data-upd')); };
-  });
-  /* the one-time notice: something new since this login last opened the bell */
   if (UPD.unread && !UPD.toasted) {
     UPD.toasted = true;
     var nw = UPD.items.filter(function (u) { return u.new; })[0];
     if (nw) updToast(nw);
   }
+}
+function nwsGo(k, first) {
+  var box = $('nws'); if (!box) return;
+  var ss = box.querySelectorAll('.nws-s'), n = ss.length; if (!n) return;
+  k = ((k % n) + n) % n;
+  NWS.i = k;
+  [].forEach.call(ss, function (s, j) { s.classList.toggle('on', j === k); s.classList.toggle('was', j !== k && s.classList.contains('on')); });
+  [].forEach.call(box.querySelectorAll('.nws-li'), function (s, j) { s.classList.toggle('on', j === k); });
+  [].forEach.call(box.querySelectorAll('.nws-bars button'), function (b, j) {
+    b.className = j < k ? 'done' : j === k ? 'run' : '';
+    var i = b.firstChild; i.style.animation = 'none'; void i.offsetWidth; i.style.animation = '';
+  });
+  [].forEach.call(box.querySelectorAll('.nws-li .nws-lp'), function (i) { i.style.animation = 'none'; void i.offsetWidth; i.style.animation = ''; });
+  clearTimeout(NWS.t);
+  if (n > 1) NWS.t = setTimeout(function tick() {
+    if (NWS.hold || document.hidden || (box.getBoundingClientRect().bottom < 0)) { NWS.t = setTimeout(tick, 800); return; }
+    nwsGo(NWS.i + 1);
+  }, NWS_MS);
+  void first;
 }
 function updToast(u) {
   var t = $('upd-toast');
@@ -6098,7 +6244,7 @@ setInterval(function () { if (!document.hidden && $('nws') && !$('nws').hidden &
    the post" (a tap opens that post at that comment), and every change of a unit's status (a tap opens a small
    window with the unit, the floor, the size and what changed). A post opens as an article people react to and
    comment on. No letters / messages: the bell only. */
-var NF = { items: [], unread: 0, at: 0, seenAt: null, art: null };
+var NF = { items: [], unread: 0, at: 0, seenAt: null, art: null, read: {}, back: false };
 function nfInit(s) { s = String(s || '').trim().split(/\s+/); return ((s[0] || '?')[0] + (s[1] ? s[1][0] : '')).toUpperCase(); }
 /* the ribbon: the next event, else the newest post of the last fortnight */
 function paintRibbon() {
@@ -6130,7 +6276,8 @@ async function loadNotifs(force) {
   try { d = (await sb.rpc('link_notifs', { p_token: LINK })).data; } catch (e) {}
   if (!d || !d.success) return;
   var before = NF.unread;
-  NF.items = d.items || []; NF.unread = +d.unread || 0;
+  NF.items = (d.items || []).map(function (n) { if (NF.read[n.id] && n.unread) { n.unread = false; if (n.new) { n.new = false; d.unread = Math.max(0, (+d.unread || 0) - 1); } } return n; });
+  NF.unread = +d.unread || 0;
   var bell = $('lk-bell');
   if (bell) {
     bell.hidden = false;
@@ -6168,10 +6315,10 @@ function nfRow(n) {
     av = '<span class="nf-av u">' + esc(nfUnitCode(n)) + '</span>';
     badge = 'u ' + nfStatusTone(n.to);
     txt = 'Unit <b>' + esc(n.unit) + '</b> on the ' + esc(n.floor || 'building') + ' ' + esc(nfVerb(n)) + '.';
-  } else if (n.type === 'comment') {
+  } else if (n.type === 'comment' || n.type === 'mention') {
     av = '<span class="nf-av' + (n.office ? ' o' : '') + '">' + esc(nfInit(n.by)) + '</span>';
-    badge = 'c';
-    txt = '<b>' + esc(n.by) + '</b> commented on <b>' + esc(n.title) + '</b>: \u201c' + esc(n.snippet) + (String(n.snippet).length >= 90 ? '\u2026' : '') + '\u201d';
+    badge = n.type === 'mention' ? 'c m' : 'c';
+    txt = '<b>' + esc(n.by) + '</b> ' + (n.type === 'mention' ? 'mentioned you in a comment' : 'commented') + ' on <b>' + esc(n.title) + '</b>: \u201c' + esc(n.snippet) + (String(n.snippet).length >= 90 ? '\u2026' : '') + '\u201d';
   } else {
     av = '<span class="nf-av o">' + esc(nfInit(n.by)) + '</span>';
     badge = 'p';
@@ -6194,8 +6341,11 @@ function paintNotifs() {
     x.onclick = function () {
       var n = NF.items.filter(function (i) { return i.id === x.getAttribute('data-nf'); })[0];
       if (!n) return;
-      if (n.unread) { n.unread = false; try { sb.rpc('link_notif_read', { p_token: LINK, p_nid: n.id }); } catch (e) {} }
+      /* A SUPABASE CALL ONLY GOES OUT WHEN ITS ANSWER IS ASKED FOR: the first version never asked, so nothing was saved and
+         the next reading drew the line unread again (Rashid, 29-Dec-2026). It is asked for now, and this page remembers too. */
+      if (n.unread) { n.unread = false; NF.read[n.id] = 1; sb.rpc('link_notif_read', { p_token: LINK, p_nid: n.id }).then(function () {}, function () {}); }
       closeNotifs();
+      NF.back = true;   /* as Facebook: closing what it opened brings the list back */
       if (n.type === 'unit') openUnitNote(n);
       else openArticle(n.update_id, n.comment_id);
     };
@@ -6219,7 +6369,7 @@ async function openNotifs() {
     [].forEach.call(p.querySelectorAll('[data-tab]'), function (t) { t.onclick = function () { NF.tab = t.getAttribute('data-tab'); paintNotifs(); }; });
     $('nfp-all').onclick = function () { closeNotifs(); openUpdSheet(); };
     $('nfp-mark').onclick = async function () {
-      NF.items.forEach(function (n) { n.unread = false; }); paintNotifs();
+      NF.items.forEach(function (n) { n.unread = false; NF.read[n.id] = 1; }); paintNotifs();
       try { await sb.rpc('link_notifs_read_all', { p_token: LINK }); } catch (e) {}
     };
   }
@@ -6252,9 +6402,11 @@ function openUnitNote(n) {
     (fi >= 0 ? '<button type="button" class="unw-go" id="unw-go">Open ' + esc(P.floors[fi].floor_label) + ' <i>\u203a</i></button>' : '') + '</div>';
   w.hidden = false; requestAnimationFrame(function () { w.classList.add('on'); });
   [].forEach.call(w.querySelectorAll('[data-x]'), function (b) { b.onclick = closeUnitNote; });
-  if ($('unw-go')) $('unw-go').onclick = function () { closeUnitNote(); openFloor(fi); };
+  if ($('unw-go')) $('unw-go').onclick = function () { NF.back = false; closeUnitNote(); openFloor(fi); };
 }
-function closeUnitNote() { var w = $('unw'); if (!w) return; w.classList.remove('on'); setTimeout(function () { w.hidden = true; }, 220); }
+function closeUnitNote() { var w = $('unw'); if (!w) return; w.classList.remove('on'); setTimeout(function () { w.hidden = true; }, 220); nfBack(); }
+/* back to the notifications, if that is where the window was opened from */
+function nfBack() { if (NF.back) { NF.back = false; setTimeout(openNotifs, 240); } }
 
 /* ── the article: the post in full, reactions, comments ── */
 var ART_IMG = { event: '/assets/awami/r3.jpg', news: '/assets/awami/r2.jpg', notice: '/assets/awami/r5.jpg' };
@@ -6271,7 +6423,7 @@ async function openArticle(id, commentId) {
   NF.art = { id: id, focus: commentId || null };
   await refreshArticle();
 }
-function closeArticle() { var a = $('art'); if (!a) return; a.classList.remove('on'); document.body.classList.remove('art-on'); NF.art = null; setTimeout(function () { a.hidden = true; }, 300); }
+function closeArticle() { var a = $('art'); if (!a) return; a.classList.remove('on'); document.body.classList.remove('art-on'); NF.art = null; setTimeout(function () { a.hidden = true; }, 300); nfBack(); }
 document.addEventListener('keydown', function (e) {
   if (e.key !== 'Escape') return;
   if ($('unw') && !$('unw').hidden) return closeUnitNote();
@@ -6290,6 +6442,78 @@ function artRx(d) {
   var p = d.post, rx = d.rx, mine = rx.mine || [];
   var btn = function (k, l) { return '<button type="button" class="art-rb' + (mine.indexOf(k) >= 0 ? ' on' : '') + (k === 'going' ? ' going' : '') + '" data-rx="' + k + '">' + l + ' <b>' + (rx[k] || 0) + '</b></button>'; };
   return (p.kind === 'event' ? btn('going', 'I\u2019m going') : '') + btn('celebrate', 'Celebrate') + btn('like', 'Like');
+}
+/* @MENTIONS (20261229c). Rashid: "commend mai @ likhnay pe jitnay pe registered ya approved users hain un ka naam aa jai
+   ... @all se tamam approved users ko notification chala jai ... copy total style of facebook". Typing @ and a letter or
+   two opens the list of approved people (round initials, name, Office tag); arrows move, Enter or Tab or a tap picks, Esc
+   closes. The pick writes @Full Name into the box. The office also sees @all first ("Notify everyone on this link"). On
+   send only the names still written in the box go out; the server checks every one again. */
+var MEN = { people: null, all: false, at: 0 };
+async function menLoad() {
+  if (MEN.people && Date.now() - MEN.at < 300000) return;
+  var r = null;
+  try { r = (await sb.rpc('link_mention_list', { p_token: LINK })).data; } catch (e) {}
+  if (r && r.success) { MEN.people = r.people || []; MEN.all = !!r.can_all; MEN.at = Date.now(); }
+  else if (!MEN.people) MEN.people = [];
+}
+function menWire(t) {
+  var box = document.createElement('div');
+  box.className = 'men'; box.hidden = true; box.setAttribute('role', 'listbox');
+  t.parentNode.insertBefore(box, t);
+  var picked = [], list = [], sel = 0, start = -1;
+  t._men = function () { var v = t.value; return { ids: picked.filter(function (p) { return p.id !== 'all' && v.indexOf('@' + p.name) >= 0; }).map(function (p) { return p.id; }), all: MEN.all && /(^|\s)@all\b/i.test(v) }; };
+  function close() { box.hidden = true; start = -1; }
+  function query() {
+    var v = t.value, c = t.selectionStart, i = v.lastIndexOf('@', c - 1);
+    if (i < 0 || (i > 0 && !/\s/.test(v.charAt(i - 1)))) return null;
+    var q = v.slice(i + 1, c);
+    if (q.length > 30 || /\n/.test(q) || /\s\s/.test(q)) return null;
+    return { i: i, q: q.toLowerCase() };
+  }
+  function paint() {
+    var m = query(); if (!m || !MEN.people) { close(); return; }
+    start = m.i;
+    var words = function (n) { return String(n).toLowerCase().split(/\s+/); };
+    list = MEN.people.filter(function (p) { return !m.q || p.name.toLowerCase().indexOf(m.q) === 0 || words(p.name).some(function (w) { return w.indexOf(m.q) === 0; }); }).slice(0, 8);
+    if (MEN.all && 'all'.indexOf(m.q) === 0) list.unshift({ id: 'all', name: 'all' });
+    if (!list.length) { close(); return; }
+    if (sel >= list.length) sel = 0;
+    box.innerHTML = list.map(function (p, k) {
+      return '<button type="button" role="option" class="men-o' + (k === sel ? ' on' : '') + '" data-k="' + k + '">' +
+        (p.id === 'all' ? '<span class="nf-av men-all">@</span><span class="men-n"><b>@all</b><small>Notify everyone on this link</small></span>'
+          : '<span class="nf-av' + (p.office ? ' o' : '') + '">' + esc(nfInit(p.name)) + '</span><span class="men-n"><b>' + esc(p.name) + '</b>' + (p.office ? '<small>Office</small>' : '') + '</span>') + '</button>';
+    }).join('');
+    box.hidden = false;
+    [].forEach.call(box.querySelectorAll('.men-o'), function (b) {
+      b.onmousedown = function (e) { e.preventDefault(); };
+      b.onclick = function () { pick(+b.getAttribute('data-k')); };
+    });
+  }
+  function pick(k) {
+    var p = list[k]; if (!p || start < 0) return;
+    var v = t.value, c = t.selectionStart, ins = '@' + p.name + ' ';
+    t.value = v.slice(0, start) + ins + v.slice(c);
+    var at = start + ins.length; t.setSelectionRange(at, at);
+    if (!picked.some(function (x) { return x.id === p.id; })) picked.push(p);
+    close(); t.focus(); t.dispatchEvent(new Event('input'));
+  }
+  t.addEventListener('input', function () { sel = 0; if (t.value.indexOf('@') >= 0) menLoad().then(paint); else close(); });
+  t.addEventListener('keydown', function (e) {
+    if (box.hidden) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length; paint(); }
+    else if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); pick(sel); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+  });
+  t.addEventListener('blur', function () { setTimeout(close, 150); });
+  t.addEventListener('click', paint);
+}
+/* a comment's text with its tags in blue, as Facebook writes them */
+function menText(c) {
+  var names = (c.tags || []).slice().sort(function (a, b) { return b.length - a.length; });
+  var h = esc(c.body);
+  names.forEach(function (n) { var e = '@' + esc(n); h = h.split(e).join('<span class="men-t">' + e + '</span>'); });
+  if (c.all) h = h.replace(/(^|\s)@all\b/gi, '$1<span class="men-t">@all</span>');
+  return h.replace(/\n/g, '<br>');
 }
 function paintArticle() {
   var d = NF.art.d, p = d.post, b = $('art-b');
@@ -6311,10 +6535,10 @@ function paintArticle() {
       return '<div class="art-cm' + (c.office ? ' o' : '') + '" id="cm-' + c.id + '"><span class="nf-av' + (c.office ? ' o' : '') + '">' + esc(nfInit(c.by)) + '</span><div>' +
         '<div class="art-cmh"><b>' + esc(c.by) + '</b>' + (c.office ? '<em>Office</em>' : '') + '<span>' + esc(updAgo(c.created_at)) + '</span>' +
         ((c.mine || d.can_moderate) ? '<button type="button" data-rmc="' + c.id + '">Remove</button>' : '') + '</div>' +
-        '<p>' + esc(c.body).replace(/\n/g, '<br>') + '</p></div></div>';
+        '<p>' + menText(c) + '</p></div></div>';
     }).join('') : '<div class="art-nc">No comments yet. Be the first.</div>') +
     '</div>' +
-    (d.signed_in ? '<form class="art-f" id="art-f"><textarea id="art-t" rows="1" maxlength="1000" placeholder="Write a comment\u2026"></textarea><button type="submit" id="art-s">Send</button></form><div class="upd-err" id="art-e" hidden></div>' : '<div class="art-nc">Log in to comment.</div>') +
+    (d.signed_in ? '<form class="art-f" id="art-f"><textarea id="art-t" rows="1" maxlength="1000" placeholder="Write a comment\u2026  Type @ to tag someone"></textarea><button type="submit" id="art-s">Send</button></form><div class="upd-err" id="art-e" hidden></div>' : '<div class="art-nc">Log in to comment.</div>') +
     '</aside></div>';
   [].forEach.call(b.querySelectorAll('[data-rx]'), function (x) {
     x.onclick = async function () {
@@ -6334,18 +6558,20 @@ function paintArticle() {
   });
   if ($('art-edit')) $('art-edit').onclick = function () {
     var u = UPD.items.filter(function (i) { return i.id === p.id; })[0] || p;
-    closeArticle(); openUpdSheet(); UPD.edit = Object.assign({}, u); UPD.kind = u.kind; paintUpdSheet();
+    NF.back = false; closeArticle(); openUpdSheet(); UPD.edit = Object.assign({}, u); UPD.kind = u.kind; paintUpdSheet();
   };
   var f = $('art-f');
   if (f) {
     var t = $('art-t');
     t.oninput = function () { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 160) + 'px'; };
+    menWire(t);
     f.onsubmit = async function (ev) {
       ev.preventDefault();
       var v = t.value.trim(); if (!v) return;
       $('art-s').disabled = true;
       var r = null;
-      try { r = (await sb.rpc('link_comment_add', { p_token: LINK, p_update: p.id, p_body: v })).data; } catch (e) {}
+      var tg = t._men ? t._men() : { ids: [], all: false };
+      try { r = (await sb.rpc('link_comment_add', { p_token: LINK, p_update: p.id, p_body: v, p_mentions: tg.ids, p_all: tg.all })).data; } catch (e) {}
       if (r && r.success) { NF.art.focus = r.id; await refreshArticle(); }
       else { $('art-e').textContent = (r && r.error) || 'Could not send. Try again.'; $('art-e').hidden = false; $('art-s').disabled = false; }
     };
