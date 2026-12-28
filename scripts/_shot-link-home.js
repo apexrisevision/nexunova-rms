@@ -13,7 +13,7 @@ const SHOTS = process.env.SHOTS, TAG = process.env.TAG || 'home';
 /* sample posts for the screenshots only (UPD=1); never written anywhere */
 const D = n => new Date(Date.now() + n * 86400000).toISOString();
 const UPD_SAMPLE = { success: true, can_post: true, unread: 2, items: [
-  { id: 's1', kind: 'event', title: 'Dealer meet at the site', body: 'Lunch, a walk through the fifth floor and the new payment plans.', event_at: new Date(new Date(Date.now() + 6 * 86400000).setHours(13, 0, 0, 0)).toISOString(), place: 'Site office, Karkhano', pinned: true, created_at: D(-0.1), by: 'Rashid Manzoor', new: true },
+  { id: 's1', kind: 'event', title: 'New Year\'s Eve at Awami Market: Fireworks at Midnight', body: 'Fireworks at midnight.', event_at: new Date(new Date(Date.now() + 6 * 86400000).setHours(13, 0, 0, 0)).toISOString(), place: 'Site office, Karkhano', pinned: true, created_at: D(-0.1), by: 'Rashid Manzoor', new: true },
   { id: 's2', kind: 'news', title: 'Fifth floor flats now open for booking', body: 'Studio to 3 bed.', created_at: D(-0.08), by: 'Rashid Manzoor', new: true },
   { id: 's3', kind: 'notice', title: 'Office closed on 1 January', body: '', created_at: D(-1.2), by: 'Rashid Manzoor', new: false },
   { id: 's4', kind: 'news', title: 'New renders of the market atrium', body: '', created_at: D(-4), by: 'Rashid Manzoor', new: false } ] };
@@ -72,6 +72,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-floors.png') });
     await page.evaluate(() => scrollBy(0, 900)); await sleep(900);
     await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-fab.png') });
+    await page.evaluate(() => scrollBy(0, 1400)); await sleep(600);
+    await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-hdr.png') }); await page.evaluate(() => scrollBy(0, -1400)); await sleep(400);
+    await page.click('#rsv-fab'); await sleep(900);
+    await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-pick.png') });
+    await page.click('#rsv-pl [data-pf]'); await sleep(1200);
+    await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-pickgo.png') });
+    await page.evaluate(() => { const v = document.getElementById('vask'); if (v) v.hidden = true; document.getElementById('back').click(); }); await sleep(1400);
     const w = await page.evaluate(() => [...document.querySelectorAll('body *')].filter(e => { const c = getComputedStyle(e); if (c.position !== 'fixed') return false; const r = e.getBoundingClientRect(); return r.width > 200 && r.height > 40 && c.display !== 'none' && c.visibility !== 'hidden'; }).map(e => e.id || e.className).slice(0, 10));
     if (process.env.UPD) {
       await page.evaluate(() => { const t = document.getElementById('upd-toast'); if (t) t.remove(); scrollTo(0, 0); }); await sleep(300);
