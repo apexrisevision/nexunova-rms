@@ -3160,6 +3160,15 @@ body.on-home .dh-av{background:rgba(255,255,255,.92);color:#16171a}
   .fgo{height:34px;padding:0 11px;font-size:13px}
 }
 
+/* ── THE REEL behind screen one ── */
+.dh-reel{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:0;transition:opacity 1.4s ease;pointer-events:none}
+.dh.dh-reelon .dh-reel{opacity:1}
+.dh.dh-reelon .dh-film{opacity:0;transition:opacity 1.4s ease}
+.dh.dh-reelon .dh-dots,.dh.dh-reelon .dh-cap,.dh.dh-reelon .dh-chips{display:none}
+/* a moving picture is busier than a still: the words get a deeper wash while it plays */
+.dh.dh-reelon::before{background:linear-gradient(90deg,rgba(6,8,14,.9) 0%,rgba(6,8,14,.74) 36%,rgba(6,8,14,.28) 66%,rgba(6,8,14,.12) 100%)}
+@media (max-width:560px){ .dh.dh-reelon::before{background:linear-gradient(180deg,rgba(6,8,14,.35) 0%,rgba(6,8,14,.62) 42%,rgba(6,8,14,.94) 100%)} }
+
 /* the bar that offers a newer copy of the page */
 #newpg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-50%);z-index:900;display:flex;align-items:center;gap:12px;
   background:#14171C;color:#fff;border-radius:14px;padding:10px 10px 10px 16px;font-size:14px;box-shadow:0 18px 40px -12px rgba(0,0,0,.5);max-width:calc(100% - 32px)}
@@ -5171,6 +5180,22 @@ function startFilm() {
     if (!rm) FILM_T = setInterval(function () { show((FILM_I + 1) % slides.length); }, 7000);
   });
   $('dh').classList.add('dh-filmon');
+  if (!rm) startReel();
+}
+/* THE REEL (28-Dec-2026): Rashid, "is se behtar koi video ya picture koi slide show". A clean film of the renders
+   and the launch clips (no words in it) plays behind screen one, the smaller cut on phones; the pictures above stay
+   underneath until it plays, and stay if it cannot. It rests while screen one is scrolled away. */
+function startReel() {
+  if ($('dh-reel')) return;
+  var v = document.createElement('video'), small = Math.min(window.innerWidth, window.innerHeight) < 700;
+  v.id = 'dh-reel'; v.className = 'dh-reel'; v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+  v.preload = 'auto'; v.poster = '/assets/awami/f/' + (small ? 'heroM' : 'hero') + '.jpg'; v.src = '/assets/awami/f/' + (small ? 'heroM' : 'hero') + '.mp4';
+  v.addEventListener('playing', function () { $('dh').classList.add('dh-reelon'); clearInterval(FILM_T); });
+  v.addEventListener('error', function () { $('dh').classList.remove('dh-reelon'); });
+  $('dh').insertBefore(v, $('dh-film').nextSibling);
+  var go = function () { var p = v.play(); if (p && p.catch) p.catch(function () {}); };
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting && !$('d3')) go(); else v.pause(); }); }, { threshold: 0.05 }).observe($('dh'));
+  else go();
 }
 /* THE LIVE CHIPS: a few floors' free counts floating over the picture, from the same payload as everything else */
 function paintChips() {
