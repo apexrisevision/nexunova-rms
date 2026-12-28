@@ -3160,6 +3160,17 @@ body.on-home .dh-av{background:rgba(255,255,255,.92);color:#16171a}
   .fgo{height:34px;padding:0 11px;font-size:13px}
 }
 
+/* ── THE HOLOGRAM on screen one ── */
+.dh-holo{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1;opacity:0;transition:opacity 1.6s ease;background:transparent}
+.dh.dh-holoon .dh-holo{opacity:1}
+.dh.dh-holoon .dh-film{opacity:0;transition:opacity 1.6s ease}
+.dh.dh-holoon::before{background:linear-gradient(90deg,rgba(5,7,13,.92) 0%,rgba(5,7,13,.6) 34%,rgba(5,7,13,0) 58%)}
+.dh.dh-holoon::after{background:linear-gradient(180deg,rgba(5,7,13,.5) 0%,rgba(5,7,13,0) 25%,rgba(5,7,13,0) 70%,rgba(5,7,13,.85) 100%);pointer-events:none}
+.dh.dh-holoon .dh-cap,.dh.dh-holoon .dh-dots,.dh.dh-holoon .dh-chips{display:none}
+.dh.dh-holoon .dh-in{pointer-events:none} .dh.dh-holoon .dh-in > *{pointer-events:auto}
+.dh.dh-holoon{background:#05070d}
+@media (max-width:560px){ .dh.dh-holoon::before{background:linear-gradient(180deg,rgba(5,7,13,.15) 0%,rgba(5,7,13,.35) 40%,rgba(5,7,13,.92) 100%)} }
+
 /* the bar that offers a newer copy of the page */
 #newpg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-50%);z-index:900;display:flex;align-items:center;gap:12px;
   background:#14171C;color:#fff;border-radius:14px;padding:10px 10px 10px 16px;font-size:14px;box-shadow:0 18px 40px -12px rgba(0,0,0,.5);max-width:calc(100% - 32px)}
@@ -5203,6 +5214,28 @@ document.addEventListener('click', function (e) {
   clearInterval(FILM_T);
   window.AwamiInside.open(k, 0, function () { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) FILM_T = setInterval(function () { var n = $('dh-film').children.length; if (n) { FILM_I = (FILM_I + 1) % n; [].forEach.call($('dh-film').children, function (x, j) { x.classList.toggle('on', j === FILM_I); }); } }, 7000); });
 });
+/* THE HOLOGRAM (27-Dec-2026): the 3D page in its hologram mode behind the words of screen one. It loads after
+   the page has settled; the film keeps playing until the building is ready, then the hologram takes over. It is
+   paused while off screen or while the full 3D is open, and fed the same live readings as everything else. */
+var HOLO_FR = null, HOLO_ASKED = false;
+function startHolo() {
+  if (HOLO_ASKED || !window.WebGLRenderingContext || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  HOLO_ASKED = true;   /* screen one is drawn more than once; one hologram only */
+  setTimeout(function () {
+    var f = document.createElement('iframe'); f.className = 'dh-holo'; f.title = 'Awami Market, live'; f.setAttribute('aria-hidden', 'true'); f.src = '/link3d.html#holo';
+    $('dh').insertBefore(f, $('dh').querySelector('.dh-in')); HOLO_FR = f;
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { es.forEach(function (x) { holoPause(!x.isIntersecting); }); }, { threshold: 0.05 }).observe($('dh'));
+  }, 1200);
+}
+function holoPause(on) { if (HOLO_FR && HOLO_FR.contentWindow) HOLO_FR.contentWindow.postMessage({ type: 'awami3d-holo-pause', on: !!on || !!$('d3') }, location.origin); }
+window.addEventListener('message', function (e) {
+  if (!HOLO_FR || e.origin !== location.origin || !e.data || e.source !== HOLO_FR.contentWindow) return;
+  var t = e.data.type, w = HOLO_FR.contentWindow;
+  if (t === 'awami3d-ready') w.postMessage({ type: 'awami3d', payload: P, approver: !!(AUTH && AUTH.approver), name: '' }, location.origin);
+  if (t === 'awami3d-poll') w.postMessage({ type: 'awami3d-update', payload: P }, location.origin);
+  if (t === 'awami3d-holo-ready') $('dh').classList.add('dh-holoon');
+  if (t === 'awami3d-holo-open') { holoPause(true); open3D(); }
+});
 function isAwami() { return slug(P && P.project) === 'awami-market'; }
 /* the menu behind the name */
 (function () {
@@ -5256,7 +5289,7 @@ window.addEventListener('popstate', function (e) {
 });
 window.addEventListener('message', function (e) {
   if (e.origin !== location.origin || !e.data || !$('d3')) return;
-  var fr = $('d3').querySelector('iframe');
+  var fr = $('d3').querySelector('iframe'); if (fr && e.source !== fr.contentWindow) return;
   if (e.data.type === 'awami3d-ready' && fr) fr.contentWindow.postMessage({ type: 'awami3d', payload: P, approver: !!(AUTH && AUTH.approver), name: AUTH && AUTH.name || '' }, location.origin);
   if (e.data.type === 'awami3d-poll' && fr) fr.contentWindow.postMessage({ type: 'awami3d-update', payload: P }, location.origin);
   if (e.data.type === 'awami3d-focus') {
@@ -5279,6 +5312,7 @@ window.addEventListener('message', function (e) {
   }
 });
 $('dh-3d').addEventListener('click', open3D);
+setInterval(function () { if (HOLO_FR) holoPause(!!$('d3')); }, 2000);
 $('dh-3dc').addEventListener('click', open3D);
 
 function renderHome() {
@@ -5423,7 +5457,7 @@ function renderHome() {
   paintActivity();
   var aw = isAwami();
   $('dh').classList.toggle('dh-photo', aw);
-  if (aw) { startFilm(); paintChips(); paintInside(); }
+  if (aw) { startFilm(); paintChips(); paintInside(); startHolo(); }
   $('ins').hidden = !aw; $('dh-more').hidden = !aw;
   $('dh-3d').hidden = !aw; $('dh-3dc').hidden = !aw;
   $('dh-leg').hidden = false;

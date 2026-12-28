@@ -69,7 +69,7 @@ const check = (c, m) => { console.log((c ? '  \u2705 ' : '  \u274C ') + m); if (
   console.log('\n\u2500\u2500 the 3D building');
   await page.click('#dh-3d'); await sleep(1500);
   check(await page.$('#d3 iframe') !== null, '3D frame opened');
-  const f3 = page.frames().find(f => f.url().includes('link3d.html'));
+  const f3 = page.frames().find(f => f.url().includes('link3d.html') && !f.url().includes('#holo'));
   check(!!f3, '3D page loaded');
   let n = '';
   for (let i = 0; i < 40 && f3; i++) { n = await f3.evaluate(() => document.getElementById('i-units').textContent); if (n === TOT) break; await sleep(1000); }
