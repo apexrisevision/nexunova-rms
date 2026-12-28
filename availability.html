@@ -3365,6 +3365,152 @@ body.tl-rv .tlr:not(.tl-in){opacity:0;transform:translateY(22px)}
   body.tl #home .fl .fmap{height:44px}
   body.tl .ins-c{width:74vw;aspect-ratio:4/5}
 }
+/* ── NEWS & EVENTS (20261228b), in the tour's look ── */
+.lk-bell{display:none}
+body.tl.on-home .hd-r{flex-direction:row;align-items:center;gap:10px}
+body.tl.on-home .lk-bell{position:relative;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;color:#fff;
+  border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+body.tl.on-home .lk-bell[hidden]{display:none}
+body.tl.on-home .lk-bell:hover{background:rgba(255,255,255,.16)}
+.lk-bell b{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#ef4444;color:#fff;
+  font:600 11px/19px Inter,sans-serif;text-align:center;box-shadow:0 0 0 2px #0b0c0e}
+.lk-bell b[hidden]{display:none}
+.lk-bell.ring svg{animation:updRing 3.6s ease-in-out infinite;transform-origin:50% 10%}
+@keyframes updRing{0%,82%,100%{transform:rotate(0)}85%{transform:rotate(14deg)}88%{transform:rotate(-12deg)}91%{transform:rotate(8deg)}94%{transform:rotate(-5deg)}}
+
+.nws{display:none}
+body.tl #home .nws{display:block;margin-top:56px}
+body.tl #home .nws[hidden]{display:none}
+.upd-h{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 16px;margin:0 2px 22px}
+.upd-hk{display:block;flex:1 1 100%;font:500 11px/1 Inter,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--tl-acc,#e9b872);margin-bottom:8px}
+.upd-h > b{flex:1;font-weight:300;font-size:clamp(32px,3.6vw,48px);letter-spacing:-.035em;line-height:1;color:var(--tl-fg)}
+.upd-all{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:999px;border:1px solid rgba(244,241,234,.3);color:var(--tl-fg);font-size:14px}
+.upd-all:hover{border-color:var(--tl-acc)}
+.upd-all i{font-style:normal;font-size:18px;line-height:1;margin-top:-2px}
+.upd-g{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px}
+.upd-g.nolead{grid-template-columns:minmax(0,1fr)}
+.upd-g.nolead .upd-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+/* the next event: a render behind it, the date large, the countdown */
+.upd-ev{position:relative;display:flex;align-items:flex-end;gap:22px;min-height:250px;padding:26px;border-radius:18px;overflow:hidden;text-align:left;color:var(--tl-fg);
+  border:1px solid var(--tl-faint);background:#141518}
+.upd-evi{position:absolute;inset:0;background:url(/assets/awami/r3.jpg) center 35%/cover no-repeat;opacity:.55;transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.upd-ev::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,12,14,.92) 0%,rgba(11,12,14,.7) 55%,rgba(11,12,14,.35)),linear-gradient(0deg,rgba(11,12,14,.6),transparent 60%)}
+@media (hover:hover){ .upd-ev:hover .upd-evi{transform:scale(1.05)} .upd-ev:hover{border-color:rgba(233,184,114,.45)} }
+.upd-ev > *:not(.upd-evi){position:relative;z-index:1}
+.upd-evw{display:flex;flex-direction:column;gap:6px;min-width:0}
+.upd-evw b{font-weight:300;font-size:clamp(24px,2.4vw,32px);letter-spacing:-.03em;line-height:1.1}
+.upd-evw small{font-size:14px;color:var(--tl-dim)}
+.upd-tile{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:56px;height:62px;border-radius:12px;
+  border:1px solid rgba(233,184,114,.35);background:rgba(233,184,114,.07);line-height:1}
+.upd-tile em{font:500 9.5px/1 Inter,sans-serif;font-style:normal;letter-spacing:.2em;text-transform:uppercase;color:var(--tl-acc)}
+.upd-tile b{font-weight:300;font-size:24px;letter-spacing:-.03em;color:var(--tl-fg);margin:3px 0 2px}
+.upd-tile small{font-size:9.5px;color:var(--tl-dim);letter-spacing:.08em;text-transform:uppercase}
+.upd-tile.big{width:104px;height:120px;border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:rgba(11,12,14,.45)}
+.upd-tile.big em{font-size:12px}
+.upd-tile.big b{font-size:54px;margin:6px 0 4px}
+.upd-tile.big small{font-size:11px}
+.upd-cd{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:7px 14px;border-radius:999px;font-size:13px;color:var(--tl-ink,#0b0c0e);background:var(--tl-fg)}
+.upd-cd i{width:7px;height:7px;border-radius:50%;background:var(--tl-acc)}
+.upd-cd.soon{background:var(--tl-acc)} .upd-cd.soon i{background:#0b0c0e;animation:dhPing 2s infinite}
+.upd-cd.past{background:rgba(244,241,234,.1);color:var(--tl-dim)} .upd-cd.past i{background:rgba(244,241,234,.4)}
+/* the rows beside it */
+.upd-l{display:flex;flex-direction:column;gap:10px}
+.upd-r{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--tl-faint);background:rgba(244,241,234,.03);text-align:left;color:var(--tl-fg);
+  transition:background .25s,border-color .25s,transform .25s}
+@media (hover:hover){ .upd-r:hover{background:rgba(244,241,234,.055);border-color:rgba(233,184,114,.4);transform:translateX(3px)} }
+.upd-ic{flex:none;position:relative;width:44px;height:44px;border-radius:12px;background:rgba(244,241,234,.06) center/20px no-repeat;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e9b872' stroke-width='1.6'%3E%3Cpath d='M4 5h13a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3z'/%3E%3Cpath d='M8 9h8M8 13h8M8 17h4'/%3E%3C/svg%3E")}
+.k-notice .upd-ic{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e9b872' stroke-width='1.6'%3E%3Cpath d='M3 10v4h4l6 4V6L7 10z'/%3E%3Cpath d='M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12'/%3E%3C/svg%3E")}
+.upd-rw{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.upd-rw b{font-weight:400;font-size:16px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upd-rw small{font-size:12.5px;color:var(--tl-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upd-rk{display:flex;align-items:center;gap:8px;font:500 10px/1 Inter,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--tl-acc)}
+.upd-new,.upd-pin{font-style:normal;letter-spacing:.06em;padding:3px 7px;border-radius:999px;font-size:9.5px}
+.upd-new{background:#ef4444;color:#fff}
+.upd-pin{border:1px solid rgba(244,241,234,.25);color:var(--tl-dim)}
+.upd-go{flex:none;font-size:22px;color:var(--tl-dim)}
+.upd-empty{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;padding:26px;border-radius:18px;border:1px dashed rgba(233,184,114,.4);text-align:left;color:var(--tl-fg)}
+.upd-empty b{font-weight:300;font-size:24px;letter-spacing:-.02em}
+.upd-empty small{font-size:14px;color:var(--tl-dim);max-width:52ch}
+.upd-empty span{margin-top:10px;padding:9px 16px;border-radius:999px;background:var(--tl-fg);color:#0b0c0e;font-size:14px}
+
+/* the notice that something new has come */
+.upd-toast{position:fixed;z-index:950;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translate(-50%,140%);display:flex;align-items:center;gap:12px;
+  max-width:min(520px,calc(100% - 32px));padding:10px 10px 10px 16px;border-radius:999px;border:1px solid rgba(233,184,114,.4);background:rgba(16,17,20,.92);color:#f4f1ea;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 22px 50px -18px rgba(0,0,0,.8);font:14px Inter,system-ui,sans-serif;text-align:left;
+  transition:transform .6s cubic-bezier(.2,.7,.2,1),opacity .6s;opacity:0}
+.upd-toast.on{transform:translate(-50%,0);opacity:1}
+.upd-toast[hidden]{display:none}
+.upd-toast > i{flex:none;width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.2)}
+.upd-toast span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upd-toast em{font-style:normal;color:#e9b872;margin-right:8px}
+.upd-toast b{flex:none;font-weight:500;padding:7px 14px;border-radius:999px;background:#f4f1ea;color:#0b0c0e;font-size:13px}
+
+/* the sheet */
+.updsh{position:fixed;inset:0;z-index:960;font-family:Inter,system-ui,sans-serif;color:#f4f1ea}
+.updsh[hidden]{display:none}
+.updsh-scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:opacity .3s}
+.updsh.on .updsh-scrim{opacity:1}
+.updsh-p{position:absolute;top:0;right:0;bottom:0;width:min(520px,100%);display:flex;flex-direction:column;background:#0f1012;border-left:1px solid rgba(244,241,234,.1);
+  transform:translateX(100%);transition:transform .38s cubic-bezier(.2,.7,.2,1);padding-top:env(safe-area-inset-top,0px)}
+.updsh.on .updsh-p{transform:none}
+body.updsh-on{overflow:hidden}
+.updsh-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:26px 24px 18px;border-bottom:1px solid rgba(244,241,234,.1)}
+.updsh-h b{display:block;font-weight:300;font-size:30px;letter-spacing:-.03em;line-height:1}
+.updsh-x{height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(244,241,234,.25);color:#f4f1ea;font-size:13.5px}
+.updsh-b > *{flex:none}
+.updsh-b{flex:1;overflow-y:auto;padding:18px 24px calc(env(safe-area-inset-bottom,0px) + 30px);display:flex;flex-direction:column;gap:12px;
+  --tl-fg:#f4f1ea;--tl-dim:rgba(244,241,234,.6);--tl-faint:rgba(244,241,234,.12);--tl-acc:#e9b872;--tl-ink:#0b0c0e}
+.upd-sl{margin:12px 0 0;font:500 10.5px/1 Inter,sans-serif;letter-spacing:.26em;text-transform:uppercase;color:rgba(244,241,234,.45)}
+.upd-post{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:999px;background:#f4f1ea;color:#0b0c0e;font-size:15px;font-weight:500}
+.upd-post i{font-style:normal;font-size:20px;line-height:1}
+.upd-c{padding:18px;border-radius:16px;border:1px solid var(--tl-faint);background:rgba(244,241,234,.03);transition:border-color .6s,background .6s}
+.upd-c.hl{border-color:rgba(233,184,114,.6);background:rgba(233,184,114,.06)}
+.upd-c.past{opacity:.6}
+.upd-ct{display:flex;gap:14px;align-items:flex-start}
+.upd-cw{display:flex;flex-direction:column;gap:5px;min-width:0}
+.upd-cw b{font-weight:400;font-size:18px;letter-spacing:-.015em;line-height:1.3}
+.upd-cw small{font-size:13px;color:var(--tl-dim)}
+.upd-c p{margin:14px 0 0;font-size:14.5px;line-height:1.6;color:rgba(244,241,234,.82)}
+.upd-cm{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--tl-faint);font-size:12px;color:rgba(244,241,234,.45)}
+.upd-ca{display:flex;gap:6px}
+.upd-ca button{height:30px;padding:0 12px;border-radius:999px;border:1px solid rgba(244,241,234,.2);color:#f4f1ea;font-size:12.5px}
+.upd-ca button.arm{border-color:#ef4444;background:#ef4444}
+.upd-none{padding:30px 0;text-align:center;color:var(--tl-dim)}
+.upd-f{display:flex;flex-direction:column;gap:14px;padding:18px;border-radius:16px;border:1px solid rgba(233,184,114,.4);background:rgba(233,184,114,.04)}
+.upd-fh{font-weight:300;font-size:22px;letter-spacing:-.02em}
+.upd-fh small{display:block;font-size:12.5px;color:var(--tl-dim);margin-top:4px;letter-spacing:0}
+.upd-seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(244,241,234,.06);align-self:flex-start}
+.upd-seg button{height:34px;padding:0 16px;border-radius:999px;color:var(--tl-dim);font-size:13.5px}
+.upd-seg button.on{background:#f4f1ea;color:#0b0c0e}
+.upd-f label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--tl-dim);letter-spacing:.02em}
+.upd-f input:not([type=checkbox]),.upd-f textarea{width:100%;padding:11px 13px;border-radius:12px;border:1px solid rgba(244,241,234,.18);background:rgba(11,12,14,.6);color:#f4f1ea;font:15px Inter,system-ui,sans-serif;color-scheme:dark}
+.upd-f textarea{resize:vertical;min-height:90px}
+.upd-f input:focus,.upd-f textarea:focus{outline:none;border-color:#e9b872}
+.upd-evf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.upd-evf[hidden]{display:none}
+.upd-f label.upd-ck{flex-direction:row;align-items:center;gap:8px;font-size:13.5px;color:#f4f1ea}
+.upd-err{padding:10px 12px;border-radius:10px;background:rgba(239,68,68,.12);color:#fca5a5;font-size:13.5px}
+.upd-err[hidden]{display:none}
+.upd-fa{display:flex;justify-content:flex-end;gap:8px}
+.upd-cancel{height:42px;padding:0 16px;border-radius:999px;color:var(--tl-dim)}
+.upd-save{height:42px;padding:0 22px;border-radius:999px;background:#e9b872;color:#0b0c0e;font-weight:500}
+.upd-save:disabled{opacity:.6}
+@media (max-width:760px){
+  .upd-g{grid-template-columns:minmax(0,1fr)}
+  .upd-g.nolead .upd-l{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  body.tl #home .nws{margin-top:40px}
+  body.tl.on-home .dh-me .dh-nm{display:none} body.tl.on-home .dh-me{padding:0 8px 0 6px;gap:6px}
+  .upd-ev{flex-direction:column;align-items:flex-start;min-height:0;padding:20px;gap:16px}
+  .upd-tile.big{flex-direction:row;gap:8px;width:auto;height:auto;padding:10px 14px}
+  .upd-tile.big b{font-size:30px;margin:0}
+  .upd-h .upd-all{order:3}
+  .updsh-h{padding:20px 18px 14px} .updsh-b{padding-left:18px;padding-right:18px}
+  .upd-evf{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){ .lk-bell.ring svg,.upd-cd.soon i{animation:none} .upd-toast,.updsh-p{transition:none} }
 @media (prefers-reduced-motion:reduce){ .dh-img{animation:none} .dh-live i{animation:none} }
 
 </style>
@@ -3460,6 +3606,7 @@ body.tl-rv .tlr:not(.tl-in){opacity:0;transform:translateY(22px)}
            list, Access and Log out were five things side by side over the building; Rashid approved a
            cleaner screen with them behind the name. Every control keeps its id, so everything that shows,
            hides or relabels them still does. -->
+      <button type="button" class="lk-bell" id="lk-bell" hidden aria-label="News and events"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><b id="lk-bell-n" hidden></b></button>
       <button type="button" class="dh-me" id="dh-me" aria-haspopup="true" aria-expanded="false">
         <span class="dh-av" id="dh-av" aria-hidden="true"></span><span class="dh-nm" id="dh-nm">Menu</span><i class="dh-dot" id="dh-dot" hidden></i>
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -3529,6 +3676,8 @@ body.tl-rv .tlr:not(.tl-in){opacity:0;transform:translateY(22px)}
     <!-- the sign-in notice and the name card sit under the photo now, not over the header -->
     <div id="lk-note" hidden></div>
     <div id="name-ask" hidden></div>
+    <!-- NEWS & EVENTS (20261228b): what Rashid posts from his link login -->
+    <section class="nws" id="nws" hidden aria-label="News and events"></section>
     <div class="dh-cols">
       <div class="dh-main">
         <div class="sec sec-r dh-rh"><span class="dh-rt"><b>Reserve your unit</b><small>Pick a floor, see what is free and hold it</small></span><span class="dh-leg" id="dh-leg" hidden><span><i class="f"></i>Available</span><span><i></i>Not available</span></span></div>
@@ -5431,6 +5580,258 @@ function tlReveal() {
   [].forEach.call(els, function (e, k) { e.classList.add('tlr'); e.style.setProperty('--d', (k % 7) * 60 + 'ms'); io.observe(e); });
   document.body.classList.add('tl-rv');
 }
+/* ── NEWS, EVENTS AND NOTICES (20261228b) ─────────────────────────────────────────────
+   Rashid, 28-Dec-2026: "upcoming events aur news ya notification banao jis mai sab ko notification ya news ya
+   updates jain". He posts from his own link login (the approver); everyone signed in to the link sees the next
+   event and the latest news on screen one, a bell with the count of what they have not opened, and once, a small
+   notice when something new has come. Awami only, like the rest of the tour's look. */
+var UPD = { items: [], unread: 0, can: false, at: 0, toasted: false, edit: null, kind: 'news', arm: null };
+var UPD_MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+var UPD_DAY = 'Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' ');
+function updTime(d) {
+  var h = d.getHours(), m = d.getMinutes();
+  return ((h % 12) || 12) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' AM' : ' PM');
+}
+function updWhen(iso) {
+  var d = new Date(iso);
+  return d.getDate() + ' ' + UPD_MON[d.getMonth()] + ' ' + d.getFullYear() + ', ' + updTime(d);
+}
+function updAgo(iso) {
+  var d = new Date(iso), s = (Date.now() - d.getTime()) / 1000;
+  if (s < 90) return 'Just now';
+  if (s < 3600) return Math.round(s / 60) + ' min ago';
+  if (s < 86400) return Math.round(s / 3600) + ' h ago';
+  if (s < 172800) return 'Yesterday';
+  return d.getDate() + ' ' + UPD_MON[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '');
+}
+/* how far off an event is, said the way people say it */
+function updLeft(iso) {
+  var d = new Date(iso), now = new Date(), ms = d - now;
+  var day0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  var dd = Math.floor((new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - day0) / 86400000);
+  if (ms < -3 * 3600000) return { t: 'Held on ' + d.getDate() + ' ' + UPD_MON[d.getMonth()], past: true };
+  if (ms <= 0) return { t: 'Happening now', now: true };
+  if (dd === 0) { var h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000); return { t: 'Today \u00b7 in ' + (h ? h + ' h ' : '') + m + ' min', soon: true }; }
+  if (dd === 1) return { t: 'Tomorrow, ' + updTime(d), soon: true };
+  return { t: 'In ' + dd + ' days' };
+}
+function updUpcoming() {
+  var cut = Date.now() - 3 * 3600000;
+  return UPD.items.filter(function (u) { return u.kind === 'event' && u.event_at && new Date(u.event_at).getTime() > cut; })
+    .sort(function (a, b) { return new Date(a.event_at) - new Date(b.event_at); });
+}
+async function loadUpdates(force) {
+  if (!isAwami()) return;
+  if (!force && Date.now() - UPD.at < 55000) return;
+  UPD.at = Date.now();
+  var d = null;
+  try { d = (await sb.rpc('link_updates_list', { p_token: LINK })).data; } catch (e) {}
+  if (!d || !d.success) return;
+  UPD.items = d.items || []; UPD.unread = +d.unread || 0; UPD.can = !!d.can_post;
+  paintUpdates();
+  if ($('updsh') && !$('updsh').hidden) paintUpdSheet();
+}
+function updKick(u) {
+  return u.kind === 'event' ? 'Event' : u.kind === 'notice' ? 'Notice' : 'News';
+}
+function updTile(u, big) {
+  var d = new Date(u.event_at);
+  return '<span class="upd-tile' + (big ? ' big' : '') + '"><em>' + UPD_MON[d.getMonth()] + '</em><b>' + d.getDate() + '</b><small>' + UPD_DAY[d.getDay()].slice(0, 3) + '</small></span>';
+}
+function updRow(u) {
+  return '<button type="button" class="upd-r k-' + u.kind + '" data-upd="' + u.id + '">' +
+    (u.kind === 'event' ? updTile(u) : '<span class="upd-ic" aria-hidden="true"></span>') +
+    '<span class="upd-rw"><span class="upd-rk">' + updKick(u) + (u.new ? '<i class="upd-new">New</i>' : '') + (u.pinned ? '<i class="upd-pin">Pinned</i>' : '') + '</span>' +
+    '<b>' + esc(u.title) + '</b>' +
+    '<small>' + (u.kind === 'event' ? esc(updLeft(u.event_at).t) + (u.place ? ' \u00b7 ' + esc(u.place) : '') : esc(updAgo(u.created_at))) + '</small></span>' +
+    '<span class="upd-go" aria-hidden="true">\u203a</span></button>';
+}
+function paintUpdates() {
+  var bell = $('lk-bell'), box = $('nws');
+  if (!bell || !box) return;
+  var any = UPD.items.length > 0;
+  bell.hidden = !(any || UPD.can);
+  $('lk-bell-n').hidden = !UPD.unread;
+  $('lk-bell-n').textContent = UPD.unread > 9 ? '9+' : String(UPD.unread);
+  bell.classList.toggle('ring', UPD.unread > 0);
+  if (!any && !UPD.can) { box.hidden = true; return; }
+  box.hidden = false;
+  var next = updUpcoming()[0];
+  var rest = UPD.items.filter(function (u) { return !next || u.id !== next.id; }).slice(0, next ? 3 : 4);
+  var lead = next || null;
+  var head = '<div class="upd-h"><span class="upd-hk">News &amp; events</span><b>What\u2019s happening</b>' +
+    '<button type="button" class="upd-all" id="upd-all">' + (UPD.can ? 'Post or see all' : 'See all') + ' <i>\u203a</i></button></div>';
+  if (!any) {
+    box.innerHTML = head + '<button type="button" class="upd-empty" id="upd-first"><b>Nothing posted yet</b><small>Post the first news or event. Everyone signed in to this link will see it here and under the bell.</small><span>Post an update</span></button>';
+    $('upd-all').onclick = function () { openUpdSheet(); };
+    $('upd-first').onclick = function () { openUpdSheet(true); };
+    return;
+  }
+  var leadHTML = '';
+  if (lead) {
+    var lf = updLeft(lead.event_at), d = new Date(lead.event_at);
+    leadHTML = '<button type="button" class="upd-ev" data-upd="' + lead.id + '">' +
+      '<span class="upd-evi" aria-hidden="true"></span>' + updTile(lead, true) +
+      '<span class="upd-evw"><span class="upd-rk">Next event' + (lead.new ? '<i class="upd-new">New</i>' : '') + '</span>' +
+      '<b>' + esc(lead.title) + '</b>' +
+      '<small>' + UPD_DAY[d.getDay()] + ', ' + updTime(d) + (lead.place ? ' \u00b7 ' + esc(lead.place) : '') + '</small>' +
+      '<span class="upd-cd' + (lf.soon || lf.now ? ' soon' : '') + '"><i></i>' + esc(lf.t) + '</span></span></button>';
+  }
+  box.innerHTML = head + '<div class="upd-g' + (lead ? '' : ' nolead') + '">' + leadHTML +
+    '<div class="upd-l">' + rest.map(updRow).join('') + '</div></div>';
+  $('upd-all').onclick = function () { openUpdSheet(); };
+  [].forEach.call(box.querySelectorAll('[data-upd]'), function (b) {
+    b.onclick = function () { openUpdSheet(false, b.getAttribute('data-upd')); };
+  });
+  /* the one-time notice: something new since this login last opened the bell */
+  if (UPD.unread && !UPD.toasted) {
+    UPD.toasted = true;
+    var nw = UPD.items.filter(function (u) { return u.new; })[0];
+    if (nw) updToast(nw);
+  }
+}
+function updToast(u) {
+  var t = $('upd-toast');
+  if (!t) { t = document.createElement('button'); t.type = 'button'; t.id = 'upd-toast'; t.className = 'upd-toast'; document.body.appendChild(t); }
+  t.innerHTML = '<i></i><span><em>' + (UPD.unread > 1 ? UPD.unread + ' new updates' : 'New ' + updKick(u).toLowerCase()) + '</em>' + esc(u.title) + '</span><b>Open</b>';
+  t.hidden = false;
+  requestAnimationFrame(function () { t.classList.add('on'); });
+  t.onclick = function () { t.classList.remove('on'); openUpdSheet(false, u.id); };
+  setTimeout(function () { t.classList.remove('on'); }, 9000);
+}
+/* ── the sheet: every post in full; for the approver, the form ── */
+async function openUpdSheet(compose, focusId) {
+  var s = $('updsh');
+  if (!s) {
+    s = document.createElement('div'); s.id = 'updsh'; s.className = 'updsh';
+    s.innerHTML = '<div class="updsh-scrim" data-x></div><div class="updsh-p" role="dialog" aria-label="News and events"><div class="updsh-h"><div><span class="upd-hk">News &amp; events</span><b>What\u2019s happening</b></div><button type="button" class="updsh-x" data-x>Close</button></div><div class="updsh-b" id="updsh-b"></div></div>';
+    document.body.appendChild(s);
+    [].forEach.call(s.querySelectorAll('[data-x]'), function (b) { b.onclick = closeUpdSheet; });
+  }
+  UPD.edit = compose ? {} : null; UPD.arm = null;
+  s.hidden = false; document.body.classList.add('updsh-on');
+  requestAnimationFrame(function () { s.classList.add('on'); });
+  paintUpdSheet(focusId);
+  if (UPD.unread) {
+    UPD.unread = 0; paintUpdates();
+    try { await sb.rpc('link_updates_seen', { p_token: LINK }); } catch (e) {}
+  }
+}
+function closeUpdSheet() {
+  var s = $('updsh'); if (!s) return;
+  s.classList.remove('on'); document.body.classList.remove('updsh-on');
+  setTimeout(function () { s.hidden = true; }, 320);
+}
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('updsh') && !$('updsh').hidden) closeUpdSheet(); });
+function updLocalInput(iso) {
+  if (!iso) return '';
+  var d = new Date(iso), p = function (n) { return String(n).padStart(2, '0'); };
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function updFormHTML() {
+  var e = UPD.edit || {}, k = e.kind || UPD.kind;
+  return '<form class="upd-f" id="upd-f" novalidate>' +
+    '<div class="upd-fh">' + (e.id ? 'Edit this update' : 'Post an update') + '<small>Everyone signed in to this link sees it.</small></div>' +
+    '<div class="upd-seg" role="group" aria-label="Kind">' + ['news', 'event', 'notice'].map(function (x) {
+      return '<button type="button" data-k="' + x + '" class="' + (x === k ? 'on' : '') + '">' + (x === 'news' ? 'News' : x === 'event' ? 'Event' : 'Notice') + '</button>';
+    }).join('') + '</div>' +
+    '<label>Title<input id="upd-t" maxlength="120" value="' + esc(e.title || '') + '" placeholder="' + (k === 'event' ? 'e.g. Dealer meet at the site' : 'e.g. Fifth floor flats now open') + '"></label>' +
+    '<div class="upd-evf"' + (k === 'event' ? '' : ' hidden') + '><label>Date and time<input id="upd-d" type="datetime-local" value="' + updLocalInput(e.event_at) + '"></label>' +
+    '<label>Place<input id="upd-p" maxlength="120" value="' + esc(e.place || '') + '" placeholder="e.g. Site office, Karkhano"></label></div>' +
+    '<label>Details<textarea id="upd-b" rows="4" maxlength="2000" placeholder="Optional">' + esc(e.body || '') + '</textarea></label>' +
+    '<label class="upd-ck"><input type="checkbox" id="upd-pin"' + (e.pinned ? ' checked' : '') + '> Keep at the top</label>' +
+    '<div class="upd-err" id="upd-err" hidden></div>' +
+    '<div class="upd-fa"><button type="button" class="upd-cancel" id="upd-cancel">Cancel</button><button type="submit" class="upd-save" id="upd-save">' + (e.id ? 'Save changes' : 'Post it') + '</button></div></form>';
+}
+function updCard(u) {
+  var lf = u.kind === 'event' ? updLeft(u.event_at) : null;
+  return '<article class="upd-c k-' + u.kind + (lf && lf.past ? ' past' : '') + '" id="updc-' + u.id + '">' +
+    '<div class="upd-ct">' + (u.kind === 'event' ? updTile(u) : '<span class="upd-ic" aria-hidden="true"></span>') +
+    '<div class="upd-cw"><span class="upd-rk">' + updKick(u) + (u.new ? '<i class="upd-new">New</i>' : '') + (u.pinned ? '<i class="upd-pin">Pinned</i>' : '') + '</span>' +
+    '<b>' + esc(u.title) + '</b>' +
+    (u.kind === 'event' ? '<small>' + esc(updWhen(u.event_at)) + (u.place ? ' \u00b7 ' + esc(u.place) : '') + '</small><span class="upd-cd' + (lf.soon || lf.now ? ' soon' : '') + (lf.past ? ' past' : '') + '"><i></i>' + esc(lf.t) + '</span>' : '') +
+    '</div></div>' +
+    (u.body ? '<p>' + esc(u.body).replace(/\n/g, '<br>') + '</p>' : '') +
+    '<div class="upd-cm"><span>' + esc(updAgo(u.created_at)) + (u.by ? ' \u00b7 ' + esc(u.by) : '') + '</span>' +
+    (UPD.can ? '<span class="upd-ca"><button type="button" data-ed="' + u.id + '">Edit</button><button type="button" data-rm="' + u.id + '"' + (UPD.arm === u.id ? ' class="arm"' : '') + '>' + (UPD.arm === u.id ? 'Tap again to remove' : 'Remove') + '</button></span>' : '') +
+    '</div></article>';
+}
+function paintUpdSheet(focusId) {
+  var b = $('updsh-b'); if (!b) return;
+  var up = updUpcoming();
+  var upIds = up.map(function (u) { return u.id; });
+  var others = UPD.items.filter(function (u) { return upIds.indexOf(u.id) < 0; });
+  var html = '';
+  if (UPD.can) html += UPD.edit ? updFormHTML() : '<button type="button" class="upd-post" id="upd-post"><i>+</i> Post an update</button>';
+  if (up.length) html += '<div class="upd-sl">Upcoming</div>' + up.map(updCard).join('');
+  if (others.length) html += '<div class="upd-sl">Latest</div>' + others.map(updCard).join('');
+  if (!UPD.items.length) html += '<div class="upd-none">Nothing posted yet.</div>';
+  b.innerHTML = html;
+  if ($('upd-post')) $('upd-post').onclick = function () { UPD.edit = {}; paintUpdSheet(); b.scrollTop = 0; };
+  if ($('upd-f')) wireUpdForm();
+  [].forEach.call(b.querySelectorAll('[data-ed]'), function (x) {
+    x.onclick = function () {
+      var u = UPD.items.filter(function (i) { return i.id === x.getAttribute('data-ed'); })[0];
+      if (u) { UPD.edit = Object.assign({}, u); UPD.kind = u.kind; paintUpdSheet(); b.scrollTop = 0; }
+    };
+  });
+  [].forEach.call(b.querySelectorAll('[data-rm]'), function (x) {
+    x.onclick = async function () {
+      var id = x.getAttribute('data-rm');
+      if (UPD.arm !== id) { UPD.arm = id; paintUpdSheet(); return; }
+      x.disabled = true;
+      var r = null;
+      try { r = (await sb.rpc('link_update_remove', { p_token: LINK, p_id: id })).data; } catch (e) {}
+      UPD.arm = null;
+      if (r && r.success) { toast('Removed', 'ok'); await loadUpdates(true); }
+      else { toast((r && r.error) || 'Could not remove', 'err'); paintUpdSheet(); }
+    };
+  });
+  if (focusId && $('updc-' + focusId)) {
+    var c = $('updc-' + focusId); c.classList.add('hl');
+    setTimeout(function () { c.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 120);
+  }
+}
+function wireUpdForm() {
+  var f = $('upd-f');
+  [].forEach.call(f.querySelectorAll('.upd-seg button'), function (x) {
+    x.onclick = function () {
+      UPD.kind = x.getAttribute('data-k');
+      [].forEach.call(f.querySelectorAll('.upd-seg button'), function (y) { y.classList.toggle('on', y === x); });
+      f.querySelector('.upd-evf').hidden = UPD.kind !== 'event';
+      $('upd-t').placeholder = UPD.kind === 'event' ? 'e.g. Dealer meet at the site' : UPD.kind === 'notice' ? 'e.g. Office closed on Friday' : 'e.g. Fifth floor flats now open';
+    };
+  });
+  $('upd-cancel').onclick = function () { UPD.edit = null; paintUpdSheet(); };
+  f.onsubmit = async function (ev) {
+    ev.preventDefault();
+    var err = $('upd-err'), t = $('upd-t').value.trim(), dv = $('upd-d').value;
+    err.hidden = true;
+    if (!t) { err.textContent = 'Write a title.'; err.hidden = false; return; }
+    if (UPD.kind === 'event' && !dv) { err.textContent = 'An event needs its date and time.'; err.hidden = false; return; }
+    $('upd-save').disabled = true; $('upd-save').textContent = 'Saving\u2026';
+    var r = null;
+    try {
+      r = (await sb.rpc('link_update_save', {
+        p_token: LINK, p_id: (UPD.edit && UPD.edit.id) || null, p_kind: UPD.kind, p_title: t,
+        p_body: $('upd-b').value, p_event_at: UPD.kind === 'event' && dv ? new Date(dv).toISOString() : null,
+        p_place: $('upd-p').value, p_pinned: $('upd-pin').checked })).data;
+    } catch (e) {}
+    if (r && r.success) {
+      var was = UPD.edit && UPD.edit.id;
+      UPD.edit = null; UPD.kind = 'news';
+      toast(was ? 'Saved' : 'Posted. Everyone on the link will see it.', 'ok');
+      await loadUpdates(true);
+      paintUpdSheet(r.id);
+    } else {
+      err.textContent = (r && r.error && r.error !== 'forbidden') ? r.error : 'Could not save. Try again.';
+      err.hidden = false; $('upd-save').disabled = false; $('upd-save').textContent = 'Try again';
+    }
+  };
+}
+if ($('lk-bell')) $('lk-bell').addEventListener('click', function () { openUpdSheet(); });
+/* the countdown on screen one moves with the clock */
+setInterval(function () { if (!document.hidden && $('nws') && !$('nws').hidden && updUpcoming().length) paintUpdates(); }, 30000);
 /* the tour's type, asked for only when screen one wears the tour's look */
 function tlFont() {
   if (document.getElementById('tl-font')) return;
@@ -5694,7 +6095,7 @@ function renderHome() {
   if (aw) { startFilm(); paintChips(); paintInside(); }
   $('ins').hidden = !aw; $('dh-more').hidden = !aw;
   $('dh-3d').hidden = !aw; $('dh-3dc').hidden = !aw; $('dh-tour').hidden = !aw;
-  document.body.classList.toggle('tl', aw); if (aw) { tlFont(); setTimeout(tlReveal, 60); }
+  document.body.classList.toggle('tl', aw); if (aw) { tlFont(); setTimeout(tlReveal, 60); loadUpdates(); }
   if ($('tour')) sendTour();
   $('dh-leg').hidden = false;
   loadMini();
