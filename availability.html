@@ -3650,7 +3650,7 @@ body.art-on{overflow:hidden}
 .art-p{position:absolute;inset:24px;max-width:1180px;margin:0 auto;background:var(--tl-panel2);border:1px solid rgb(var(--tl-c) / .12);border-radius:22px;overflow:hidden;
   opacity:0;transform:translateY(16px);transition:opacity .3s,transform .4s cubic-bezier(.2,.7,.2,1)}
 .art.on .art-p{opacity:1;transform:none}
-.art-x{position:absolute;z-index:3;top:16px;right:16px;height:36px;padding:0 15px;border-radius:999px;background:rgba(11,12,14,.6);border:1px solid rgb(var(--tl-c) / .25);color:var(--tl-fg);font-size:13.5px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.art-x{position:absolute;z-index:3;top:16px;right:16px;height:36px;padding:0 15px;border-radius:999px;background:rgba(11,12,14,.66);border:1px solid rgba(244,241,234,.4);color:#f4f1ea;font-size:13.5px;font-weight:500;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .art-b{height:100%}
 .art-load{padding:80px 20px;text-align:center;color:rgb(var(--tl-c) / .6)}
 .art-g{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:100%}
@@ -3689,6 +3689,20 @@ body.art-on{overflow:hidden}
 .art-cmh span{font-size:12px;color:rgb(var(--tl-c) / .5)}
 .art-cmh button{margin-left:auto;font-size:12px;color:rgb(var(--tl-c) / .45)}
 .art-cmh button.arm{color:#fca5a5}
+/* RESERVE STAYS ON SCREEN (29-Dec-2026). Rashid: "reserve your unit prominent ... aisa tareeqa banao k ye on screen rahay even with scroll".
+   Once the photo's own Reserve button scrolls away, a gold Reserve bar holds the bottom of the screen: the count of
+   free units and one tap down to the floors. It steps aside only while a window (a floor, a post, the bell) is open. */
+.rsv-fab{position:fixed;z-index:940;right:max(22px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 22px);display:none;align-items:center;gap:14px;height:60px;padding:0 10px 0 22px;border-radius:999px;
+  background:#e9b872;color:#0b0c0e;box-shadow:0 14px 34px rgba(0,0,0,.38),0 0 0 6px rgba(233,184,114,.18);font:500 16px/1 Inter,sans-serif;transform:translateY(160%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+body.tl.on-home .rsv-fab{display:inline-flex}
+body.tl.on-home.fab-on .rsv-fab{transform:none}
+.rsv-fab small{font-size:12.5px;font-weight:400;opacity:.72;margin-left:-6px}
+.rsv-fab i{font-style:normal;width:42px;height:42px;border-radius:50%;background:#0b0c0e;color:#e9b872;display:grid;place-items:center;font-size:18px}
+.rsv-fab::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 rgba(233,184,114,.55);animation:rsvPulse 2.6s ease-out infinite;pointer-events:none}
+@keyframes rsvPulse{0%{box-shadow:0 0 0 0 rgba(233,184,114,.55)}70%,100%{box-shadow:0 0 0 18px rgba(233,184,114,0)}}
+body.fab-on .upd-toast{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
+@media (max-width:640px){ .rsv-fab{left:max(14px,env(safe-area-inset-left,0px));right:max(14px,env(safe-area-inset-right,0px));justify-content:space-between;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);height:58px} }
+@media (prefers-reduced-motion:reduce){ .rsv-fab::after{animation:none} }
 /* @mentions: the list over the box, the tag in blue */
 .art-f{position:relative}
 .men{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:5;max-height:280px;overflow-y:auto;padding:6px;border-radius:12px;background:var(--tl-panel);border:1px solid rgb(var(--tl-c) / .12);box-shadow:0 12px 32px rgba(0,0,0,.28)}
@@ -3783,7 +3797,7 @@ body.tl #home .nws{margin-top:40px}
 .nws-h{display:flex;align-items:flex-end;flex-wrap:wrap;gap:6px 16px;margin:0 2px 18px}
 .nws-k{flex:1 1 100%;display:inline-flex;align-items:center;gap:9px;font:500 11px/1 Inter,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--tl-acc)}
 .nws-live{width:8px;height:8px;border-radius:50%;background:#ef4444;animation:ribPing 1.6s infinite}
-.nws-h > b{flex:1;font-weight:300;font-size:clamp(30px,3.2vw,44px);letter-spacing:-.035em;line-height:1;color:var(--tl-fg)}
+.nws-h > b{flex:1;font-weight:300;font-size:clamp(26px,2.4vw,34px);letter-spacing:-.035em;line-height:1;color:var(--tl-fg)}
 .nws-all{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 16px;border-radius:999px;border:1px solid rgb(var(--tl-c) / .3);color:var(--tl-fg);font-size:14px}
 .nws-all:hover{border-color:var(--tl-acc)}
 .nws-all em{font-style:normal;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--tl-acc);color:var(--tl-panel);font-size:12px;font-weight:600;display:inline-grid;place-items:center}
@@ -3793,7 +3807,7 @@ body.tl #home .nws{margin-top:40px}
 body.tl #home #nws.multi:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto 1fr;column-gap:14px}
 #nws.multi > .nws-h{grid-column:1/-1}
 /* the frame: a slowly turning gold edge, the slides inside */
-.nws-f{position:relative;min-height:330px;border-radius:20px;overflow:hidden;isolation:isolate;background:#0b0c0e;width:100%}
+.nws-f{position:relative;min-height:236px;border-radius:20px;overflow:hidden;isolation:isolate;background:#0b0c0e;width:100%}
 .nws-f::before{content:"";position:absolute;inset:-60%;z-index:-2;background:conic-gradient(from 0deg,transparent 0 62%,rgba(233,184,114,.95) 72%,transparent 82% 100%);animation:nwsTurn 7s linear infinite}
 .nws-f::after{content:"";position:absolute;inset:1.5px;z-index:-1;border-radius:19px;background:#0b0c0e}
 @keyframes nwsTurn{to{transform:rotate(1turn)}}
@@ -3805,21 +3819,21 @@ body.tl #home #nws.multi:not([hidden]){display:grid;grid-template-columns:minmax
 .nws-s.on .nws-im{animation:nwsKen 9s ease-out both}
 @keyframes nwsKen{from{transform:scale(1.02)}to{transform:scale(1.12) translate(-1.5%,-1%)}}
 .nws-s::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,12,14,.94) 0%,rgba(11,12,14,.72) 50%,rgba(11,12,14,.25)),linear-gradient(0deg,rgba(11,12,14,.75),transparent 55%)}
-.nws-c{position:relative;z-index:1;display:flex;align-items:flex-end;gap:22px;padding:30px 30px 40px;color:var(--tl-fg);max-width:780px}
+.nws-c{position:relative;z-index:1;display:flex;align-items:flex-end;gap:18px;padding:24px 26px 26px;color:var(--tl-fg);max-width:780px}
 .nws-s.on .nws-c > *{animation:nwsUp .9s cubic-bezier(.2,.7,.2,1) both}
 .nws-s.on .nws-w{animation-delay:.12s}
 @keyframes nwsUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 .nws-w{display:flex;flex-direction:column;gap:8px;min-width:0}
 .nws-tag{display:inline-flex;align-items:center;gap:8px;font:600 10.5px/1 Inter,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--tl-acc)}
-.nws-w h3{margin:0;font-weight:300;font-size:clamp(26px,2.8vw,40px);letter-spacing:-.03em;line-height:1.08;text-wrap:balance}
+.nws-w h3{margin:0;font-weight:300;font-size:clamp(22px,2vw,30px);letter-spacing:-.03em;line-height:1.08;text-wrap:balance}
 .nws-w small{font-size:14px;color:var(--tl-dim)}
-.nws-a{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.nws-a{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
 .nws-a .upd-cd{margin:0}
 .nws-read{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 18px;border-radius:999px;background:#f4f1ea;color:#0b0c0e;font-size:14px;font-weight:500}
 .nws-read i{font-style:normal;font-size:18px;line-height:1;margin-top:-2px;transition:transform .25s}
 .nws-read:hover i{transform:translateX(3px)}
 /* the bars: one per post, the running one fills */
-.nws-bars{position:absolute;z-index:3;left:30px;right:30px;top:20px;display:flex;gap:6px}
+.nws-bars{position:absolute;z-index:3;left:26px;right:26px;top:14px;display:flex;gap:6px}
 .nws-bars button{flex:1;height:14px;padding:5px 0;background:none}
 .nws-bars i{display:block;height:3px;border-radius:3px;background:rgba(244,241,234,.28);overflow:hidden;position:relative}
 .nws-bars i::after{content:"";position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:#f4f1ea;border-radius:3px}
@@ -3832,12 +3846,12 @@ body.tl #home #nws.multi:not([hidden]){display:grid;grid-template-columns:minmax
 .nws-ar.p{left:14px}.nws-ar.n{right:14px}
 .nws-f:hover .nws-ar{opacity:1}
 /* the headlines beside it */
-.nws-l{display:flex;flex-direction:column;gap:8px;min-width:0;max-height:360px;overflow-y:auto;scrollbar-width:thin}
-.nws-li{position:relative;display:flex;flex-direction:column;gap:3px;width:100%;padding:12px 16px 14px;border-radius:14px;border:1px solid var(--tl-faint);background:rgb(var(--tl-c) / .03);text-align:left;color:var(--tl-fg);overflow:hidden;transition:background .3s,border-color .3s}
+.nws-l{display:flex;flex-direction:column;gap:6px;min-width:0;max-height:236px;overflow-y:auto;scrollbar-width:thin}
+.nws-li{flex:none;position:relative;display:flex;flex-direction:column;gap:2px;width:100%;padding:9px 14px 10px;border-radius:14px;border:1px solid var(--tl-faint);background:rgb(var(--tl-c) / .03);text-align:left;color:var(--tl-fg);overflow:hidden;transition:background .3s,border-color .3s}
 .nws-li:hover{background:rgb(var(--tl-c) / .06)}
 .nws-li.on{border-color:rgb(var(--tl-ac) / .6);background:rgb(var(--tl-ac) / .08)}
 .nws-lk{display:flex;align-items:center;gap:8px;font:500 10px/1 Inter,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--tl-acc)}
-.nws-li b{font-weight:400;font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nws-li b{font-weight:400;font-size:14px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nws-li small{font-size:12px;color:var(--tl-dim)}
 .nws-lp{position:absolute;left:0;bottom:0;height:2px;width:100%;transform:scaleX(0);transform-origin:left;background:var(--tl-acc)}
 .nws-li.on .nws-lp{animation:nwsBar 6s linear forwards}
@@ -3850,7 +3864,7 @@ body.tl #home #nws.multi:not([hidden]){display:grid;grid-template-columns:minmax
 }
 @media (max-width:560px){
   body.tl #home .nws{margin-top:28px}
-  .nws-f{min-height:380px;border-radius:18px}
+  .nws-f{min-height:290px;border-radius:18px}
   .nws-c{flex-direction:column;align-items:flex-start;gap:14px;padding:22px 20px 26px}
   .nws-c .upd-tile.big{flex-direction:row;gap:8px;width:auto;height:auto;padding:9px 13px}
   .nws-c .upd-tile.big b{font-size:28px;margin:0}
@@ -4030,6 +4044,7 @@ body.tl #home #nws.multi:not([hidden]){display:grid;grid-template-columns:minmax
     <div id="name-ask" hidden></div>
     <!-- NEWS & EVENTS: a turning frame right after the photo and its Reserve door, before the floors (Rashid, 29-Dec-2026) -->
     <section class="nws" id="nws" hidden aria-label="News and events"></section>
+    <button type="button" class="rsv-fab" id="rsv-fab" aria-label="Reserve a unit">Reserve a unit <small id="rsv-n"></small><i aria-hidden="true">↓</i></button>
     <div class="dh-cols">
       <div class="dh-main">
         <div class="sec sec-r dh-rh"><span class="dh-rt"><b>Reserve your unit</b><small>Pick a floor, see what is free and hold it</small></span><span class="dh-leg" id="dh-leg" hidden><span><i class="f"></i>Available</span><span><i></i>Not available</span></span></div>
@@ -6538,7 +6553,7 @@ function paintArticle() {
         '<p>' + menText(c) + '</p></div></div>';
     }).join('') : '<div class="art-nc">No comments yet. Be the first.</div>') +
     '</div>' +
-    (d.signed_in ? '<form class="art-f" id="art-f"><textarea id="art-t" rows="1" maxlength="1000" placeholder="Write a comment\u2026  Type @ to tag someone"></textarea><button type="submit" id="art-s">Send</button></form><div class="upd-err" id="art-e" hidden></div>' : '<div class="art-nc">Log in to comment.</div>') +
+    (d.signed_in ? '<form class="art-f" id="art-f"><textarea id="art-t" rows="1" maxlength="1000" placeholder="Write a comment\u2026 (@ to tag)"></textarea><button type="submit" id="art-s">Send</button></form><div class="upd-err" id="art-e" hidden></div>' : '<div class="art-nc">Log in to comment.</div>') +
     '</aside></div>';
   [].forEach.call(b.querySelectorAll('[data-rx]'), function (x) {
     x.onclick = async function () {
@@ -6598,6 +6613,15 @@ function paintArticleRx() {
 if ($('dh-res')) $('dh-res').addEventListener('click', function () {
   var h = document.querySelector('#home .dh-rh'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
+if ($('rsv-fab')) $('rsv-fab').addEventListener('click', function () { $('dh-res').click(); });
+/* the Reserve bar: on once the photo's button is gone, away while a window is open */
+setInterval(function () {
+  var b = $('dh-res'), f = $('rsv-fab'); if (!b || !f || !document.body.classList.contains('tl')) return;
+  var r = b.getBoundingClientRect(), gone = b.hidden || r.bottom < 0;
+  var busy = ($('scrim') && $('scrim').classList.contains('on')) || ($('art') && !$('art').hidden) || ($('unw') && !$('unw').hidden) || ($('nfp') && !$('nfp').hidden) || ($('updsh') && !$('updsh').hidden) || document.body.classList.contains('art-on');
+  document.body.classList.toggle('fab-on', gone && !b.hidden && !busy);
+  var c = $('dh-cnt'); if (c) $('rsv-n').textContent = '\u00b7 ' + num0(+c.getAttribute('data-to') || 0) + ' free';
+}, 400);
 /* THE THEME SWITCH TELLS THE TRUTH (29-Dec-2026). With no choice made the page counted as Light while the tour's look
    stayed dark. Now, on Awami, no choice means Dark (the look Rashid approved) and the switch shows Dark; Light is the
    look on paper. */

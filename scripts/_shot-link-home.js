@@ -70,6 +70,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-full.png'), fullPage: true });
     await page.evaluate(() => document.querySelector('.dh-rh').scrollIntoView()); await sleep(800);
     await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-floors.png') });
+    await page.evaluate(() => scrollBy(0, 900)); await sleep(900);
+    await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-fab.png') });
     const w = await page.evaluate(() => [...document.querySelectorAll('body *')].filter(e => { const c = getComputedStyle(e); if (c.position !== 'fixed') return false; const r = e.getBoundingClientRect(); return r.width > 200 && r.height > 40 && c.display !== 'none' && c.visibility !== 'hidden'; }).map(e => e.id || e.className).slice(0, 10));
     if (process.env.UPD) {
       await page.evaluate(() => { const t = document.getElementById('upd-toast'); if (t) t.remove(); scrollTo(0, 0); }); await sleep(300);
