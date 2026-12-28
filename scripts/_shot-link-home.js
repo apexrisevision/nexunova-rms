@@ -17,6 +17,19 @@ const UPD_SAMPLE = { success: true, can_post: true, unread: 2, items: [
   { id: 's2', kind: 'news', title: 'Fifth floor flats now open for booking', body: 'Studio to 3 bed.', created_at: D(-0.08), by: 'Rashid Manzoor', new: true },
   { id: 's3', kind: 'notice', title: 'Office closed on 1 January', body: '', created_at: D(-1.2), by: 'Rashid Manzoor', new: false },
   { id: 's4', kind: 'news', title: 'New renders of the market atrium', body: '', created_at: D(-4), by: 'Rashid Manzoor', new: false } ] };
+const H = n => new Date(Date.now() - n * 3600000).toISOString();
+const NF_SAMPLE = { success: true, unread: 3, items: [
+  { type: 'comment', id: 'n1', at: H(0.15), new: true, update_id: 's1', comment_id: 'c2', by: 'Naseer Khan', office: false, snippet: 'Inshallah, bringing two clients with family.', title: UPD_SAMPLE.items[0].title },
+  { type: 'unit', id: 'n2', at: H(0.3), new: true, unit: 'LG-24', floor: 'Lower Ground', area: 171.99, area_unit: 'sqft', utype: 'Retail Shop', from: 'Reserved', to: 'Sold', free: false },
+  { type: 'unit', id: 'n3', at: H(1.2), new: true, unit: 'LG-147', floor: 'Lower Ground', area: 257.27, area_unit: 'sqft', utype: 'Retail Shop', from: 'Available', to: 'Reserved', free: false },
+  { type: 'comment', id: 'n4', at: H(2), new: false, update_id: 's1', comment_id: 'c1', by: 'Yousaf', office: false, snippet: 'What time do the fireworks start?', title: UPD_SAMPLE.items[0].title },
+  { type: 'unit', id: 'n5', at: H(5), new: false, unit: 'GF-189', floor: 'Ground Floor', area: 171.19, area_unit: 'sqft', utype: 'Retail Shop', from: 'V.Hold', to: 'Available', free: true },
+  { type: 'post', id: 'n6', at: H(20), new: false, update_id: 's2', kind: 'news', title: 'Fifth floor flats now open for booking', by: 'Rashid Manzoor' } ] };
+const ART_SAMPLE = { success: true, signed_in: true, can_moderate: true, post: Object.assign({}, UPD_SAMPLE.items[0], { body: 'Say goodbye to 2026 with us.\n\nOn the night of 31 December, Awami Market comes alive to welcome 2027. Join us for an evening of celebration with family, friends and everyone who is building this place with us.\n\nAt the stroke of midnight, the sky above the market will light up with fireworks.' }),
+  rx: { going: 12, celebrate: 18, like: 9, mine: ['celebrate'], comments: 3 },
+  comments: [ { id: 'c1', body: 'What time do the fireworks start?', created_at: H(2), by: 'Yousaf', office: false, mine: false },
+    { id: 'c3', body: 'At midnight sharp. Gates open at 9.', created_at: H(1.8), by: 'Rashid Manzoor', office: true, mine: true },
+    { id: 'c2', body: 'Inshallah, bringing two clients with family.', created_at: H(0.15), by: 'Naseer Khan', office: false, mine: false } ] };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 (async () => {
@@ -42,7 +55,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
           ? { success: true, mode: 'required', company: 'Awami Market', signed_in: true, status: 'approved', name: 'Test Approver', phone: '03001112233', approver: true, pending: 0 }
           : fn === 'get_public_availability' ? payload
           : fn === 'link_updates_list' && process.env.UPD ? UPD_SAMPLE
-          : fn === 'link_updates_seen' ? { success: true, unread: 0 } : { success: false, error: 'stub' };
+          : fn === 'link_notifs' && process.env.UPD ? NF_SAMPLE : fn === 'link_update_get' && process.env.UPD ? ART_SAMPLE
+          : fn === 'link_updates_seen' || fn === 'link_notifs_seen' ? { success: true, unread: 0 } : { success: false, error: 'stub' };
         return req.respond({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(out) });
       }
       return req.continue();
@@ -56,12 +70,17 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await page.evaluate(() => document.querySelector('.dh-rh').scrollIntoView()); await sleep(800);
     await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-floors.png') });
     const w = await page.evaluate(() => [...document.querySelectorAll('body *')].filter(e => { const c = getComputedStyle(e); if (c.position !== 'fixed') return false; const r = e.getBoundingClientRect(); return r.width > 200 && r.height > 40 && c.display !== 'none' && c.visibility !== 'hidden'; }).map(e => e.id || e.className).slice(0, 10));
-    if (process.env.UPD) { await page.evaluate(() => document.querySelector('#nws').scrollIntoView({ block: 'start' })); await page.evaluate(() => scrollBy(0, -40)); await sleep(900);
-      await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-news.png') });
-      await page.evaluate(() => scrollTo(0, 0)); await sleep(300); await page.click('#lk-bell'); await sleep(900);
-      await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-sheet.png') });
-      await page.click('#upd-post'); await sleep(300); await page.click('.upd-seg [data-k=event]'); await sleep(300);
-      await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-form.png') }); }
+    if (process.env.UPD) {
+      await page.evaluate(() => { const t = document.getElementById('upd-toast'); if (t) t.remove(); scrollTo(0, 0); }); await sleep(300);
+      await page.click('#lk-bell'); await sleep(900);
+      await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-bell.png') });
+      await page.click('[data-nf=n2]'); await sleep(700);
+      await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-unit.png') });
+      await page.evaluate(() => closeUnitNote()); await sleep(400);
+      await page.click('#lk-bell'); await sleep(700); await page.click('[data-nf=n1]'); await sleep(1600);
+      await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-article.png') });
+      await page.evaluate(() => closeArticle()); await sleep(500);
+    }
     console.log(tag, 'fixed:', JSON.stringify(w));
     console.log(tag, errs.length ? errs : 'no errors');
     await page.close();
