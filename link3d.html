@@ -199,11 +199,6 @@ body.card-open #us, body.touring #us, body.tv #us{display:none}
   body.sun-open #rail, body.sun-open #stats{opacity:0;pointer-events:none}
 }
 
-/* ── HOLOGRAM MODE (27-Dec-2026) ── */
-body.holo{background:transparent;padding:0}
-body.holo .ui, body.holo #intro, body.holo #pins, body.holo #hint3, body.holo #curtain, body.holo #pinhint, body.holo #tip, body.holo #wait, body.holo .lb{display:none!important}
-body.holo #scene{cursor:pointer}
-
 /* intro */
 #intro{position:fixed;inset:0;z-index:20;overflow:hidden;background:#000;transition:opacity 1.6s ease, visibility 1.6s}
 #intro.gone{opacity:0;visibility:hidden}
@@ -523,8 +518,6 @@ body.touring #rail,body.touring #stats,body.touring #card,body.touring #fh{opaci
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script>
-/* HOLOGRAM: the dashboard shows this page behind its words (link3d.html#holo) */
-var HOLO = location.hash === '#holo';
 var IMGS = [['r1', 'Aerial at dusk'], ['r2', 'Front at night'], ['r3', 'Corner at dusk'], ['r4', 'Side at dusk'], ['r5', 'Aerial by day'], ['r6', 'Front by day']]
   .map(function (x) { return { src: '/assets/awami/' + x[0] + '.jpg', cap: x[1] }; });
 /* FROM THE LINK'S PAYLOAD TO THE MODEL. The floor drawings give each unit its outline; the payload the
@@ -569,8 +562,6 @@ function buildData(payload, plans, opt) {
 function start3d(DATA, OPT) {
 var $ = function (id) { return document.getElementById(id); };
 var RM = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || location.hash === '#still';
-/* HOLOGRAM: the dashboard shows this page behind its words, as the building alone, turning, its free units lit */
-if (HOLO) document.body.classList.add('holo');
 var SMALL = Math.min(window.innerWidth, window.innerHeight) < 700;
 var NAMES = { 10: 'Lower Ground', 20: 'Ground Floor', 40: 'First Floor', 50: 'Second Floor', 60: 'Third Floor', 70: 'Fourth Floor', 80: 'Fifth Floor (flats)' };
 var GROUP = {
@@ -1004,7 +995,6 @@ var A_LO = areas[Math.floor(areas.length * 0.05)], A_HI = areas[Math.floor(areas
 var RAMP_RATE = ['#2bd4ff', '#34e3a0', '#ffd34a', '#ff8a3d', '#ff3d6e'], RAMP_SIZE = ['#5ee7df', '#6c8cff', '#b06cff', '#ff6cd6'];
 function ramp(stops, k) { k = Math.max(0, Math.min(1, k)); var f = k * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(f)); return tmpC.set(stops[i]).lerp(new THREE.Color(stops[i + 1]), f - i); }
 function colorOf(u, out) {
-  if (HOLO) return out.set((GROUP[u.sc] || GROUP.DEAD)[0] === 'free' ? '#ffb347' : '#1a2233').convertSRGBToLinear();
   if (nightT > 0.5 && focus && cmode === 'status' && floorObjs[u.floor] === focus) return out.set((GROUP[u.sc] || GROUP.DEAD)[0] === 'free' ? '#ffcf7a' : '#1b1f28').convertSRGBToLinear();
   if (cmode === 'rate') { if ((GROUP[u.sc] || GROUP.DEAD)[0] === 'free' && u.p && u.a) return out.copy(ramp(RAMP_RATE, (u.p / u.a - R_LO) / (R_HI - R_LO))).convertSRGBToLinear(); return out.set('#3a3f49').convertSRGBToLinear(); }
   if (cmode === 'size') return out.copy(ramp(RAMP_SIZE, (u.a - A_LO) / (A_HI - A_LO))).convertSRGBToLinear();
@@ -1457,7 +1447,7 @@ controls.addEventListener('start', function () { camGoal = null; FOLLOW = false;
 var TGT = new THREE.Vector3();
 function frame() {
   /* the building waits while a film or the Explore sheet covers it: nothing to draw, and a phone keeps its battery */
-  if (document.body.classList.contains('vw-open') || window.__holoPaused) { clock.getDelta(); requestAnimationFrame(frame); return; }
+  if (document.body.classList.contains('vw-open')) { clock.getDelta(); requestAnimationFrame(frame); return; }
   var dt = Math.min(clock.getDelta(), 0.25), t = clock.elapsedTime, ez = function (r) { return RM ? 1 : 1 - Math.exp(-dt * r); };
   if (live) since += dt;
   night += (nightT - night) * ez(2); applyEnv(night);
@@ -1478,10 +1468,10 @@ function frame() {
     fo.slab.material.opacity = 1 - 0.4 * insideT;
     fo.edge.material.opacity = isF ? 0.9 : (inside ? 0.45 : 0);
     var lv = (isF || (insideT > 0.5 && !focus)) && fo.shellA < 0.3;
-    if (lv && !fo.labels && fontsOk && !HOLO) buildLabels(fo);
+    if (lv && !fo.labels && fontsOk) buildLabels(fo);
     if (fo.labels) fo.labels.visible = lv;
   });
-  var fa = HOLO ? 0 : (inside && !focus ? 0.12 : 1);   /* the glass front stays away in the hologram */
+  var fa = inside && !focus ? 0.12 : 1;
   front.userData.a = front.userData.a == null ? 1 : front.userData.a; front.userData.a += (fa - front.userData.a) * ez(3.5);
   frontMats.forEach(function (m) { m.opacity = front.userData.a; m.depthWrite = front.userData.a > 0.6; }); front.visible = front.userData.a > 0.01;
   if (lift) { lift.t += dt; lift.g.position.y = 0.5 * (1 - Math.exp(-lift.t * 4)) + Math.sin(t * 2) * 0.03; }
@@ -1856,40 +1846,6 @@ $('hint3').addEventListener('pointerdown', function (e) { if (e.target.id !== 'h
   $('b-plan').onclick = function () { if (focus) post({ type: 'awami3d-plan', floor: focus.F.k }); };
 })();
 
-/* ══ HOLOGRAM ══════════════════════════════════════════════════════════════════════════════════════════
-   The building alone: the street, the city, the cars and people, the sky and the glass front are put away; the
-   floors stand open (no shells), the free units glow gold through the bloom, the rest is dark glass. It turns
-   slowly. A tap lifts that floor out; a tap on the lifted floor asks the link to open the full 3D there. */
-if (HOLO) (function () {
-  var keep = floorObjs.map(function (fo) { return fo.g; });
-  scene.children.forEach(function (c) { if (keep.indexOf(c) < 0 && !c.isLight && c !== camera) c.visible = false; });
-  scene.background = SC('#05070d'); scene.fog.color.copy(SC('#05070d')); scene.fog.near = LEN * 3; scene.fog.far = LEN * 8;
-  nightT = night = 1; inside = true; live = true; document.body.classList.add('live');
-  /* a tight glow round the lit units, not a haze: a wide bloom at its low resolution turns blotchy */
-  if (bloom) { bloom.strength = 0.95; bloom.radius = 0.32; bloom.threshold = 0.42; }
-  /* the units light themselves (the free ones gold), and the bloom picks up only that light */
-  var env1 = applyEnv; applyEnv = function (k) { env1(1); glowMats.forEach(function (e) { if (e[1] === 'unit') e[0].emissive.setScalar(0.92); });
-    if (bloom) { bloom.strength = 0.95; bloom.radius = 0.32; bloom.threshold = 0.42; } scene.background = SC('#05070d'); };
-  controls.enabled = true; controls.enableZoom = false; controls.enablePan = false; controls.autoRotate = !RM; controls.autoRotateSpeed = 0.9;
-  /* the whole building in view: the inside view's angle, stood back far enough for every floor and end */
-  function holoHome() { var c = new THREE.Vector3(0, TOPY * 0.45, 0), d = HOME_IN.clone().sub(HOME_IN_T).normalize(), w = window.innerWidth, h = window.innerHeight;
-    var dist = LEN * (w / h < 0.8 ? 2.1 : w / h > 1.4 ? 1.05 : 1.45); camGoal = c.clone().addScaledVector(d, dist); tgtGoal.copy(c); FOLLOW = true; }
-  holoHome();
-  /* on a wide screen the building stands right of centre, clear of the words on the left */
-  function frameIt() { var w = window.innerWidth, h = window.innerHeight; if (w / h > 1.4) camera.setViewOffset(w, h, -w * 0.2, 0, w, h); else if (w / h < 1.0) camera.setViewOffset(w, h, 0, h * 0.22, w, h); else camera.clearViewOffset();   /* a phone: up into the space above the words */ camera.updateProjectionMatrix(); }
-  var rs0 = resize; resize = function () { rs0(); frameIt(); if (!focus) holoHome(); }; window.addEventListener('resize', frameIt); frameIt();
-  paintAll();
-  var idle = null;
-  cv.addEventListener('pointerup', function (e) {
-    var u = pick(e); var fo = u ? floorObjs[u.floor] : null;
-    if (fo && focus === fo) { post({ type: 'awami3d-holo-open', floor: fo.F.k }); return; }
-    if (fo) { setFocus(fo); controls.autoRotate = false; clearTimeout(idle); idle = setTimeout(function () { setFocus(null); controls.autoRotate = !RM; holoHome(); }, 7000); }
-    else post({ type: 'awami3d-holo-open', floor: '' });
-  });
-  window.addEventListener('message', function (e) { if (e.origin !== location.origin || !e.data) return; if (e.data.type === 'awami3d-holo-pause') window.__holoPaused = !!e.data.on; });
-  setTimeout(function () { post({ type: 'awami3d-holo-ready' }); }, 600);
-})();
-
 /* ── enter ── */
 var en = $('enter'); en.disabled = false; en.innerHTML = 'Enter the building <i>→</i>';
 en.onclick = function () {
@@ -1899,7 +1855,7 @@ en.onclick = function () {
 };
 }
 /* BOOT: the link page posts its payload once this page says it is ready. Opened on its own, it says so. */
-function post(msg) { if (HOLO && !/^awami3d-(ready|poll|holo-)/.test(msg.type)) return; try { if (window.parent && window.parent !== window) window.parent.postMessage(msg, location.origin); } catch (e) {} }
+function post(msg) { try { if (window.parent && window.parent !== window) window.parent.postMessage(msg, location.origin); } catch (e) {} }
 var started = false;
 window.addEventListener('message', function (e) {
   if (e.origin === location.origin && e.data && e.data.type === 'awami3d-update' && window.__apply3d) { window.__apply3d(e.data.payload || {}); return; }
