@@ -19,12 +19,12 @@ const UPD_SAMPLE = { success: true, can_post: true, unread: 2, items: [
   { id: 's4', kind: 'news', title: 'New renders of the market atrium', body: '', created_at: D(-4), by: 'Rashid Manzoor', new: false } ] };
 const H = n => new Date(Date.now() - n * 3600000).toISOString();
 const NF_SAMPLE = { success: true, unread: 3, items: [
-  { type: 'comment', id: 'n1', at: H(0.15), new: true, update_id: 's1', comment_id: 'c2', by: 'Naseer Khan', office: false, snippet: 'Inshallah, bringing two clients with family.', title: UPD_SAMPLE.items[0].title },
-  { type: 'unit', id: 'n2', at: H(0.3), new: true, unit: 'LG-24', floor: 'Lower Ground', area: 171.99, area_unit: 'sqft', utype: 'Retail Shop', from: 'Reserved', to: 'Sold', free: false },
-  { type: 'unit', id: 'n3', at: H(1.2), new: true, unit: 'LG-147', floor: 'Lower Ground', area: 257.27, area_unit: 'sqft', utype: 'Retail Shop', from: 'Available', to: 'Reserved', free: false },
+  { type: 'comment', id: 'n1', at: H(0.15), new: true, unread: true, update_id: 's1', comment_id: 'c2', by: 'Naseer Khan', office: false, snippet: 'Inshallah, bringing two clients with family.', title: UPD_SAMPLE.items[0].title },
+  { type: 'unit', id: 'n2', at: H(0.3), new: true, unread: true, unit: 'LG-24', floor: 'Lower Ground', area: 171.99, area_unit: 'sqft', utype: 'Retail Shop', from: 'Reserved', to: 'Sold', free: false },
+  { type: 'unit', id: 'n3', at: H(1.2), new: true, unread: true, unit: 'LG-147', floor: 'Lower Ground', area: 257.27, area_unit: 'sqft', utype: 'Retail Shop', from: 'Available', to: 'Reserved', free: false },
   { type: 'comment', id: 'n4', at: H(2), new: false, update_id: 's1', comment_id: 'c1', by: 'Yousaf', office: false, snippet: 'What time do the fireworks start?', title: UPD_SAMPLE.items[0].title },
-  { type: 'unit', id: 'n5', at: H(5), new: false, unit: 'GF-189', floor: 'Ground Floor', area: 171.19, area_unit: 'sqft', utype: 'Retail Shop', from: 'V.Hold', to: 'Available', free: true },
-  { type: 'post', id: 'n6', at: H(20), new: false, update_id: 's2', kind: 'news', title: 'Fifth floor flats now open for booking', by: 'Rashid Manzoor' } ] };
+  { type: 'unit', id: 'n5', at: H(30), new: false, unread: true, unit: 'GF-189', floor: 'Ground Floor', area: 171.19, area_unit: 'sqft', utype: 'Retail Shop', from: 'V.Hold', to: 'Available', free: true },
+  { type: 'post', id: 'n6', at: H(80), new: false, unread: false, update_id: 's2', kind: 'news', title: 'Fifth floor flats now open for booking', by: 'Rashid Manzoor' } ] };
 const ART_SAMPLE = { success: true, signed_in: true, can_moderate: true, post: Object.assign({}, UPD_SAMPLE.items[0], { body: 'Say goodbye to 2026 with us.\n\nOn the night of 31 December, Awami Market comes alive to welcome 2027. Join us for an evening of celebration with family, friends and everyone who is building this place with us.\n\nAt the stroke of midnight, the sky above the market will light up with fireworks.' }),
   rx: { going: 12, celebrate: 18, like: 9, mine: ['celebrate'], comments: 3 },
   comments: [ { id: 'c1', body: 'What time do the fireworks start?', created_at: H(2), by: 'Yousaf', office: false, mine: false },
@@ -56,14 +56,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
           : fn === 'get_public_availability' ? payload
           : fn === 'link_updates_list' && process.env.UPD ? UPD_SAMPLE
           : fn === 'link_notifs' && process.env.UPD ? NF_SAMPLE : fn === 'link_update_get' && process.env.UPD ? ART_SAMPLE
-          : fn === 'link_updates_seen' || fn === 'link_notifs_seen' ? { success: true, unread: 0 } : { success: false, error: 'stub' };
+          : fn === 'link_updates_seen' || fn === 'link_notifs_seen' || fn === 'link_notif_read' || fn === 'link_notifs_read_all' ? { success: true, unread: 0 } : { success: false, error: 'stub' };
         return req.respond({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(out) });
       }
       return req.continue();
     });
     await page.goto(BASE + '/availability.html', { waitUntil: 'domcontentloaded' });
-    await page.evaluate(() => { try { localStorage.setItem('avail.sess', 'zz-session'); } catch (e) {} });
+    await page.evaluate((th) => { try { localStorage.setItem('avail.sess', 'zz-session'); if (th) localStorage.setItem('avail.theme', th); else localStorage.removeItem('avail.theme'); } catch (e) {} }, process.env.THEME || '');
     await page.goto(BASE + '/a/' + LINK, { waitUntil: 'networkidle2' }); await sleep(4000);
+    console.log(tag, 'theme', await page.evaluate(() => [document.documentElement.getAttribute('data-theme'), localStorage.getItem('avail.theme'), document.body.className]));
     await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-top.png') });
     await page.evaluate(() => document.querySelectorAll('.tlr').forEach(e => e.classList.add('tl-in'))); await sleep(1000);
     await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-full.png'), fullPage: true });
@@ -80,6 +81,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       await page.click('#lk-bell'); await sleep(700); await page.click('[data-nf=n1]'); await sleep(1600);
       await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-article.png') });
       await page.evaluate(() => closeArticle()); await sleep(500);
+      await page.evaluate(() => { document.querySelectorAll('.tlr').forEach(e => e.classList.add('tl-in')); document.getElementById('nws').scrollIntoView({ block: 'start' }); scrollBy(0, -30); }); await sleep(900);
+      await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-news.png') });
+      await page.evaluate(() => document.querySelector('.dh-rh').scrollIntoView({ block: 'start' })); await sleep(600);
+      await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-floors.png') });
     }
     console.log(tag, 'fixed:', JSON.stringify(w));
     console.log(tag, errs.length ? errs : 'no errors');
