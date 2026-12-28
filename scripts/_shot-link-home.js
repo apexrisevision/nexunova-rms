@@ -100,6 +100,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-floors.png') });
     }
     console.log(tag, 'fixed:', JSON.stringify(w));
+    if (process.env.BACKTEST) {
+      const u0 = page.url(), st = () => page.evaluate(() => ({ home: !document.getElementById('home').hidden, vask: !document.getElementById('vask').hidden, art: !!document.getElementById('art') && !document.getElementById('art').hidden, url: location.href }));
+      const back = async () => { await page.evaluate(() => history.back()); await sleep(900); };
+      await page.evaluate(() => openFloor(0)); await sleep(900); const a1 = await st();
+      await back(); const a2 = await st();
+      await page.evaluate(() => openArticle('s1')); await sleep(1200); const a3 = await st();
+      await back(); await sleep(400); const a4 = await st();
+      await back(); const a5 = await st(); await back(); const a6 = await st();
+      console.log('BACKTEST', tag, JSON.stringify({ floorOpen: a1.vask && !a1.home, back1Home: a2.home && !a2.vask, artOpen: a3.art, back2Closed: !a4.art && a4.home, stillHere: a5.home && a6.home && a6.url === u0 }));
+    }
     console.log(tag, errs.length ? errs : 'no errors');
     await page.close();
   }

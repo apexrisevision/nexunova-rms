@@ -5211,7 +5211,7 @@ function noSignal() {
     '<div class="dead"><b>Could not reach the server</b>' +
     '<span>The connection on this phone is weak or has dropped. ' +
     'Check the internet and try again.</span>' +
-    '<button type="button" class="dead-retry" onclick="location.reload()">Try again</button></div>';
+    '<button type="button" class="dead-retry" onclick="lkReload()">Try again</button></div>';
 }
 
 async function load(first) {
@@ -5869,7 +5869,7 @@ function checkPage() {
     if (tag !== PAGE_TAG && !$('newpg')) {
       var b = document.createElement('div'); b.id = 'newpg';
       b.innerHTML = '<span>A new version of this page is ready</span><button type="button">Refresh</button>';
-      b.querySelector('button').onclick = function () { location.reload(); };
+      b.querySelector('button').onclick = function () { lkReload(); };
       document.body.appendChild(b);
     }
   }).catch(function () {});
@@ -7039,7 +7039,7 @@ function renderHome() {
   if (aw) { startFilm(); paintChips(); paintInside(); }
   $('ins').hidden = !aw; $('dh-more').hidden = !aw;
   $('dh-3d').hidden = !aw; $('dh-3dc').hidden = !aw; $('dh-tour').hidden = !aw; $('dh-res').hidden = !aw; $('dh-steps').hidden = !aw;
-  document.body.classList.toggle('tl', aw); if (aw) { tlTheme(); tlFont(); setTimeout(hdrPlace, 30); setTimeout(tlReveal, 60); loadUpdates(); loadNotifs(); }
+  document.body.classList.toggle('tl', aw); if (aw) { tlTheme(); tlFont(); setTimeout(hdrPlace, 30); lkBackArm(); setTimeout(tlReveal, 60); loadUpdates(); loadNotifs(); }
   if ($('tour')) sendTour();
   $('dh-leg').hidden = false;
   loadMini();
@@ -10968,6 +10968,49 @@ function paintTheme() {
     x.classList.toggle('on', (x.getAttribute('data-th') === 'dark') === dk);
   });
 }
+/* BACK NEVER LEAVES THE LINK (29-Dec-2026). Rashid: "back janay se ... complete system se bahir nikal deta ... complete
+   bahir na nikalay system link se". The page keeps one step of its own in the browser's history. The phone's Back
+   spends that step: it closes what is open on top (the floor picker, a unit window, a post, the bell, the news list, a
+   unit's sheet, the Map-or-List question, the recovery list), or else walks back to the home screen, and on the home
+   screen it simply stays. Then the step is laid again. The 3D building and the tour keep their own steps as before.
+   The browser's own close (the X of an app's in-built browser) belongs to that app and cannot be held by a page; where
+   the browser allows it, leaving after use asks first. */
+var LK_BACK = false, LK_LEAVE = false, LK_TOUCHED = false;
+function lkBackArm() {
+  if (LK_BACK) return; LK_BACK = true;
+  try { history.replaceState({ lk: 'base' }, ''); history.pushState({ lk: 'in' }, ''); } catch (e) {}
+}
+function lkStepBack() {
+  if ($('rsv-pk') && !$('rsv-pk').hidden) { rsvPick(false); return; }
+  if ($('unw') && !$('unw').hidden) { NF.back = false; closeUnitNote(); return; }
+  if ($('art') && !$('art').hidden) { NF.back = false; closeArticle(); return; }
+  if ($('nfp') && !$('nfp').hidden) { closeNotifs(); return; }
+  if ($('updsh') && !$('updsh').hidden) { closeUpdSheet(); return; }
+  if ($('scrim') && $('scrim').classList.contains('on')) { closeSheet(); return; }
+  if ($('rcl') && !$('rcl').hidden) { rclHide(); return; }
+  if ($('dh-menu') && !$('dh-menu').hidden && $('dh-me')) { $('dh-me').click(); return; }
+  if ($('vask') && !$('vask').hidden && $('va-back')) { $('va-back').onclick(); return; }
+  if ($('home') && $('home').hidden) {
+    FLOOR = null; ALLV = false; MINEV = false; VIEWASK = false; SHOWALL = false;
+    BACKING = true; renderHome(); window.scrollTo(0, 0); return;
+  }
+  /* on the home screen: stay, and bring the top into view */
+  if (scrollY > 200) window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+window.addEventListener('popstate', function (e) {
+  if (!LK_BACK) return;
+  var st = e.state || {};
+  if (st.lk !== 'base') return;           /* a step of the 3D building or the tour: theirs to handle */
+  if ($('d3') || $('tour')) { try { history.pushState({ lk: 'in' }, ''); } catch (x) {} return; }
+  lkStepBack();
+  try { history.pushState({ lk: 'in' }, ''); } catch (x) {}
+});
+['pointerdown', 'keydown'].forEach(function (t) { addEventListener(t, function () { LK_TOUCHED = true; }, { once: true, capture: true }); });
+addEventListener('beforeunload', function (e) {
+  if (LK_LEAVE || !LK_BACK || !LK_TOUCHED) return;
+  e.preventDefault(); e.returnValue = '';
+});
+function lkReload() { LK_LEAVE = true; location.reload(); }
 /* the round sun / moon by the bell, and where the fixed trio stands */
 if ($("th-q")) $("th-q").addEventListener("click", function () { setTheme(themeNow() === "dark" ? "light" : "dark"); });
 function hdrPlace() {
@@ -12757,7 +12800,7 @@ function paintAuthBar() {
 async function linkSignOut() {
   try { await sb.rpc('link_logout', {}); } catch (e) {}
   linkSessSet('');
-  location.reload();
+  lkReload();
 }
 
 /* ── the login page ───────────────────────────────────────────────────── */
@@ -12909,7 +12952,7 @@ async function waitCheck() {
   if (document.hidden) { WAIT_T = setTimeout(waitCheck, 30000); return; }
   var st = await linkState();
   if (st && st.success && st.signed_in) return doorIn();                   // approved
-  if (st && st.success && st.status !== 'pending') { linkSessSet(''); return location.reload(); }  // rejected / blocked
+  if (st && st.success && st.status !== 'pending') { linkSessSet(''); return lkReload(); }  // rejected / blocked
   WAIT_T = setTimeout(waitCheck, 30000);
 }
 document.addEventListener('visibilitychange', function () {
