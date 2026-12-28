@@ -42,6 +42,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await page.evaluate(() => { try { localStorage.setItem('avail.sess', 'zz-session'); } catch (e) {} });
     await page.goto(BASE + '/a/' + LINK, { waitUntil: 'networkidle2' }); await sleep(4000);
     await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-top.png') });
+    await page.evaluate(() => document.querySelectorAll('.tlr').forEach(e => e.classList.add('tl-in'))); await sleep(1000);
     await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-full.png'), fullPage: true });
     await page.evaluate(() => document.querySelector('.dh-rh').scrollIntoView()); await sleep(800);
     await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-floors.png') });
