@@ -3193,6 +3193,126 @@ body.d3-on{overflow:hidden}
   .dh-3d,.dh-tour{width:100%}
   body.on-home .hd-c{display:none}
 }
+
+/* ── THE TOUR'S LOOK ON SCREEN ONE (28-Dec-2026) ──────────────────────────────────────────
+   Rashid, after the tour: "main dashboard pe to koi b change nahi kia ... wohi boring look hai ... jab k tour ki
+   images aur slides pe fonts ka style bohat acha hai". So screen one takes the tour's dress: the near-black ground,
+   light large Inter, small spaced capitals in the warm gold, hairlines in place of white cards, cream pills for
+   the doors. The renders and the reel are untouched; the floor maps keep his colours (blue available, white
+   not). Only Awami's screen one wears it (body.tl), every other link and every other screen is as it was. */
+body.tl{--tl-ink:#0b0c0e;--tl-ink2:#131416;--tl-fg:#f4f1ea;--tl-dim:rgba(244,241,234,.6);--tl-faint:rgba(244,241,234,.12);--tl-acc:#e9b872;--tl-free:#5aa9ff}
+html:has(body.tl.on-home),body.tl.on-home{background:#0b0c0e}
+body.tl.on-home{color:var(--tl-fg)}
+body.tl #home,body.tl.on-home .hd{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+body.tl.on-home .hd-t{font-weight:500;letter-spacing:-.02em}
+
+/* 1 · the photo: taller, one very large light number, the place in gold above it */
+body.tl .dh-in{min-height:min(86vh,800px);padding-bottom:44px}
+body.tl #home .hero::before{display:block;content:"Karkhano \00B7  Peshawar";position:static;background:none;inset:auto;width:auto;height:auto;
+  font:500 11px/1 Inter,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:var(--tl-acc);margin-bottom:18px;text-shadow:none}
+body.tl .dh-k{font-size:14px;color:rgba(244,241,234,.78)}
+body.tl .dh-n{margin:14px 0 10px;gap:16px}
+body.tl .dh-n b{font-weight:300;font-size:clamp(84px,12vw,168px);letter-spacing:-.055em;line-height:.86;color:var(--tl-fg)}
+body.tl .dh-n span{font-weight:300;font-size:clamp(22px,2.6vw,32px);color:rgba(244,241,234,.78)}
+body.tl .dh-l{font-size:16px;color:var(--tl-dim)}
+body.tl .dh-s{color:var(--tl-dim)}
+body.tl .dh-tr{height:2px;background:rgba(244,241,234,.18)}
+body.tl .dh-tr i{background:var(--tl-acc)}
+body.tl .dh-live{background:rgba(11,12,14,.45);border-color:rgba(244,241,234,.2)}
+body.tl .dh-act{margin-top:28px;gap:12px}
+body.tl #home .dh .sr input{height:52px;border-radius:999px;background:rgba(244,241,234,.1);border:1px solid rgba(244,241,234,.26);color:var(--tl-fg);
+  box-shadow:none;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+body.tl #home .dh .sr input::placeholder{color:rgba(244,241,234,.55)}
+body.tl #home .dh .sr input:focus{border-color:var(--tl-acc)}
+body.tl #home .dh .sr::before{border-color:rgba(244,241,234,.7);z-index:2} body.tl #home .dh .sr::after{background:rgba(244,241,234,.7);z-index:2}
+body.tl .dh-tour{min-height:52px;border-radius:999px;border:0;background:var(--tl-fg);color:var(--tl-ink);backdrop-filter:none}
+body.tl .dh-tour:hover{background:var(--tl-acc)}
+body.tl .dh-3d{min-height:52px;border-radius:999px;background:rgba(11,12,14,.35);border:1px solid rgba(244,241,234,.4);color:var(--tl-fg);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+body.tl .dh-3d:hover{filter:none;background:rgba(11,12,14,.6)}
+body.tl .dh::after{background:linear-gradient(180deg,rgba(11,12,14,.55) 0%,rgba(11,12,14,0) 28%,rgba(11,12,14,0) 50%,rgba(11,12,14,.82) 86%,#0b0c0e 100%)}
+body.tl .dh-cap{border-radius:999px}
+
+/* 2 · today's one note */
+body.tl #home > .al{background:var(--tl-ink2);box-shadow:0 0 0 1px var(--tl-faint);color:var(--tl-dim)}
+body.tl #home > .al .al-m b,body.tl #home > .al b{color:var(--tl-fg)}
+body.tl #home > #lk-note,body.tl #home > #name-ask{color:var(--tl-fg)}
+
+/* 3 · the floors: gold capitals, a light title, rows drawn with hairlines on the dark */
+body.tl .dh-cols{margin-top:56px;gap:40px}
+body.tl #home .sec.dh-rh{margin:0 2px 22px;color:var(--tl-fg)}
+body.tl .dh-rt::before{content:"Live availability";display:block;font:500 11px/1 Inter,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--tl-acc);margin-bottom:14px}
+body.tl .dh-rt b{font-weight:300;font-size:clamp(32px,3.6vw,48px);letter-spacing:-.035em;line-height:1;color:var(--tl-fg)}
+body.tl .dh-rt small{font-size:14px;color:var(--tl-dim);margin-top:10px}
+body.tl #home .dh-leg{color:var(--tl-dim)}
+body.tl #home .dh-leg i{background:rgba(244,241,234,.85);box-shadow:none}
+body.tl #home .dh-leg i.f{background:var(--tl-free)}
+body.tl #home .fl{gap:10px}
+body.tl #home .fl button{background:rgba(244,241,234,.03);border:1px solid var(--tl-faint);box-shadow:none;border-radius:16px;padding:14px 16px 14px 16px;color:var(--tl-fg)}
+@media (hover:hover){ body.tl #home .fl button:hover{transform:translateY(-2px);background:rgba(244,241,234,.055);border-color:rgba(233,184,114,.45);box-shadow:0 18px 40px -24px rgba(0,0,0,.8)} }
+body.tl #home .fl .fcode{background:conic-gradient(var(--tl-acc) calc(var(--p)*1%),rgba(244,241,234,.12) 0)}
+body.tl #home .fl .fcode::before{background:var(--tl-ink)}
+body.tl #home .fl .fcode b{font:500 12px "DM Mono",ui-monospace,monospace;color:var(--tl-fg);letter-spacing:.04em}
+body.tl #home .fl .fn{font-weight:400;font-size:17px;color:var(--tl-fg)}
+body.tl #home .fl .fp{color:var(--tl-dim) !important}
+body.tl #home .fl .fv{font-weight:300;font-size:30px;letter-spacing:-.04em;color:var(--tl-fg)}
+body.tl #home .fl .fc{color:var(--tl-dim)}
+body.tl #home .fl button.empty .fv{color:var(--tl-dim)}
+body.tl #home .fl .fm-k{color:rgba(244,241,234,.45);letter-spacing:.12em;text-transform:uppercase;font-size:9.5px}
+body.tl #home .fl .fmap{background:rgba(244,241,234,.05)}
+body.tl #home .fl .fmap rect{fill:rgba(244,241,234,.82);stroke:none}
+body.tl #home .fl .fmap rect.f{fill:var(--tl-free)}
+body.tl #home .fl .fb{background:rgba(244,241,234,.12)}
+body.tl #home .fl .fb .free{background:var(--tl-free)}
+body.tl .fgo{height:40px;padding:0 18px;border-radius:999px;background:var(--tl-fg);color:var(--tl-ink)}
+@media (hover:hover){ body.tl #home .fl button:hover .fgo{background:var(--tl-acc)} }
+body.tl #home .fl button.empty .fgo{background:rgba(244,241,234,.1);color:var(--tl-dim)}
+
+/* 4 · the side column: dark panels, gold capitals for their names */
+body.tl .dh-box{background:var(--tl-ink2);box-shadow:0 0 0 1px var(--tl-faint);border-radius:16px}
+body.tl .dh-bt{font:500 10.5px/1 Inter,sans-serif;letter-spacing:.26em;text-transform:uppercase;color:var(--tl-acc);padding:18px 16px 14px}
+body.tl #home .dh-box .all-chip{border-top-color:var(--tl-faint);color:var(--tl-fg)}
+body.tl #home .dh-box .all-chip:hover{background:rgba(244,241,234,.045) !important}
+body.tl #home .dh-box .all-chip::before{background-color:rgba(244,241,234,.07)}
+body.tl #home .dh-box .ac-t{color:var(--tl-fg);font-weight:400}
+body.tl #home .dh-box .ac-m,body.tl #home .dh-box .ac-m b{color:var(--tl-dim)}
+body.tl #home .dh-box .ac-x{color:var(--tl-dim)}
+body.tl .dh-ev{border-top-color:var(--tl-faint);color:var(--tl-dim)}
+body.tl .dh-ev b{color:var(--tl-fg);font-weight:500}
+body.tl .dh-ev small{color:rgba(244,241,234,.45)}
+body.tl .dh-3dc{box-shadow:0 0 0 1px var(--tl-faint);border-radius:16px;background:var(--tl-ink2)}
+body.tl .dh-3dt{font-weight:300;font-size:17px}
+body.tl .dh-mr{border-top-color:var(--tl-faint);color:var(--tl-fg)}
+body.tl .dh-mr:hover,body.tl .dh-mx:hover{background:rgba(244,241,234,.045)}
+body.tl .dh-mw small,body.tl .dh-mx2{color:var(--tl-dim)}
+body.tl .dh-mx{border-top-color:var(--tl-faint);color:var(--tl-dim)}
+body.tl .dh-mx b{color:var(--tl-fg);font-weight:400}
+body.tl .dh-pb{background:rgba(244,241,234,.1)}
+body.tl .dh-pb i{background:rgba(244,241,234,.45)}
+body.tl .dh-mxf .dh-pb i{background:var(--tl-free)}
+
+/* 5 · step inside, and the way to ask */
+body.tl .ins{margin-top:72px}
+body.tl #home .ins .sec.sec-r{display:block;margin:0 2px 22px;font-weight:300;font-size:clamp(32px,3.6vw,48px);letter-spacing:-.035em;line-height:1;color:var(--tl-fg)}
+body.tl #home .ins .sec.sec-r::before{content:"Inside the building";display:block;font:500 11px/1 Inter,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--tl-acc);margin-bottom:14px}
+body.tl .ins .ins-s{display:block;margin:10px 0 0;font-size:14px;color:var(--tl-dim)}
+body.tl .ins-c{border-radius:12px;box-shadow:none}
+body.tl .ins-t b{font-weight:400;font-size:19px;letter-spacing:-.02em}
+body.tl .ins-b em{border-radius:999px}
+body.tl #home .qa{color:var(--tl-dim)}
+body.tl #home .qa .qa-t{color:var(--tl-dim)}
+body.tl #home .qa .qa-b{background:var(--tl-ink2);color:var(--tl-fg);box-shadow:0 0 0 1px var(--tl-faint)}
+@media (max-width:560px){
+  body.tl .dh-in{min-height:86svh;padding-bottom:28px}
+  body.tl .dh-n b{font-size:clamp(76px,24vw,112px)}
+  body.tl .dh-cols{margin-top:40px}
+  body.tl #home .fl button{padding:12px}
+  body.tl #home .fl .fv{font-size:22px}
+  body.tl #home .fl .fn{font-size:15px;letter-spacing:-.02em}
+  body.tl .fgo{padding:0 12px}
+  body.tl .fgo{height:36px;padding:0 14px}
+  body.tl .ins{margin-top:52px}
+}
 @media (prefers-reduced-motion:reduce){ .dh-img{animation:none} .dh-live i{animation:none} }
 
 </style>
@@ -5235,6 +5355,13 @@ document.addEventListener('click', function (e) {
   clearInterval(FILM_T);
   window.AwamiInside.open(k, 0, function () { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) FILM_T = setInterval(function () { var n = $('dh-film').children.length; if (n) { FILM_I = (FILM_I + 1) % n; [].forEach.call($('dh-film').children, function (x, j) { x.classList.toggle('on', j === FILM_I); }); } }, 7000); });
 });
+/* the tour's type, asked for only when screen one wears the tour's look */
+function tlFont() {
+  if (document.getElementById('tl-font')) return;
+  var l = document.createElement('link'); l.id = 'tl-font'; l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=DM+Mono:wght@500&display=swap';
+  document.head.appendChild(l);
+}
 function isAwami() { return slug(P && P.project) === 'awami-market'; }
 /* the menu behind the name */
 (function () {
@@ -5325,7 +5452,7 @@ function openTour() {
   if ($('tour')) return;
   try { history.pushState({ tour: 1 }, ''); } catch (e) {}
   var w = document.createElement('div'); w.id = 'tour';
-  w.innerHTML = '<iframe src="/tour.html?v=20261228a" title="The tour of Awami Market"></iframe>';
+  w.innerHTML = '<iframe src="/tour.html?v=20261228b" title="The tour of Awami Market"></iframe>';
   document.body.appendChild(w); document.body.classList.add('d3-on');
   var v = $('dh-reel'); if (v) v.pause();
 }
@@ -5490,6 +5617,7 @@ function renderHome() {
   if (aw) { startFilm(); paintChips(); paintInside(); }
   $('ins').hidden = !aw; $('dh-more').hidden = !aw;
   $('dh-3d').hidden = !aw; $('dh-3dc').hidden = !aw; $('dh-tour').hidden = !aw;
+  document.body.classList.toggle('tl', aw); if (aw) tlFont();
   if ($('tour')) sendTour();
   $('dh-leg').hidden = false;
   loadMini();

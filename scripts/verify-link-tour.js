@@ -82,7 +82,7 @@ const check = (c, m) => { console.log((c ? '  \u2705 ' : '  \u274C ') + m); if (
     await sleep(560); await shot(page, '3-opening');
     await sleep(2000);
 
-    for (const [id, nm] of [['sloc', '4-address'], ['sfac', '5-facilities']]) {
+    for (const [id, nm] of [['sfac', '5-facilities']]) {
       await ft.evaluate(id => { const s = document.getElementById(id); scrollTo(0, s.offsetTop + (s.offsetHeight - innerHeight) * 0.5); }, id); await sleep(1800); await shot(page, nm);
     }
     await ft.evaluate(() => document.getElementById('ssite').scrollIntoView()); await sleep(2200); await shot(page, '6-site');

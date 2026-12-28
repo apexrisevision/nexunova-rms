@@ -10,7 +10,7 @@
 <!--
   THE TOUR (28-Dec-2026). Rashid: "muje dashboard ki amazing look chahiye ... sab se hat k", then, choosing the
   Apple-style film, "Take the tour wala button laga do aur ye lift ka gate aur buttons muje impress nahi kar rahay".
-  A scrolling film over the real renders: the arrival, the address, every floor with its live count, sizes, rate and
+  A scrolling film over the real renders: the arrival, every floor with its live count, sizes, rate and
   floor map, the building's facilities, the site today, and the floors again with Reserve.
 
   It opens over the link page in a frame (availability.html, "Take the tour"), and is handed the payload the page
@@ -60,15 +60,6 @@ body{margin:0;font:400 15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-s
 .cue i{width:1px;height:44px;background:linear-gradient(var(--fg),transparent);animation:cue 2s infinite}
 @keyframes cue{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 
-/* ── 2. address ── */
-.s-loc{position:relative;height:200vh}
-.loc-img{position:absolute;inset:0;background:url(/assets/awami/f/loc.jpg) center 20%/cover;transform-origin:30% 30%}
-.loc-wash{position:absolute;inset:0;background:linear-gradient(0deg,rgba(11,12,14,.96) 0%,rgba(11,12,14,.82) 30%,rgba(11,12,14,.15) 62%,rgba(11,12,14,.45) 100%)}
-.loc-t{position:absolute;left:0;right:0;bottom:8vh;max-width:1080px;margin:0 auto}
-.loc-t h2{font-weight:300;font-size:clamp(34px,5.6vw,72px);letter-spacing:-.03em;line-height:1.02;margin:14px 0 0;max-width:15ch;text-wrap:balance}
-.facts{display:flex;flex-wrap:wrap;gap:34px;margin-top:30px}
-.fact b{display:block;font:300 clamp(28px,3.6vw,44px)/1 Inter;letter-spacing:-.02em}
-.fact span{display:block;color:var(--dim);font-size:13px;margin-top:8px}
 .rv{opacity:0;transform:translateY(22px);transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1)}
 .rv.on{opacity:1;transform:none}
 
@@ -187,7 +178,6 @@ body{margin:0;font:400 15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-s
   .dots{max-width:290px;gap:2px}.dots i{width:6px;height:6px}
   .pics{display:none}
   .h-t{bottom:13vh}.h-img{background-position:42% 45%}
-  .loc-img{background-position:22% 10%}
   .card{width:80vw}
   .track{top:36vh}
   .grid{grid-template-columns:1fr 1fr;grid-template-rows:1.4fr 1fr 1fr;height:auto;aspect-ratio:3/4}
@@ -218,22 +208,6 @@ body{margin:0;font:400 15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-s
       <div class="ln num-only" data-at=".58"><em id="tf"></em> still free.</div>
     </div>
     <div class="cue" id="cue"><span>Scroll</span><i></i></div>
-  </div>
-</section>
-
-<section class="s-loc" id="sloc">
-  <div class="stage">
-    <div class="loc-img" id="li"></div>
-    <div class="loc-wash"></div>
-    <div class="loc-t gut">
-      <div class="k rv">The address</div>
-      <h2 class="rv">On the main road, with the BRT at its door.</h2>
-      <div class="facts rv">
-        <div class="fact"><b>Karkhano</b><span>BRT station</span></div>
-        <div class="fact"><b>Main road</b><span>The market fronts it</span></div>
-        <div class="fact"><b>Industrial Estate</b><span>Across the road</span></div>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -453,9 +427,6 @@ function onScroll() {
     $('dk').style.opacity = Math.max(0, (p - 0.82) * 5.5);
     $('cue').style.opacity = p > 0.03 ? 0 : 1;
     document.querySelectorAll('.ln').forEach(function (l) { l.classList.toggle('on', p > +l.dataset.at && p < 0.9); });
-    var pl = prog($('sloc'));
-    $('li').style.transform = 'scale(' + (1.25 - pl * 0.25) + ')';
-    $('sloc').querySelectorAll('.rv').forEach(function (e, k) { e.classList.toggle('on', pl > 0.08 + k * 0.1); });
     var s2 = $('s2'), q = -s2.getBoundingClientRect().top / (s2.offsetHeight - innerHeight);
     want = Math.min(F.length - 1, Math.max(0, Math.floor(q * F.length)));
     ride();
