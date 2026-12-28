@@ -110,6 +110,7 @@ function answer(fn, args, sess) {
   const exe = BROWSERS.find(b => fs.existsSync(b));
   const br = await puppeteer.launch({ executablePath: exe, headless: 'new', args: ['--no-sandbox'] });
   const page = await br.newPage();
+  page.on('dialog', d => d.accept().catch(() => {}));   // the link asks before it is left (20261229); a test reload says yes
   await page.setViewport({ width: 390, height: 844 });
   const errs = [];
   page.on('pageerror', e => errs.push(e.message));
@@ -267,6 +268,7 @@ function answer(fn, args, sess) {
 
   step('a phone that will not save to localStorage (full, or switched off)');
   const p2 = await br.newPage();
+  p2.on('dialog', d => d.accept().catch(() => {}));
   await p2.setViewport({ width: 390, height: 844 });
   await p2.evaluateOnNewDocument(() => {
     const orig = Storage.prototype.setItem;
