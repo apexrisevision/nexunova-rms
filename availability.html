@@ -3178,13 +3178,19 @@ body.on-home .dh-av{background:rgba(255,255,255,.92);color:#16171a}
 #d3{position:fixed;inset:0;z-index:1000;background:#05070d}
 #d3 iframe{display:block;width:100%;height:100%;border:0}
 body.d3-on{overflow:hidden}
+/* THE TOUR (28-Dec-2026): the scrolling film of the building, over the page in a frame of its own (tour.html) */
+.dh-tour{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid rgba(255,255,255,.42);border-radius:12px;min-height:48px;padding:0 20px;
+  background:rgba(12,14,18,.38);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font-size:15px;font-weight:500;white-space:nowrap}
+.dh-tour:hover{background:rgba(12,14,18,.6)}
+#tour{position:fixed;inset:0;z-index:1000;background:#0b0c0e}
+#tour iframe{display:block;width:100%;height:100%;border:0}
 
 @media (max-width:560px){
   .dh-in{min-height:470px;padding-top:96px}
   .dh-img{background-image:url(/assets/awami/hero-night-m.jpg);background-position:58% center}
   .dh-act{flex-direction:column;align-items:stretch}
   #home .dh .sr{max-width:none;min-width:0}
-  .dh-3d{width:100%}
+  .dh-3d,.dh-tour{width:100%}
   body.on-home .hd-c{display:none}
 }
 @media (prefers-reduced-motion:reduce){ .dh-img{animation:none} .dh-live i{animation:none} }
@@ -3340,6 +3346,7 @@ body.d3-on{overflow:hidden}
                    placeholder="Find a unit, e.g. GF-12" aria-label="Search unit">
             <div id="res" hidden></div>
           </div>
+          <button type="button" class="dh-tour" id="dh-tour" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Take the tour</button>
           <button type="button" class="dh-3d" id="dh-3d" hidden>View in 3D</button>
         </div>
       </div>
@@ -5304,6 +5311,38 @@ window.addEventListener('message', function (e) {
   }
 });
 $('dh-3d').addEventListener('click', open3D);
+/* THE TOUR, opened the way the 3D building is: a frame over the page, a step in the browser's history so the phone's
+   Back closes it, and the payload this page already holds handed across, cut down to what the film shows: each floor's
+   code, name and counts, and for each unit only free or not, its area and (where the project shows prices) its value. */
+function tourData() {
+  return { show_price: !!P.show_price, area_unit: P.area_unit || 'sqft', floors: (P.floors || []).map(function (f, i) {
+    return { i: i, c: floorCode(f), label: f.floor_label, total: Number(f.total || 0), available: Number(f.available || 0),
+      units: (f.units || []).map(function (u) { return [u.s === 'available' ? 1 : 0, Number(u.a) || 0, P.show_price ? Number(u.v) || 0 : 0]; }) };
+  }) };
+}
+function sendTour() { var w = $('tour'), fr = w && w.querySelector('iframe'); if (fr && fr.contentWindow) fr.contentWindow.postMessage({ type: 'tour-data', tour: tourData() }, location.origin); }
+function openTour() {
+  if ($('tour')) return;
+  try { history.pushState({ tour: 1 }, ''); } catch (e) {}
+  var w = document.createElement('div'); w.id = 'tour';
+  w.innerHTML = '<iframe src="/tour.html?v=20261228a" title="The tour of Awami Market"></iframe>';
+  document.body.appendChild(w); document.body.classList.add('d3-on');
+  var v = $('dh-reel'); if (v) v.pause();
+}
+function closeTour() {
+  var w = $('tour'); if (!w) return; w.remove(); if (!$('d3')) document.body.classList.remove('d3-on');
+  var v = $('dh-reel'); if (v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+}
+function leaveTour() { var st = history.state || {}; closeTour(); if (st.tour) { try { history.back(); } catch (e) {} } }
+window.addEventListener('popstate', function (e) { if ($('tour') && !(e.state && e.state.tour)) closeTour(); });
+window.addEventListener('message', function (e) {
+  if (e.origin !== location.origin || !e.data || !$('tour')) return;
+  if (e.data.type === 'tour-ready') sendTour();
+  if (e.data.type === 'tour-close') leaveTour();
+  /* Reserve in the film opens that floor exactly as the floor list below does */
+  if (e.data.type === 'tour-reserve') { var fi = Number(e.data.floor); leaveTour(); if (P.floors && P.floors[fi]) openFloor(fi); }
+});
+$('dh-tour').addEventListener('click', openTour);
 $('dh-3dc').addEventListener('click', open3D);
 
 function renderHome() {
@@ -5450,7 +5489,8 @@ function renderHome() {
   $('dh').classList.toggle('dh-photo', aw);
   if (aw) { startFilm(); paintChips(); paintInside(); }
   $('ins').hidden = !aw; $('dh-more').hidden = !aw;
-  $('dh-3d').hidden = !aw; $('dh-3dc').hidden = !aw;
+  $('dh-3d').hidden = !aw; $('dh-3dc').hidden = !aw; $('dh-tour').hidden = !aw;
+  if ($('tour')) sendTour();
   $('dh-leg').hidden = false;
   loadMini();
   paintMe();
