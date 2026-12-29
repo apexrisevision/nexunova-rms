@@ -4043,84 +4043,73 @@ body.tl #home #nws.multi:not([hidden]){display:grid;grid-template-columns:minmax
 @media (prefers-reduced-motion:reduce){ .nws-f::before,.nws-s.on .nws-im,.nws-s.on .nws-c > *,.nws-live{animation:none} .nws-s{transition:opacity .3s} }
 @media (prefers-reduced-motion:reduce){ .dh-img{animation:none} .dh-live i{animation:none} }
 
-/* SCREEN ONE, REDESIGNED (29-Dec-2026). Rashid: "refine, re create, re design it sleek beautiful and creative". The film is let
-   through (one shade at the lower left where the words sit), the number gets the building's own meter, search, tour, 3D and
-   Reserve become one glass console, the three steps one quiet line, and a small cue says there is more below. Real footage only. */
-/* 1. let the footage breathe: one soft shade at the lower left where the words sit, the rest of the film open */
-body.tl .dh::before,body.tl .dh.dh-reelon::before{background:radial-gradient(130% 100% at 0% 100%,rgba(6,8,14,.88) 0%,rgba(6,8,14,.58) 34%,rgba(6,8,14,.16) 64%,rgba(6,8,14,0) 100%) !important}
-body.tl .dh::after{background:linear-gradient(180deg,rgba(11,12,14,.5) 0%,rgba(11,12,14,0) 20%,rgba(11,12,14,0) 66%,rgba(11,12,14,.55) 90%,var(--tl-page) 100%) !important}
-/* 2. the number, lighter, with the building's own meter under it */
-body.tl .dh-n b{font-weight:200;font-size:clamp(76px,9.4vw,140px)}
-body.tl .dh-n span{font-size:clamp(20px,2.2vw,28px)}
-body.tl .dh-l{font-size:15px}
-body.tl .dh-s{display:flex !important;align-items:center;gap:12px;max-width:440px;margin-top:14px;font-size:12px;letter-spacing:.02em;color:rgba(244,241,234,.7)}
-body.tl .dh-tr{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}
-body.tl .dh-tr i{height:100%;border-radius:4px;background:linear-gradient(90deg,#3d8bff,#9cc2ff);box-shadow:0 0 12px rgba(61,139,255,.9)}
-/* 3. one glass console: search, tour, 3D and Reserve in a single capsule */
-body.tl .dh-act{display:flex !important;flex-wrap:nowrap;align-items:center;gap:2px;margin-top:30px;padding:6px;max-width:780px;border-radius:999px;
-  background:rgba(14,16,24,.42);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);
-  border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 28px 60px -26px rgba(0,0,0,.85);transition:border-color .25s,box-shadow .25s}
-body.tl .dh-act:focus-within{border-color:rgba(91,150,255,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 4px rgba(61,139,255,.16),0 28px 60px -26px rgba(0,0,0,.85)}
-body.tl #home .dh .sr{order:1;flex:1;min-width:0;width:auto}
-body.tl #home .dh .sr input{height:48px;min-height:48px;background:transparent;border:0;box-shadow:none;font-size:15px}
-body.tl #home .dh .sr input:focus{border:0;outline:0}
-body.tl .dh-tour,body.tl .dh-3d{order:2;flex:none;width:auto;height:30px !important;min-height:30px !important;padding:0 16px;border:0 !important;border-left:1px solid rgba(255,255,255,.16) !important;border-radius:0 !important;
-  background:transparent !important;-webkit-backdrop-filter:none;backdrop-filter:none;color:#f4f1ea;font-size:14px;font-weight:450;gap:8px;display:inline-flex;align-items:center}
-body.tl .dh-3d{order:3}
-body.tl .dh-3d::before{content:"";width:15px;height:15px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4f1ea' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 2 3 7v10l9 5 9-5V7z'/%3E%3Cpath d='M3 7l9 5 9-5M12 12v10'/%3E%3C/svg%3E")}
-@media (hover:hover){ body.tl .dh-tour:hover,body.tl .dh-3d:hover{color:#9cc2ff;background:transparent !important} }
-body.tl .dh-res{order:4;flex:none;height:48px;min-height:48px;padding:0 24px;margin-left:6px;border-radius:999px;color:#fff;font-size:15px;font-weight:500;
-  background:linear-gradient(135deg,#3d8bff 0%,#2563eb 60%,#5b4bff 100%);box-shadow:0 10px 24px -10px rgba(37,99,235,.8),inset 0 1px 0 rgba(255,255,255,.25)}
-@media (hover:hover){ body.tl .dh-res:hover{background:linear-gradient(135deg,#5a9cff 0%,#2f6ff0 60%,#6a5cff 100%)} }
-/* 4. the three steps as one quiet line */
-body.tl .dh-steps{display:flex;align-items:center;gap:14px;margin-top:18px;max-width:none;border-top:0}
-body.tl .dh-steps div{flex:none;display:flex;align-items:center;gap:7px;padding:0;font-size:0;text-shadow:0 2px 10px rgba(0,0,0,.6)}
-body.tl .dh-steps em{display:inline;margin:0;font-size:10.5px;color:#7aa8ff}
-body.tl .dh-steps b{display:inline;font-size:13.5px;color:rgba(244,241,234,.86)}
-body.tl .dh-steps div:not(:last-child)::after{content:"";width:22px;height:1px;margin-left:7px;background:rgba(255,255,255,.3)}
-/* 5. a quiet cue to scroll */
-body.tl .dh-cue{position:absolute;z-index:4;left:50%;bottom:22px;width:22px;height:34px;margin-left:-11px;border-radius:12px;border:1.5px solid rgba(255,255,255,.45)}
-body.tl .dh-cue::after{content:"";position:absolute;left:50%;top:7px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:#fff;animation:dhCue 1.8s ease-in-out infinite}
-@keyframes dhCue{0%{opacity:0;transform:translateY(-2px)}40%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
+/* SCREEN ONE AS A GLASS CARD (29-Dec-2026). Rashid chose A of two remakes: the film runs clean across the screen and everything
+   that was laid on it sits in one floating card: the place, the greeting, AVAILABLE NOW with the count over the building's total,
+   the meter, the free count of each floor (a tap opens that floor), Reserve, search, the tour and 3D. Real footage only. */
+body.tl .dh::before,body.tl .dh.dh-reelon::before{background:linear-gradient(90deg,rgba(6,8,14,.42) 0%,rgba(6,8,14,.1) 45%,rgba(6,8,14,0) 70%) !important}
+body.tl .dh::after{background:linear-gradient(180deg,rgba(11,12,14,.55) 0%,rgba(11,12,14,0) 16%,rgba(11,12,14,0) 80%,var(--tl-page) 100%) !important}
+body.tl .dh-in{justify-content:flex-end;min-height:min(90vh,840px);padding-bottom:70px}
+body.tl .dh-card{width:430px;max-width:100%;padding:24px 24px 20px;border-radius:24px;background:rgba(12,14,20,.5);
+  -webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);border:1px solid rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 40px 90px -30px rgba(0,0,0,.85)}
+body.tl #home .hero::before{margin-bottom:12px;font-size:10.5px}
+body.tl .dh-k{font-size:13px}
+body.tl .dh-n{margin:12px 0 4px;gap:12px}
+body.tl .dh-n b{font-size:78px;font-weight:200;text-shadow:none}
+body.tl .dh-n span{font-size:17px}
+body.tl .dh-l{font-size:13px;margin:0}
+body.tl .dh-s{display:flex !important;gap:10px;margin-top:12px;font-size:11.5px;color:rgba(244,241,234,.65)}
+body.tl .dh-tr{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+body.tl .dh-tr i{height:100%;border-radius:4px;background:linear-gradient(90deg,#3d8bff,#9cc2ff);box-shadow:0 0 10px rgba(61,139,255,.9)}
+body.tl .dh-fls{display:grid;gap:5px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
+body.tl .dh-flt{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(244,241,234,.5);margin-bottom:4px}
+body.tl .dh-fls button{display:grid;grid-template-columns:30px 1fr 40px;align-items:center;gap:10px;height:20px;padding:0;border:0;background:none;color:#f4f1ea;cursor:pointer}
+body.tl .dh-fls em{font:500 11px/1 "DM Mono",ui-monospace,monospace;font-style:normal;color:rgba(244,241,234,.7);text-align:left}
+body.tl .dh-fls span{height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+body.tl .dh-fls span i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#2f6ff0,#7aa8ff)}
+body.tl .dh-fls b{font-weight:400;font-size:12.5px;text-align:right;font-variant-numeric:tabular-nums}
+@media (hover:hover){ body.tl .dh-fls button:hover em,body.tl .dh-fls button:hover b{color:#9cc2ff} }
+body.tl .dh-act{display:grid !important;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+body.tl #home .dh .sr{grid-column:1/-1;width:100%}
+body.tl #home .dh .sr input{height:46px;min-height:46px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font-size:14.5px}
+body.tl .dh-res{grid-column:1/-1;order:0;width:100%;height:48px;min-height:48px;border-radius:14px;color:#fff;font-size:15px;font-weight:500;
+  background:linear-gradient(135deg,#3d8bff 0%,#2563eb 60%,#5b4bff 100%);box-shadow:0 12px 26px -12px rgba(37,99,235,.9),inset 0 1px 0 rgba(255,255,255,.25)}
+body.tl .dh-tour,body.tl .dh-3d{width:100%;height:42px !important;min-height:42px !important;border-radius:12px !important;padding:0 10px;font-size:13.5px;
+  background:rgba(255,255,255,.07) !important;border:1px solid rgba(255,255,255,.1) !important;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.tl .dh-steps{display:none !important}
 @media (max-width:640px){
-  body.tl .dh-in{min-height:80svh}
-  body.tl .dh::before,body.tl .dh.dh-reelon::before{background:linear-gradient(180deg,rgba(6,8,14,.25) 0%,rgba(6,8,14,.2) 30%,rgba(6,8,14,.7) 62%,rgba(6,8,14,.92) 100%) !important}
-  body.tl .dh-n b{font-size:88px}
-  body.tl .dh-act{display:grid !important;grid-template-columns:1fr 1fr 1fr;gap:6px;border-radius:22px;margin-top:22px}
-  body.tl #home .dh .sr{grid-column:1/-1}
-  body.tl #home .dh .sr input{background:rgba(255,255,255,.06);border-radius:16px;height:46px;min-height:46px}
-  body.tl .dh-res{order:2;margin:0;height:44px;min-height:44px;padding:0 8px;border-radius:14px;font-size:13.5px;width:100%}
-  body.tl .dh-res i{display:none}
-  body.tl .dh-tour,body.tl .dh-3d{order:3;height:44px !important;min-height:44px !important;padding:0 8px;border-left:0 !important;border-radius:14px !important;justify-content:center;font-size:13.5px;background:rgba(255,255,255,.07) !important;width:100%}
-  body.tl .dh-3d{order:4}
-  body.tl .dh-steps{gap:8px;margin-top:14px;flex-wrap:nowrap}
-  body.tl .dh-steps b{font-size:11.5px}
-  body.tl .dh-steps em{font-size:9.5px}
-  body.tl .dh-steps div:not(:last-child)::after{width:10px;margin-left:4px}
-  body.tl .dh-cue{display:none}
+  body.tl .dh-in{min-height:84svh;padding:0 12px 40px}
+  body.tl .dh-card{width:100%;padding:18px 16px 16px;border-radius:22px}
+  body.tl .dh-n b{font-size:64px}
+  body.tl .dh-fls{grid-template-columns:repeat(7,1fr);gap:4px}
+  body.tl .dh-flt{grid-column:1/-1}
+  body.tl .dh-fls button{grid-template-columns:1fr;grid-template-rows:auto 34px auto;height:auto;gap:4px;justify-items:center}
+  body.tl .dh-fls em{font-size:10px}
+  body.tl .dh-fls span{width:10px;height:34px;display:flex;align-items:flex-end}
+  body.tl .dh-fls span i{width:100% !important;height:var(--h,50%)}
+  body.tl .dh-fls b{font-size:11px}
 }
-/* words readable on a bright frame, the right of the film still open */
-body.tl .dh::before,body.tl .dh.dh-reelon::before{background:
-  linear-gradient(90deg,rgba(6,8,14,.78) 0%,rgba(6,8,14,.55) 30%,rgba(6,8,14,.18) 55%,rgba(6,8,14,0) 72%),
-  radial-gradient(120% 90% at 0% 100%,rgba(6,8,14,.6) 0%,rgba(6,8,14,0) 60%) !important}
-body.tl .dh::after{background:linear-gradient(180deg,rgba(11,12,14,.62) 0%,rgba(11,12,14,0) 18%,rgba(11,12,14,0) 66%,rgba(11,12,14,.55) 90%,var(--tl-page) 100%) !important}
-body.tl .dh-k,body.tl .dh-n,body.tl .dh-l,body.tl .dh-s,body.tl #home .hero::before{text-shadow:0 2px 18px rgba(0,0,0,.65)}
-@media (max-width:640px){
-  body.tl .dh::before,body.tl .dh.dh-reelon::before{background:linear-gradient(180deg,rgba(6,8,14,.3) 0%,rgba(6,8,14,.25) 28%,rgba(6,8,14,.72) 60%,rgba(6,8,14,.94) 100%) !important}
-  body.tl .dh-act{grid-template-columns:1fr 1fr}
-  body.tl .dh-res{grid-column:1/-1}
-  body.tl .dh-tour,body.tl .dh-3d{grid-column:auto}
-}
-body.tl .dh::after{background:linear-gradient(180deg,rgba(11,12,14,.62) 0%,rgba(11,12,14,0) 18%,rgba(11,12,14,0) 56%,rgba(11,12,14,.5) 76%,rgba(11,12,14,.86) 90%,var(--tl-page) 100%) !important}
-/* the fade into the page starts under the steps, so in Light the words never sit on the cream */
-body.tl .dh-in{padding-bottom:100px}
-body.tl .dh::after{background:linear-gradient(180deg,rgba(11,12,14,.62) 0%,rgba(11,12,14,0) 18%,rgba(11,12,14,0) 52%,rgba(11,12,14,.55) 72%,rgba(11,12,14,.9) 88%,var(--tl-page) 100%) !important}
-body.tl .dh-cue{bottom:30px}
-:root:not([data-theme="dark"]) body.tl .dh-cue{border-color:rgba(22,23,26,.4)}
-:root:not([data-theme="dark"]) body.tl .dh-cue::after{background:#16171a}
-@media (max-width:640px){ body.tl .dh-in{padding-bottom:84px} }
-@media (prefers-reduced-motion:reduce){ body.tl .dh-cue::after{animation:none} }
-body.tl .dh.dh-reelon .dh-cue,body.tl .dh .dh-cue{pointer-events:none}
+/* the console's own capsule from the live design is undone inside the card */
+body.tl .dh-act{padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;max-width:none}
+body.tl .dh-act:focus-within{box-shadow:none}
+body.tl #home .dh .sr input:focus{border-color:rgba(91,150,255,.7)}
+/* THE FIGURE, REDONE: a live label above, the count with its total beside it, one plain line under */
+body.tl .dh-fig-k{display:flex;align-items:center;gap:8px;margin-top:18px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(244,241,234,.72)}
+.dh-fig-k i{width:7px;height:7px;border-radius:50%;background:#3d8bff;box-shadow:0 0 0 0 rgba(61,139,255,.6);animation:figPulse 2s ease-out infinite}
+@keyframes figPulse{0%{box-shadow:0 0 0 0 rgba(61,139,255,.6)}100%{box-shadow:0 0 0 9px rgba(61,139,255,0)}}
+body.tl .dh-n{flex-direction:row !important;align-items:baseline !important;gap:10px !important;margin:6px 0 2px !important}
+body.tl .dh-n b{font-size:68px;font-weight:300;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}
+body.tl .dh-n span{font-size:22px;font-weight:300;letter-spacing:-.01em;text-transform:none;color:rgba(244,241,234,.5)}
+.dh-n span em{font-style:normal;margin-right:8px;color:rgba(244,241,234,.3)}
+body.tl .dh-l{font-size:13px;color:rgba(244,241,234,.66)}
+@media (max-width:640px){ body.tl .dh-n b{font-size:60px} }
+.dh-fls{display:none}
+body.tl .dh-fls{display:grid}
+body.tl .dh-3d{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+body.tl .dh-3d::before{content:"";width:15px;height:15px;flex:none;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23f4f1ea%27 stroke-width=%271.8%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M12 2 3 7v10l9 5 9-5V7z%27/%3E%3Cpath d=%27M3 7l9 5 9-5M12 12v10%27/%3E%3C/svg%3E")}
+@media (prefers-reduced-motion:reduce){ .dh-fig-k i{animation:none} }
+body.tl .dh-cue{bottom:22px}
+@media (max-width:640px){ body.tl .dh-cue{display:none} }
 </style>
 </head>
 <body>
@@ -4269,7 +4258,9 @@ body.tl .dh.dh-reelon .dh-cue,body.tl .dh .dh-cue{pointer-events:none}
       <div class="dh-dots" id="dh-dots"></div>
       <i class="dh-cue" aria-hidden="true"></i>
       <div class="dh-in">
+        <div class="dh-card">
         <div class="hero" id="hero"></div>
+        <div class="dh-fls" id="dh-fls"></div>
         <div class="dh-act">
           <button type="button" class="dh-res" id="dh-res" hidden>Reserve a unit <i aria-hidden="true">↓</i></button>
           <div class="sr">
@@ -4282,6 +4273,7 @@ body.tl .dh.dh-reelon .dh-cue,body.tl .dh .dh-cue{pointer-events:none}
           <button type="button" class="dh-3d" id="dh-3d" hidden>View in 3D</button>
         </div>
         <div class="dh-steps" id="dh-steps" hidden><div><em>01</em><b>Pick a floor</b>see what is free</div><div><em>02</em><b>Tap a blue unit</b>its size and price</div><div><em>03</em><b>Hold it</b>the office confirms</div></div>
+        </div>
       </div>
     </div>
     <!-- the old news band: its numbers are all on the photo now, so it stays hidden -->
@@ -7281,6 +7273,11 @@ function renderHome() {
      index, so everything that opens a floor by number is untouched. */
   }).reverse().join('');
   if (typeof TL_IO !== 'undefined' && TL_IO) setTimeout(tlReveal, 0);
+  if ($('dh-fls')) $('dh-fls').innerHTML = '<div class="dh-flt">Free on each floor</div>' + (P.floors || []).map(function (f, i) {
+    var n = Number(f.available || 0), t = Number(f.total || 0), w = t ? n * 100 / t : 0;
+    return '<button type="button" data-f="' + i + '" aria-label="' + esc(f.floor_label) + ': ' + n + ' free"><em>' + esc(floorCode(f)) + '</em>' +
+      '<span><i style="width:' + w.toFixed(1) + '%;--h:' + (t ? Math.max(6, w) : 0).toFixed(1) + '%"></i></span><b>' + n + '</b></button>';
+  }).reverse().join('');
   /* THE DELAY FOLLOWS THE EYE, NOT THE REGISTER. Each row carries its own
      index for the stagger, and the register hands the floors up from the
      ground while the building is drawn down from the top — so the numbers are
@@ -7959,8 +7956,9 @@ function paintHero(av, tot) {
   $('hero').innerHTML =
     '<div class="dh-k"><span>' + (hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening') +
       (first ? ', ' + esc(first) : '') + '</span><span class="dh-live"><i class="dh-ring" id="dh-ring"></i><span class="hd-u" id="upd"></span></span></div>' +
-    '<div class="dh-n"><b class="num hero-n" id="dh-cnt" data-to="' + av + '">' + num0(LAST_AV == null ? av : LAST_AV) + '</b><span>units available</span></div>' +
-    '<div class="dh-l">of ' + num0(tot) + ' in the building</div>' +
+    '<div class="dh-fig-k"><i></i>Available now</div>' +
+    '<div class="dh-n"><b class="num hero-n" id="dh-cnt" data-to="' + av + '">' + num0(LAST_AV == null ? av : LAST_AV) + '</b><span><em>/</em>' + num0(tot) + '</span></div>' +
+    '<div class="dh-l">units free to reserve right now</div>' +
     '<div class="dh-s"><span>' + pct + '% open</span><span class="dh-tr"><i style="width:' + fw.toFixed(1) + '%"></i></span>' +
       '<span>' + (Math.round((100 - pct) * 10) / 10) + '% booked</span></div>';
   $('mix').innerHTML = segs.map(function (s, i) {
@@ -9270,6 +9268,10 @@ $('res').addEventListener('click', function (e) {
 /* ONE TAP. A picker briefly stood between a reader and a floor — pick, then
    open — and Rashid took it out: nothing on this screen is behind a tap now,
    so the tap is spent walking in. */
+if ($('dh-fls')) $('dh-fls').addEventListener('click', function (e) {
+  var b = e.target.closest('button[data-f]'); if (!b) return;
+  openFloor(Number(b.getAttribute('data-f')));
+});
 $('floors').addEventListener('click', function (e) {
   var b = e.target.closest('button[data-f]'); if (!b) return;
   openFloor(Number(b.getAttribute('data-f')));

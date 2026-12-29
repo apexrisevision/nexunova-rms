@@ -69,8 +69,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await page.goto(BASE + '/availability.html', { waitUntil: 'domcontentloaded' });
     await page.evaluate((th) => { try { localStorage.setItem('avail.sess', 'zz-session'); if (th) localStorage.setItem('avail.theme', th); else localStorage.removeItem('avail.theme'); } catch (e) {} }, process.env.THEME || '');
     await page.goto(BASE + '/a/' + LINK, { waitUntil: 'networkidle2' }); await sleep(4000);
-    if (process.env.MOCK && process.env.MOCKCSS) { await page.addStyleTag({ content: fs.readFileSync(process.env.MOCKCSS, 'utf8') }); await page.evaluate((m) => { document.body.classList.add('mk-' + m); if (m === 'h' && !document.querySelector('.mk-cue')) { const c = document.createElement('i'); c.className = 'mk-cue'; document.getElementById('dh').appendChild(c); } }, process.env.MOCK); await sleep(300); }
+    if (process.env.MOCK && process.env.MOCKCSS) { await page.addStyleTag({ content: fs.readFileSync(process.env.MOCKCSS, 'utf8') }); await page.evaluate((m) => { document.body.classList.add('mk-' + m); if (false) { const c = document.createElement('i'); c.className = 'mk-cue'; document.getElementById('dh').appendChild(c); } }, process.env.MOCK); if (process.env.MOCKJS) await page.evaluate(fs.readFileSync(process.env.MOCKJS, 'utf8')); await sleep(300); }
     await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-top.png') });
+    if (process.env.FLSTEST) { await page.click('#dh-fls button[data-f]'); await sleep(1500); console.log('FLSTEST', tag, await page.evaluate(() => ({ floorOpen: !!document.getElementById('floor') && !document.getElementById('floor').hidden, homeHidden: document.getElementById('home').hidden, rows: document.querySelectorAll('#dh-fls button').length }))); await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-flsgo.png') }); await page.goBack().catch(() => {}); await sleep(1500); }
     if (process.env.BUILDTEST) {
       global.__ETAG = '"v1"'; await page.evaluate(() => { BUILD.tag = null; BUILD.at = 0; return buildCheck(false); }); await sleep(300);
       const t0 = await page.evaluate(() => BUILD.tag);
