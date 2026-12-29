@@ -3377,7 +3377,8 @@ body.tl-rv .tlr:not(.tl-in){opacity:0;transform:translateY(22px)}
 body.tl-rv .tlr.tl-fl:not(.tl-in){transform:translateX(-70px)}
 body.tl-rv .tlr.tl-fr:not(.tl-in){transform:translateX(70px)}
 @media (max-width:640px){ body.tl-rv .tlr.tl-fl:not(.tl-in){transform:translateX(-40px)} body.tl-rv .tlr.tl-fr:not(.tl-in){transform:translateX(40px)} }
-body.tl.tl-rv #home{overflow-x:clip}
+/* the clip sits on the page edge, not on #home: the photo at the top runs past #home to the screen edges and was being cut (Rashid, 29-Dec-2026) */
+html:has(body.tl.tl-rv){overflow-x:clip}
 body.tl-rv #home .fl > button.tlr:not(.tl-done),body.tl-rv #home .dh-side > .tlr:not(.tl-done){transition:opacity .9s cubic-bezier(.2,.7,.2,1) var(--d,0ms),transform .9s cubic-bezier(.2,.7,.2,1) var(--d,0ms)}
 @media (max-width:560px){
   body.tl #home .fl button{grid-template-columns:84px minmax(0,1fr);grid-template-rows:auto auto;gap:6px 12px;padding:10px}
