@@ -3374,6 +3374,11 @@ body.tl .ins-c::after{background:linear-gradient(180deg,rgba(11,12,14,0) 45%,rgb
 /* rising into view, the first time only */
 body.tl-rv .tlr{transition:opacity .9s cubic-bezier(.2,.7,.2,1) var(--d,0ms),transform .9s cubic-bezier(.2,.7,.2,1) var(--d,0ms)}
 body.tl-rv .tlr:not(.tl-in){opacity:0;transform:translateY(22px)}
+body.tl-rv .tlr.tl-fl:not(.tl-in){transform:translateX(-70px)}
+body.tl-rv .tlr.tl-fr:not(.tl-in){transform:translateX(70px)}
+@media (max-width:640px){ body.tl-rv .tlr.tl-fl:not(.tl-in){transform:translateX(-40px)} body.tl-rv .tlr.tl-fr:not(.tl-in){transform:translateX(40px)} }
+body.tl.tl-rv #home{overflow-x:clip}
+body.tl-rv #home .fl > button.tlr:not(.tl-done),body.tl-rv #home .dh-side > .tlr:not(.tl-done){transition:opacity .9s cubic-bezier(.2,.7,.2,1) var(--d,0ms),transform .9s cubic-bezier(.2,.7,.2,1) var(--d,0ms)}
 @media (max-width:560px){
   body.tl #home .fl button{grid-template-columns:84px minmax(0,1fr);grid-template-rows:auto auto;gap:6px 12px;padding:10px}
   body.tl #home .fl .fth{width:84px;height:84px;grid-row:span 2}
@@ -6076,15 +6081,27 @@ function floorThumb(f, n, t) {
 }
 /* THINGS RISE INTO VIEW, ONCE. The first time screen one is drawn its rows, panels and cards are marked and rise as
    they come on screen; the minute's re-readings redraw the rows unmarked, so nothing moves under the reader again. */
-var TL_RV = false;
+var TL_IO = null, TL_SEEN = {};
 function tlReveal() {
-  if (TL_RV || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var els = document.querySelectorAll('#home .dh-rh, #home .fl > button, #home .dh-side > *, #home .ins .sec');
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var els = [].filter.call(document.querySelectorAll('#home .dh-rh, #home .fl > button, #home .dh-side > *, #home .ins .sec, #home .ins-row, #home .qa'),
+    function (e) { return !e.classList.contains('tlr'); });
   if (!els.length) return;
-  TL_RV = true;
-  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('tl-in'); io.unobserve(e.target); } }); }, { threshold: 0.12 });
-  [].forEach.call(els, function (e, k) { e.classList.add('tlr'); e.style.setProperty('--d', (k % 7) * 60 + 'ms'); io.observe(e); });
-  document.body.classList.add('tl-rv');
+  if (!TL_IO) {
+    TL_IO = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('tl-in'); (function (t) { setTimeout(function () { t.classList.add('tl-done'); }, 1500); })(e.target); if (e.target.dataset.tk) TL_SEEN[e.target.dataset.tk] = 1; TL_IO.unobserve(e.target); } }); }, { threshold: 0.12 });
+    document.body.classList.add('tl-rv');
+  }
+  /* Rashid, 29-Dec-2026: 'neeche scroll karnay pe kuch cheezain right se kuch left se aayen'. Headings and the main column come in
+     from the left, the side column from the right, and the floors take turns, one from each side. The floor list is drawn again
+     when the building changes, so this runs again for the new rows; a floor that has already come in once stays put. */
+  var fi = 0;
+  els.forEach(function (e, k) {
+    var fl = e.parentNode && e.parentNode.classList.contains('fl');
+    var side = fl ? (fi % 2 ? 'tl-fr' : 'tl-fl') : (e.closest('.dh-side') || e.classList.contains('ins-row')) ? 'tl-fr' : 'tl-fl';
+    if (fl) { e.dataset.tk = 'f' + fi; fi++; }
+    e.classList.add('tlr', side); e.style.setProperty('--d', (k % 7) * 60 + 'ms');
+    if (e.dataset.tk && TL_SEEN[e.dataset.tk]) e.classList.add('tl-in'); else TL_IO.observe(e);
+  });
 }
 /* ── NEWS, EVENTS AND NOTICES (20261228b) ─────────────────────────────────────────────
    Rashid, 28-Dec-2026: "upcoming events aur news ya notification banao jis mai sab ko notification ya news ya
@@ -7124,6 +7141,7 @@ function renderHome() {
      Only the drawing is reversed: data-f still carries each floor's own
      index, so everything that opens a floor by number is untouched. */
   }).reverse().join('');
+  if (typeof TL_IO !== 'undefined' && TL_IO) setTimeout(tlReveal, 0);
   /* THE DELAY FOLLOWS THE EYE, NOT THE REGISTER. Each row carries its own
      index for the stagger, and the register hands the floors up from the
      ground while the building is drawn down from the top — so the numbers are

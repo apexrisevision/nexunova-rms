@@ -69,6 +69,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await page.evaluate((th) => { try { localStorage.setItem('avail.sess', 'zz-session'); if (th) localStorage.setItem('avail.theme', th); else localStorage.removeItem('avail.theme'); } catch (e) {} }, process.env.THEME || '');
     await page.goto(BASE + '/a/' + LINK, { waitUntil: 'networkidle2' }); await sleep(4000);
     await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-top.png') });
+    if (process.env.SLIDE) {
+      console.log('PRE', tag, await page.evaluate(() => [...document.querySelectorAll('.fl > button')].slice(0,3).map(e => e.className).join(' | ')));
+      await page.evaluate(() => document.querySelector('.dh-rh').scrollIntoView({ block: 'start' })); await sleep(200);
+      console.log('MID', tag, await page.evaluate(() => [...document.querySelectorAll('.fl > button')].slice(0,3).map(e => getComputedStyle(e).transform + ' ' + getComputedStyle(e).opacity).join(' | ')));
+      await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-slide1.png') }); await sleep(1600);
+      console.log('SLIDE', tag, await page.evaluate(() => { const b = [...document.querySelectorAll('.fl > button')].slice(0, 4).map(e => e.classList.contains('tl-fl') ? 'L' : 'R').join(''); const sd = [...document.querySelectorAll('.dh-side > .tlr')].every(e => e.classList.contains('tl-fr')); return b + ' fl-tlr:' + document.querySelectorAll('.fl > .tlr').length + ' side-right:' + sd + ' scrollX:' + (document.documentElement.scrollWidth > innerWidth); }));
+      await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-slide2.png') });
+      await page.evaluate(() => scrollTo(0, 0)); await sleep(400);
+    }
     await page.evaluate(() => document.querySelectorAll('.tlr').forEach(e => e.classList.add('tl-in'))); await sleep(1000);
     await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-full.png'), fullPage: true });
     await page.evaluate(() => document.querySelector('.dh-rh').scrollIntoView()); await sleep(800);
