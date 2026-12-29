@@ -18,7 +18,9 @@ const UPD_SAMPLE = { success: true, can_post: true, unread: 2, items: [
   { id: 's3', kind: 'notice', title: 'Office closed on 1 January', body: '', created_at: D(-1.2), by: 'Rashid Manzoor', new: false },
   { id: 's4', kind: 'news', title: 'New renders of the market atrium', body: '', created_at: D(-4), by: 'Rashid Manzoor', new: false } ] };
 const H = n => new Date(Date.now() - n * 3600000).toISOString();
-const NF_SAMPLE = { success: true, unread: 3, items: [
+const NF_SAMPLE = { success: true, unread: 4, items: [
+  { type: 'request', id: 'r1', at: H(0.05), new: true, unread: true, request_id: 'rq-1', unit: '5F-548', floor: 'Fifth Floor', rkind: 'new', days: 3, ask: 'V.Hold', by: 'Waqar Ahmed', state: 'pending' },
+  { type: 'request', id: 'r2', at: H(3), new: false, unread: false, request_id: 'rq-2', unit: 'GF-112', floor: 'Ground Floor', rkind: 'new', days: 1, ask: 'Reserved', by: 'Syed Jamshed', state: 'approved' },
   { type: 'comment', id: 'n1', at: H(0.15), new: true, unread: true, update_id: 's1', comment_id: 'c2', by: 'Naseer Khan', office: false, snippet: 'Inshallah, bringing two clients with family.', title: UPD_SAMPLE.items[0].title },
   { type: 'unit', id: 'n2', at: H(0.3), new: true, unread: true, unit: 'LG-24', floor: 'Lower Ground', area: 171.99, area_unit: 'sqft', utype: 'Retail Shop', from: 'Reserved', to: 'Sold', free: false },
   { type: 'unit', id: 'n3', at: H(1.2), new: true, unread: true, unit: 'LG-147', floor: 'Lower Ground', area: 257.27, area_unit: 'sqft', utype: 'Retail Shop', from: 'Available', to: 'Reserved', free: false },
@@ -87,6 +89,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       await page.evaluate(() => { const t = document.getElementById('upd-toast'); if (t) t.remove(); scrollTo(0, 0); }); await sleep(300);
       await page.click('#lk-bell'); await sleep(900);
       await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-bell.png') });
+      if (process.env.REQSHOT) { await page.click('[data-nf=r1]'); await sleep(1500); await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-desk.png') });
+        await page.evaluate(() => { document.getElementById('dk-gate').hidden = true; document.getElementById('app-body').innerHTML = '<div style="height:900px"></div><div class="rq-c" data-r="rq-0,rq-1" style="padding:20px;border:1px solid #444;border-radius:11px;color:#fff">5F-548 · Waqar Ahmed · V.Hold 3 days</div><div style="height:900px"></div>'; }); await sleep(1500);
+        console.log('FOCUSTEST', tag, await page.evaluate(() => { const c = document.querySelector('.rq-c'); const r = c.getBoundingClientRect(); return c.classList.contains('rq-focus') && r.top > 0 && r.bottom < innerHeight; }));
+        await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-focus.png') });
+        await page.evaluate(() => shutDesk()); await sleep(600); await page.click('#lk-bell'); await sleep(900); }
       await page.click('[data-nf=n2]'); await sleep(700);
       await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-unit.png') });
       await page.evaluate(() => closeUnitNote()); await sleep(1200);
