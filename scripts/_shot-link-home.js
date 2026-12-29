@@ -52,7 +52,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       const m = req.url().match(/supabase\.co\/rest\/v1\/rpc\/([a-z_]+)/);
       if (m) {
         if (req.method() === 'OPTIONS') return req.respond({ status: 200, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' } });
-        const fn = m[1], out = fn === 'link_auth_state'
+        const fn = m[1]; global.NCOUNT = global.NCOUNT || {}; global.NCOUNT[fn] = (global.NCOUNT[fn] || 0) + 1;
+        const out = fn === 'link_auth_state'
           ? { success: true, mode: 'required', company: 'Awami Market', signed_in: true, status: 'approved', name: 'Test Approver', phone: '03001112233', approver: true, pending: 0 }
           : fn === 'get_public_availability' ? payload
           : fn === 'link_updates_list' && process.env.UPD ? UPD_SAMPLE
@@ -111,6 +112,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       await back(); await sleep(400); const a4 = await st();
       await back(); const a5 = await st(); await back(); const a6 = await st();
       console.log('BACKTEST', tag, JSON.stringify({ floorOpen: a1.vask && !a1.home, back1Home: a2.home && !a2.vask, artOpen: a3.art, back2Closed: !a4.art && a4.home, stillHere: a5.home && a6.home && a6.url === u0 }));
+    }
+    if (process.env.LIVETEST) {
+      const c0 = (global.NCOUNT || {}).link_notifs || 0; await sleep(45000); const c1 = (global.NCOUNT || {}).link_notifs || 0;
+      await page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: false, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }); await sleep(800);
+      const c2 = (global.NCOUNT || {}).link_notifs || 0;
+      console.log('LIVETEST', tag, JSON.stringify({ readsIn45s: c1 - c0, onComeBack: c2 - c1 }));
     }
     console.log(tag, errs.length ? errs : 'no errors');
     await page.close();

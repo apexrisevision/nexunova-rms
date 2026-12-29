@@ -6472,7 +6472,24 @@ function paintNotifs() {
   var any = NF.items.some(function (n) { return n.unread; });
   $('nfp-mark').hidden = !any;
 }
+/* THE BELL AND THE NEWS KEEP THEMSELVES FRESH (29-Dec-2026). Rashid: "new notification k liye app ko band karke open
+   karna parta hai ... Fix this issue k app ko band karnay ki zaroorat na ho". They used to ride on the page's two-minute
+   re-read, and not at all while the phone had the app in the background. Now they have a beat of their own: every 20
+   seconds while the page is on screen, and at once whenever it comes back (app reopened from the background, tab
+   shown again, window focused, network back). Opening the bell reads it fresh too. */
+var LIVE_T = null, LIVE_AT = 0;
+function liveBeat(now) {
+  clearTimeout(LIVE_T);
+  if (!document.body.classList.contains("tl") || !LINK) return;
+  if (now !== false && !document.hidden && Date.now() - LIVE_AT > 4000) { LIVE_AT = Date.now(); loadNotifs(true); loadUpdates(true); }
+  LIVE_T = setTimeout(function () { liveBeat(); }, 20000);
+}
+document.addEventListener("visibilitychange", function () { if (!document.hidden) liveBeat(); });
+addEventListener("focus", function () { liveBeat(); });
+addEventListener("pageshow", function () { liveBeat(); });
+addEventListener("online", function () { liveBeat(); });
 async function openNotifs() {
+  loadNotifs(true);
   var p = $('nfp');
   if (!p) {
     p = document.createElement('div'); p.id = 'nfp'; p.className = 'nfp';
@@ -7081,7 +7098,7 @@ function renderHome() {
   if (aw) { startFilm(); paintChips(); paintInside(); }
   $('ins').hidden = !aw; $('dh-more').hidden = !aw;
   $('dh-3d').hidden = !aw; $('dh-3dc').hidden = !aw; $('dh-tour').hidden = !aw; $('dh-res').hidden = !aw; $('dh-steps').hidden = !aw;
-  document.body.classList.toggle('tl', aw); if (aw) { tlTheme(); tlFont(); setTimeout(hdrPlace, 30); lkBackArm(); setTimeout(tlReveal, 60); loadUpdates(); loadNotifs(); }
+  document.body.classList.toggle('tl', aw); if (aw) { tlTheme(); tlFont(); setTimeout(hdrPlace, 30); lkBackArm(); setTimeout(tlReveal, 60); loadUpdates(); loadNotifs(); if (!LIVE_T) liveBeat(false); }
   if ($('tour')) sendTour();
   $('dh-leg').hidden = false;
   loadMini();
