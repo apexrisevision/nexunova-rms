@@ -68,6 +68,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await page.goto(BASE + '/availability.html', { waitUntil: 'domcontentloaded' });
     await page.evaluate((th) => { try { localStorage.setItem('avail.sess', 'zz-session'); if (th) localStorage.setItem('avail.theme', th); else localStorage.removeItem('avail.theme'); } catch (e) {} }, process.env.THEME || '');
     await page.goto(BASE + '/a/' + LINK, { waitUntil: 'networkidle2' }); await sleep(4000);
+    if (process.env.MOCK && process.env.MOCKCSS) { await page.addStyleTag({ content: fs.readFileSync(process.env.MOCKCSS, 'utf8') }); await page.evaluate((m) => document.body.classList.add('mk-' + m), process.env.MOCK); await sleep(300); }
     await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-top.png') });
     if (process.env.SLIDE) {
       console.log('PRE', tag, await page.evaluate(() => [...document.querySelectorAll('.fl > button')].slice(0,3).map(e => e.className).join(' | ')));
@@ -81,6 +82,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await page.evaluate(() => document.querySelectorAll('.tlr').forEach(e => e.classList.add('tl-in'))); await sleep(1000);
     await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-full.png'), fullPage: true });
     await page.evaluate(() => document.querySelector('.dh-rh').scrollIntoView()); await sleep(800);
+    if (process.env.HOVER) { await page.hover('.fl > button:nth-child(2)'); await sleep(450); }
     await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-floors.png') });
     await page.evaluate(() => scrollBy(0, 900)); await sleep(900);
     await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-fab.png') });

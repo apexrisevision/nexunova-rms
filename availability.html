@@ -3788,6 +3788,29 @@ body.tl #home .fl button.empty .fgo{background:rgb(var(--tl-c) / .1);color:var(-
   body.tl #home .fl .fmap{height:28px}
   body.tl #home .fl .fgo{grid-column:2;justify-self:start;height:32px;padding:0 14px;font-size:12.5px}
 }
+/* THE FLOOR LIST, POLISHED (29-Dec-2026). Rashid kept the tight list with its small pictures: "isi ko mazeed khobsorat kar saktay ho".
+   A lifted picture with a glowing free line, the floor code on a glass chip, the rate in a pill, a glowing dot before the
+   free count, a framed map strip, a hairline of light on top, and on desktop a soft sweep of light and a nudge of the arrow. */
+body.tl #home .fl button{position:relative;overflow:hidden;isolation:isolate}
+body.tl #home .fl button::after{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent)}
+body.tl #home .fl button::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(105deg,transparent 35%,rgba(140,180,255,.10) 48%,transparent 62%);transform:translateX(-110%);transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+@media (hover:hover){ body.tl #home .fl button:hover::before{transform:translateX(110%)} }
+body.tl #home .fl .fth{border-radius:10px;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 8px 18px -6px rgba(0,0,0,.55)}
+body.tl #home .fl .fth::after{background:linear-gradient(180deg,rgba(11,12,14,0) 45%,rgba(11,12,14,.7))}
+body.tl #home .fl .fth b{left:6px;bottom:7px;padding:3px 6px;border-radius:6px;font-size:10.5px;background:rgba(11,12,14,.5);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+body.tl #home .fl .fth i{height:3px;border-radius:0 3px 3px 0;box-shadow:0 0 10px rgba(61,139,255,.8)}
+body.tl #home .fl .fp{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;letter-spacing:.01em;
+  background:rgb(var(--tl-c) / .06);box-shadow:inset 0 0 0 1px rgb(var(--tl-c) / .09)}
+body.tl #home .fl .fc::before{content:"";display:inline-block;width:6px;height:6px;margin:0 6px 1px 2px;border-radius:50%;background:#3d8bff;box-shadow:0 0 8px rgba(61,139,255,.9)}
+body.tl #home .fl button.empty .fc::before{background:rgb(var(--tl-c) / .3);box-shadow:none}
+body.tl #home .fl .fmap{background:rgb(var(--tl-c) / .035);box-shadow:inset 0 0 0 1px rgb(var(--tl-c) / .07);border-radius:7px}
+body.tl #home .fl .fgo i{display:inline-block;transition:transform .25s}
+@media (hover:hover){ body.tl #home .fl button:hover .fgo i{transform:translateX(3px)} }
+:root:not([data-theme="dark"]) body.tl #home .fl button::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent)}
+:root:not([data-theme="dark"]) body.tl #home .fl button::before{background:linear-gradient(105deg,transparent 35%,rgba(37,99,235,.07) 48%,transparent 62%)}
 /* THE FLOOR PICKER IN GLASS (29-Dec-2026). Rashid: "osay glassy look do ... enhance the appearance". Frosted glass over the
    page (blur and a little saturation), a light edge on top, a soft blue glow from the bar below; each floor a pane of its
    own with a bigger picture, the count in the bar's blue. Light and Dark each have their own glass. */
