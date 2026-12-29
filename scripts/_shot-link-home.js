@@ -51,6 +51,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await page.setViewport({ width: W, height: H });
     await page.setRequestInterception(true);
     page.on('request', req => {
+      if (req.method() === 'HEAD' && /availability\.html/.test(req.url())) return req.respond({ status: 200, headers: { etag: global.__ETAG || '"v1"' }, body: '' });
       const m = req.url().match(/supabase\.co\/rest\/v1\/rpc\/([a-z_]+)/);
       if (m) {
         if (req.method() === 'OPTIONS') return req.respond({ status: 200, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' } });
@@ -70,6 +71,19 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await page.goto(BASE + '/a/' + LINK, { waitUntil: 'networkidle2' }); await sleep(4000);
     if (process.env.MOCK && process.env.MOCKCSS) { await page.addStyleTag({ content: fs.readFileSync(process.env.MOCKCSS, 'utf8') }); await page.evaluate((m) => { document.body.classList.add('mk-' + m); if (m === 'h' && !document.querySelector('.mk-cue')) { const c = document.createElement('i'); c.className = 'mk-cue'; document.getElementById('dh').appendChild(c); } }, process.env.MOCK); await sleep(300); }
     await page.screenshot({ path: path.join(SHOTS, TAG + '-' + tag + '-top.png') });
+    if (process.env.BUILDTEST) {
+      global.__ETAG = '"v1"'; await page.evaluate(() => { BUILD.tag = null; BUILD.at = 0; return buildCheck(false); }); await sleep(300);
+      const t0 = await page.evaluate(() => BUILD.tag);
+      global.__ETAG = '"v2"';
+      await page.evaluate(() => openNotifs()); await sleep(600);
+      await page.evaluate(() => { BUILD.at = 0; BUILD.idle = 0; return buildCheck(false); }); await sleep(1500);
+      const busyHeld = await page.evaluate(() => ({ stale: BUILD.stale, still: !!document.getElementById('nfp') && !document.getElementById('nfp').hidden }));
+      await page.evaluate(() => { window.__mark = 1; closeNotifs(); BUILD.idle = 0; }); await sleep(800);
+      const nav = page.waitForNavigation({ timeout: 9000 }).then(() => true).catch(() => false);
+      const reloaded = await nav; const markGone = await page.evaluate(() => window.__mark === undefined).catch(() => 'n/a');
+      console.log('BUILDTEST', tag, JSON.stringify({ t0, busyHeld, reloaded, markGone }));
+      await sleep(4000);
+    }
     if (process.env.DHM && tag === 'desktop') { const px = await page.evaluate(async () => { const c = document.createElement('canvas'); return 1; }); await page.screenshot({ path: path.join(SHOTS, TAG + '-crop.png'), clip: { x: 1100, y: 700, width: 300, height: 100 } }); }
     if (process.env.DHM) console.log('DHM', tag, await page.evaluate(() => { const d = document.getElementById('dh'); const r = d.getBoundingClientRect(); const v = document.getElementById('dh-reel'); const out = { dh: Math.round(r.bottom), reel: v ? Math.round(v.getBoundingClientRect().bottom) : null, reelon: d.classList.contains('dh-reelon') }; const el = document.elementFromPoint(1300, 780); out.at780 = el ? (el.id || el.className) : ''; const a = getComputedStyle(d, '::after'); out.after = a.backgroundImage.slice(0, 160) + ' z=' + a.zIndex; out.page = getComputedStyle(d).getPropertyValue('--tl-page'); return JSON.stringify(out); }));
     if (process.env.SLIDE) {

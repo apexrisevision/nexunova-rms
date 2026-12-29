@@ -6696,6 +6696,42 @@ document.addEventListener("visibilitychange", function () { if (!document.hidden
 addEventListener("focus", function () { liveBeat(); });
 addEventListener("pageshow", function () { liveBeat(); });
 addEventListener("online", function () { liveBeat(); });
+/* A NEW DESIGN REACHES AN OPEN LINK BY ITSELF (29-Dec-2026). Rashid: "khud reload wala intezam bana do". The link is kept open
+   for hours (Back and the cross no longer leave it) and the live beat only refreshes data, so a pushed design never arrived
+   until someone closed and reopened it. The page now asks the server, quietly, for the fingerprint (ETag) of this very file:
+   once at start, every two minutes, and whenever the app comes back. When it changes, the page reloads itself, but only
+   at a safe moment: right as the app comes back to the front, or after 45 seconds untouched, and never while a window, the
+   desk, a form or a typed box is open, so nothing anyone is in the middle of is lost. */
+var BUILD = { tag: null, at: 0, stale: false, idle: Date.now(), T: null };
+['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { addEventListener(ev, function () { BUILD.idle = Date.now(); }, { passive: true }); });
+function buildSafe() {
+  var home = document.body.classList.contains('tl') ? document.body.classList.contains('on-home') : ($('home') && !$('home').hidden);
+  var busy = ($('scrim') && $('scrim').classList.contains('on')) || ($('art') && !$('art').hidden) || ($('unw') && !$('unw').hidden) ||
+    ($('nfp') && !$('nfp').hidden) || ($('updsh') && !$('updsh').hidden) || ($('vask') && !$('vask').hidden) || ($('rsv-pk') && !$('rsv-pk').hidden) ||
+    document.body.classList.contains('art-on') || (typeof DESKV !== 'undefined' && DESKV) || !!$('d3');
+  var a = document.activeElement, typing = a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable) && String(a.value || a.textContent || '').trim() !== '';
+  return !!home && !busy && !typing;
+}
+function buildSwap(back) {
+  clearTimeout(BUILD.T);
+  if (!BUILD.stale) return;
+  if (!document.hidden && buildSafe() && (back || Date.now() - BUILD.idle > 45000)) { lkReload(); return; }
+  BUILD.T = setTimeout(function () { buildSwap(false); }, 5000);
+}
+async function buildCheck(back) {
+  if (BUILD.stale) return buildSwap(back);
+  if (Date.now() - BUILD.at < (back ? 15000 : 110000)) return;
+  BUILD.at = Date.now();
+  var tag = null;
+  try { var r = await fetch('/availability.html', { method: 'HEAD', cache: 'no-store' }); if (r.ok) tag = r.headers.get('etag'); } catch (e) { return; }
+  if (!tag) return;
+  if (!BUILD.tag) { BUILD.tag = tag; return; }
+  if (tag !== BUILD.tag) { BUILD.stale = true; buildSwap(back); }
+}
+setTimeout(function () { buildCheck(false); }, 3000);
+setInterval(function () { buildCheck(false); }, 120000);
+document.addEventListener('visibilitychange', function () { if (!document.hidden) buildCheck(true); });
+addEventListener('pageshow', function (e) { if (e.persisted) buildCheck(true); });
 async function openNotifs() {
   loadNotifs(true);
   var p = $('nfp');
