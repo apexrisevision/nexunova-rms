@@ -26,7 +26,9 @@ function rReceipts(receiveUnitId) {
   _rvPendingReceive = (receiveUnitId && typeof receiveUnitId === 'string') ? receiveUnitId : null;
 
   const { from: _dfl_fr, to: _dfl_to } = _ldgFiscalYear();
-  if (!_rvFilter.fr) _rvFilter.fr = _dfl_fr;
+  // from 1 January of LAST year: from 1 January of this year, the page was empty every new year
+  // and a 31-December receipt entered in January was saved but never shown (FMH, 01-Jan-2027)
+  if (!_rvFilter.fr) _rvFilter.fr = (Number(_dfl_fr.slice(0, 4)) - 1) + _dfl_fr.slice(4);
   if (!_rvFilter.to) _rvFilter.to = _dfl_to;
 
   const modeOpts = [
@@ -62,9 +64,9 @@ function rReceipts(receiveUnitId) {
           '<div class="nx-field" style="margin:0;min-width:150px"><label class="nx-label">Client name</label>' +
             '<input class="nx-input" type="text" placeholder="Search client…" oninput="_rvFilter.client=this.value;clearTimeout(_rvSearchTimer);_rvSearchTimer=setTimeout(_rvApplyFilter,220)"></div>' +
           '<div class="nx-field" style="margin:0"><label class="nx-label">From</label>' +
-            '<input class="nx-input" type="date" value="' + _rvFilter.fr + '" onchange="_rvFilter.fr=this.value;_rvLoadAndRender()"></div>' +
+            '<input class="nx-input" id="rv-f-fr" type="date" value="' + _rvFilter.fr + '" onchange="_rvFilter.fr=this.value;_rvLoadAndRender()"></div>' +
           '<div class="nx-field" style="margin:0"><label class="nx-label">To</label>' +
-            '<input class="nx-input" type="date" value="' + _rvFilter.to + '" onchange="_rvFilter.to=this.value;_rvLoadAndRender()"></div>' +
+            '<input class="nx-input" id="rv-f-to" type="date" value="' + _rvFilter.to + '" onchange="_rvFilter.to=this.value;_rvLoadAndRender()"></div>' +
           '<div class="nx-field" style="margin:0"><label class="nx-label">Mode</label>' +
             '<select class="nx-select" onchange="_rvFilter.mode=this.value;_rvLoadAndRender()">' + modeOpts + '</select></div>' +
           '<div class="nx-field" style="margin:0"><label class="nx-label">Status</label>' +
@@ -480,6 +482,15 @@ function _rvEntryModeChange() {
   if (save) { const sp = save.querySelector('span'); if (sp) sp.textContent = isPDC ? 'Add to PDC register' : 'Save voucher'; }
 }
 
+// a receipt just saved must be in the list: widen From / To to its date
+function _rvShowDate(d) {
+  if (_rvFilter.fr && d < _rvFilter.fr) _rvFilter.fr = d;
+  if (_rvFilter.to && d > _rvFilter.to) _rvFilter.to = d;
+  const f = document.getElementById('rv-f-fr'), t = document.getElementById('rv-f-to');
+  if (f) f.value = _rvFilter.fr;
+  if (t) t.value = _rvFilter.to;
+}
+
 async function _rvEntrySave() {
   const s = _rvEntry?.summary?.sale;
   if (!s?.sale_id) { toast('Pick an account in “Receive from” first', 'warn'); document.getElementById('rve-acc')?.focus(); return; }
@@ -537,6 +548,7 @@ async function _rvEntrySave() {
     }
     toast('Receipt voucher saved', 'ok');
     const newId = data.payment_id || null;
+    _rvShowDate(date);
     await _rvLoadAndRender();
     if (newId) _rvShowDetail(newId); else _rvBackToList();
   } catch (e) {
